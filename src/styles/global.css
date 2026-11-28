@@ -13,9 +13,8 @@
     English word and the Geist typography is lost entirely. See
     research.md decision 3.
 
-    The CJK faces are system fonts (PingFang SC on macOS/iOS, Microsoft
-    YaHei on Windows) — no CJK webfont is shipped to the browser, which
-    keeps the font payload at the ~33KB latin subset of Geist.
+    Chinese is served by the Noto Sans SC webfont (see Head.astro); the
+    system faces behind it cover any glyph the webfont does not ship.
   */
   --font-sans:
     "Geist Sans", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
@@ -26,6 +25,33 @@
     SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
     monospace;
 }
+
+/*
+  Weight mapping between the Latin and CJK faces.
+
+  Only 400 and 600 are shipped for Chinese. Latin text uses 400, 500 and
+  600, so the CJK face has to answer for all three:
+
+    - Latin 400 → CJK 400
+    - Latin 500 → CJK 400 (no 500 shipped; 500 is visually close to 400
+      for Han glyphs, whose strokes are already dense)
+    - Latin 600 → CJK 600
+
+  The browser's own font matching does this: when no face matches the
+  requested weight exactly, it walks the `font-weight` descriptors of the
+  faces already registered for the family and picks the closest one. The
+  `@fontsource/noto-sans-sc` CSS declares `font-weight: 400` and
+  `font-weight: 600` for the respective faces, so a 500 request falls back
+  to 400 and a 600 request hits 600 exactly.
+
+  No override `@font-face` is needed — declaring one here with only
+  `local()` sources would shadow the webfont faces and defeat the point.
+
+  Han glyphs are visually heavier than Latin at the same nominal weight,
+  so the CJK face is intentionally kept at the same weight rather than
+  dropped a step — Noto Sans SC's own metrics already account for the
+  full-em square.
+*/
 
 /*
   The default border color has changed to `currentColor` in Tailwind CSS v4,

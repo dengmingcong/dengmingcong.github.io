@@ -222,18 +222,37 @@ getComputedStyle(document.body).fontFamily
 
 ### 字体体积（SC-006）
 
-```bash
-du -sh dist/_astro/fonts/
-ls -S dist/_astro/fonts/ | head -5
-```
-
-**注意**：本项目的 1.1MB 中文字体**只用于构建期渲染 OG 图**，不应被浏览器下载。
-验证方式：
+中文字体以 webfont 形式下发（Noto Sans SC，400 + 600 两个字重，自托管）。
+`@fontsource/noto-sans-sc` 把 CJK 拆成约 120 个**按使用频率排序**的分片，
+每个分片带 `unicode-range`，浏览器只下载当前页面真正用到的分片。
 
 ```bash
-grep -c '<Font' dist/index.html
-# 预期：0 —— <head> 中不得有 <Font> 标签，否则浏览器会去下载中文字体
+# 产物里共有多少字体文件（分片 × 字重 × 子集）
+ls dist/_astro/*.woff2 | wc -l
+
+# 单个字重所有分片的总量（预算参考）
+du -ch dist/_astro/noto-sans-sc-*-400-normal*.woff2 | tail -1
 ```
+
+**首屏实际下载量**需要用浏览器测（`unicode-range` 只在客户端生效）：
+
+```bash
+pnpm build && pnpm preview --port 4321
+```
+
+用 headless Chrome 读 `performance.getEntriesByType('resource')`，过滤
+`.woff2` 并按文件名区分 `noto-sans-sc`（中文）与 `geist`（西文）。
+
+**预期**：
+
+| 类别 | 实测 |
+|---|---|
+| Noto Sans SC（中文） | ≈ 520KB（17 个分片 × 400/600） |
+| Geist（西文） | ≈ 122KB（5 个文件） |
+| 字体合计 | ≈ 642KB，在 1MB 预算内 |
+
+站内目前只用到约 240 个不同汉字，命中 13 个分片。**分片命中数会随内容量增长**
+—— 站内汉字越多，命中越多的分片，下载量线性上升。新增大量中文内容后需复测。
 
 ---
 

@@ -119,15 +119,30 @@ buffer，而 Astro 的 `fontData` + `experimental_getFontFileURL()` 正是为这
 > `@fontsource/geist-sans` 的 `@font-face` 注册的族名是 `'Geist Sans'`
 > （`@fontsource/geist-mono` 是 `'Geist Mono'`）。写成 `"Geist"` 会让西文
 > 永远匹配不到，直接掉进中文字体，Geist 的排版完全失效。
->
-> 另：中文**不引入任何 webfont**，直接用系统字体（macOS/iOS 的
-> PingFang SC、Windows 的微软雅黑）。实测浏览器下载的字体总量 122KB，
-> 且全部是 Geist 的 latin 子集 —— 中文字体资源为 0KB（SC-006 达标）。
 
-**中文字重比西文降一档**：汉字笔画密度高，同一 em 方格内视觉更重。
-业界惯例是西文 400 配中文 300–350，西文 600–700 配中文 600–700。
-Noto Sans SC 有 100–900 全套字重，可满足。若不引入 300 字重文件，
-可用 `letter-spacing: 0.01em` 补偿，或接受轻微偏重。
+**中文字体（用户确认，T003 落实）**：中文以 **webfont** 形式下发，
+选定 **Noto Sans SC**，**自托管**（`@fontsource/noto-sans-sc`），仅 **400 + 600**
+两个字重，`font-display: swap`。系统字体（PingFang SC / 微软雅黑）保留在栈中
+作为 webfont 未覆盖字形的兜底。
+
+> 最初的计划是「中文完全不引入 webfont，靠系统字体」，由用户明确否决：
+> 「肯定要用 web 字体啊」。字重数、分发方式、体积预算三项均经用户确认。
+
+**为什么只需要两个字重**：站点实际使用的字重只有 400 / 500 / 600 三种
+（`font-normal` 1 处、`font-medium` 1 处、`font-semibold` 13 处）。
+CJK 字体的每个字重是一整套独立的分片，多一个字重就多一份完整分片。
+因此只发 400（正文）与 600（标题），500 由浏览器就近匹配到 400。
+
+**中文字重是否降一档**：汉字笔画密度高，同一 em 方格内视觉更重，
+业界惯例是西文 400 配中文 300–350。但本方案下**不做降档** ——
+Noto Sans SC 自身的度量已按全 em 方块设计，同权重下与 Geist 的视觉重量
+基本平衡；再降一档会让标题里的汉字明显偏细，与西文拉开过多。
+
+**分片机制**：`@fontsource/noto-sans-sc` 把 CJK 拆成约 120 个**按使用频率
+排序**的分片（`noto-sans-sc-0-…` 到 `-119-…`），每个分片带 `unicode-range`。
+浏览器只下载当前页面真正用到的分片。实测站内约 240 个不同汉字命中
+13 个分片，400 + 600 两个字重合计约 520KB。
+
 
 **英文斜体（FR-051）**：中文字体没有真正的斜体字形，浏览器合成斜体会让汉字
 「倾斜失真」。正确做法是给西文字体单独声明带 `unicode-range` 的 `@font-face`，
@@ -155,19 +170,21 @@ Geist 的 x-height 高，与 Source Han / Noto Sans SC 的全 em 方块汉字搭
 **SC-006 口径（T003 已定案）**：以「**浏览器实际下载的字体**」为准。
 实测（headless Chrome 的 `performance.getEntriesByType('resource')`）：
 
-| 文件 | 传输量 |
-| --- | --- |
-| geist-sans-latin-400 | 33KB |
-| geist-sans-latin-500 | 34KB |
-| geist-sans-latin-600 | 35KB |
-| geist-mono-latin-400 | 10KB |
-| geist-mono-latin-600 | 10KB |
-| **合计** | **122KB** |
+| 类别 | 文件数 | 传输量 |
+| --- | --- | --- |
+| Noto Sans SC（中文，400 + 600） | 17 | ≈ 520KB |
+| Geist Sans + Geist Mono（西文） | 5 | ≈ 122KB |
+| **合计** | **22** | **≈ 642KB** |
 
-其中**中文字体资源为 0KB** —— 站点根本不引入中文 webfont，中文由系统字体
-（PingFang SC / 微软雅黑）渲染。构建产物 `dist/_astro/` 里虽有 572KB 字体，
-但全部是 Geist 的 latin / latin-ext / cyrillic 子集，靠 `unicode-range`
-筛选后浏览器只取上述 5 个文件。SC-006 达标，无需字体切片方案。
+预算由原 SC-006 的 200KB **放宽到 1MB**（用户确认）。当前 642KB 在预算内。
+
+构建产物 `dist/_astro/` 里共有 232 个字体文件、5.6MB —— 全部是
+Noto Sans SC 的分片（120 分片 × 2 字重）加 Geist 的子集。靠 `unicode-range`
+筛选，浏览器只取上面 22 个。
+
+> **注意**：下载量**随站内汉字数量线性增长**。当前 240 个汉字命中 13 个分片；
+> 内容量大幅增加后需复测。SC-006 的验收命令见 quickstart.md 第七关。
+
 
 **`text-justify` 取值修正（T003）**：计划里写的 `text-justify: inter-ideograph`
 **不是合法的 CSS 值** —— 该关键字早在 2013 年就被 CSSWG 从 CSS Text Level 3
@@ -257,7 +274,7 @@ AstroPaper 特性，按 FR-005 不移植。Astro Micro 不使用任何 remark/re
 
 | 项 | 说明 | 状态 |
 |---|---|---|
-| SC-006 的字体体积口径 | 「浏览器下载的字体」vs「构建产物中最大字体文件」 | **已定（T003）**：取前者，实测 122KB，中文字体 0KB |
+| SC-006 的字体体积口径 | 「浏览器下载的字体」vs「构建产物中最大字体文件」 | **已定（T003）**：取前者，预算放宽到 1MB，实测 642KB |
 | `compressHTML` 取值 | `'jsx'`（Astro 7 默认）还是 `true`（保留 Astro 6 行为）。视觉检查后定 | 待 T008 视觉检查 |
 | TOC 滚动高亮的实现 | 零框架约束下用原生 `IntersectionObserver`。属 tasks 阶段细节 | 待 T005 |
 | 中文 `line-height` 与行宽 | 建议 `line-height: 1.8`，正文宽度收紧到约 30–40 个汉字/行 | **已定（T003）**：正文 1.8 / 标题 1.3 / 代码 1.6；正文列固定 34em（实测 544px = 34 汉字/行） |

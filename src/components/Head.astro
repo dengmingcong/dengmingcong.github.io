@@ -21,6 +21,24 @@ import "@fontsource/geist-mono/700.css";
 import "@fontsource/geist-mono/800.css";
 import "@fontsource/geist-mono/900.css";
 
+/*
+  Chinese webfont.
+
+  Only 400 and 600 are shipped: every extra weight doubles the payload,
+  because the CJK face is split into ~120 frequency-ordered chunks and
+  each weight carries its own set. 400 covers body copy, 600 covers
+  headings — the only two weights the site actually renders.
+
+  The package's own CSS already sets `font-display: swap` and
+  `unicode-range`, so the browser only fetches the chunks that contain
+  characters actually present on the page.
+
+  The system CJK fonts stay in the stack after Noto Sans SC as a
+  fallback for glyphs the webfont does not cover.
+*/
+import "@fontsource/noto-sans-sc/400.css";
+import "@fontsource/noto-sans-sc/600.css";
+
 interface Props {
   title: string;
   description: string;

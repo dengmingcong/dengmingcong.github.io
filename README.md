@@ -121,16 +121,35 @@ draft: false # true 则不进入生产构建
 
 ## 字体
 
-正文西文用 Geist Sans，代码用 Geist Mono，**中文不引入 webfont**，
-直接由系统字体渲染（macOS/iOS 的 PingFang SC、Windows 的微软雅黑）。
+| 用途     | 字体         | 来源                                             |
+| -------- | ------------ | ------------------------------------------------ |
+| 西文正文 | Geist Sans   | webfont（`@fontsource/geist-sans`）              |
+| 代码     | Geist Mono   | webfont（`@fontsource/geist-mono`）              |
+| 中文正文 | Noto Sans SC | webfont（`@fontsource/noto-sans-sc`），400 + 600 |
+
+中文字体**自托管**，不用第三方 CDN。系统字体（PingFang SC / 微软雅黑）保留在栈中
+作为 webfont 未覆盖字形的兜底。
+
 字体变量定义在 `src/styles/global.css` 的 `@theme` 块。
 
 > `font-family` 逐字符匹配，**西文必须排在中文前面**，否则中文字体的拉丁字形
 > 会吞掉全部英文。族名要写实际注册的名字 —— `@fontsource/geist-sans` 注册的是
 > `'Geist Sans'`，写成 `"Geist"` 会静默失效。
 
-浏览器实测下载的字体共 122KB（Geist 的 latin 子集 400/500/600 + Mono 400/600），
-中文 webfont 资源为 0KB。
+### 体积
+
+`@fontsource/noto-sans-sc` 把中文拆成约 120 个**按使用频率排序**的分片，
+每个分片带 `unicode-range`，浏览器只下载当前页面真正用到的分片。
+
+实测首屏下载：中文 ≈ 520KB（17 个分片）+ 西文 ≈ 122KB = **≈ 642KB**。
+
+> 下载量**随站内汉字数量线性增长**。当前约 240 个汉字命中 13 个分片；
+> 内容大幅增加后需复测。验收命令见 `specs/.../quickstart.md` 第七关。
+
+### 字重
+
+站点只用到 400 / 500 / 600 三种字重。中文只发 **400 与 600**（每个字重是一整套
+独立分片，多一个就多一份完整分片），500 由浏览器就近匹配到 400。
 
 ### 中文排版
 
