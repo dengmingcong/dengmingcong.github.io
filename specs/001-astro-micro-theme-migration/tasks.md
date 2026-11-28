@@ -41,22 +41,22 @@ AstroPaper 文件被整体删除）。必须先确认工作区状态，再动手
 
 **子步骤**：
 
-- [ ] T001-1 确认工作区干净（`git status` 无输出）且位于 `feature/001-astro-micro-theme-migration` 分支，记录 `git log --oneline -1` 作为回滚锚点
-- [ ] T001-2 删除 AstroPaper 全部专有文件（FR-001、FR-005、FR-010）：`src/components/`、`src/config.ts`、`src/config/`、`src/custom/`、`src/i18n/`、`src/layouts/`、`src/assets/icons/`、`src/pages/`、`src/styles/`、`src/utils/`、`src/types/config.ts`、`src/remark-collapse.d.ts`、`astro-paper.config.ts`、`copy-pagefind.mjs`。归档页、动态 OG 图、「编辑此页」、分享按钮、图片放大预览属 AstroPaper 独有功能，一律不移植（FR-005）
-- [ ] T001-3 [P] 从 `/tmp/astro-micro` 复制基础组件到 `src/components/`：ArrowCard、BackToPrevious、BackToTop、CodeCopyButton、Container、FormattedDate、Link、PostNavigation、Tag、TagCloud、Callout
-- [ ] T001-4 [P] 从 `/tmp/astro-micro` 复制 `src/layouts/Layout.astro`、`src/lib/utils.ts`、`src/types.ts`、`src/consts.ts`
-- [ ] T001-5 [P] 从 `/tmp/astro-micro` 复制 `src/styles/global.css`，保留 `@import 'tailwindcss'`、`@plugin '@tailwindcss/typography'`、`@custom-variant dark (&:is(.dark *))` 与 `@theme` 块
-- [ ] T001-6 把 `src/content/posts/` 的三篇文章迁移到 `src/content/blog/<slug>/index.md`（hello-world、markdown-vs-mdx、draft-example），`pubDatetime` 改名为 `date`，删除 `featured` 与 `ogImage`（FR-002、FR-003）
-- [ ] T001-7 把 `src/content/pages/about.md` 迁移为 `src/content/info/about.mdx`，正文不变
-- [ ] T001-8 创建 `src/content.config.ts`（FR-002、FR-004），只导出 `blog` 集合，schema 为 `title: z.string()`、`description: z.string()`、`date: z.coerce.date()`、`draft: z.boolean().optional()`、`tags: z.array(z.string()).optional()`，loader 为 `glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' })`；**不得导出 `projects` 集合**（FR-027）
-- [ ] T001-9 重写 `astro.config.ts`（FR-004、FR-006、FR-007）：`integrations: [mdx(), sitemap()]`、`vite: { plugins: [tailwindcss()] }`、`markdown: { shikiConfig: { theme: "css-variables" } }`、`site: "https://dengmingcong.github.io/"`；移除 `@astrojs/markdown-remark` 的 `unified()` 处理器与三个 AstroPaper rehype 插件
-- [ ] T001-10 更新 `package.json` 依赖（FR-006、FR-007）：新增 `@fontsource/geist-sans`、`@fontsource/geist-mono`、`@fontsource-variable/geist`；移除 `@astrojs/markdown-remark`、`rehype-callouts`、`remark-collapse`、`remark-toc`、`satori`、`sharp`、`slugify`、`dayjs`、`lodash.kebabcase`、`@pagefind/default-ui`；保留 `astro@^7.4.12`、`@astrojs/mdx@^8.1.6`、`@astrojs/rss@^4.0.19`、`@astrojs/sitemap@^3.7.5`、`@tailwindcss/vite@^4.3.5`、`tailwindcss@^4.3.5`、`pagefind@^1.6.0`
-- [ ] T001-11 更新 `tsconfig.json` 路径别名为 `"@/*": ["./src/*"]`，移除 `@/astro-paper.config`
-- [ ] T001-12 重建 `copy-pagefind.mjs`（用 `node:fs` 的 `cpSync` 从 `dist/pagefind` 复制到 `public/pagefind`），build 脚本保持 `astro check && astro build && pagefind --site dist && node copy-pagefind.mjs`
-- [ ] T001-13 [P] 从 `/tmp/astro-micro` 复制 `public/` 需要的静态资源，**保留**现有 `favicon.ico`、`favicon.svg`、`og-default.jpg`；**不复制** Micro 的 `public/pagefind/`
-- [ ] T001-14 [P] 更新 `AGENTS.md`：主题来源改为 Astro Micro，内容目录 `src/content/blog/`，文章 URL `/blog/<slug>/`，界面英文 / 文章中文的分工不变
-- [ ] T001-15 [P] 更新 `README.md`：技术栈表格、目录结构示例、站点配置示例（改为 `src/consts.ts`）、构建与部署说明
-- [ ] T001-16 运行 `pnpm build` 并修复报错，直到 `astro check` 报 0 errors
+- [X] T001-1 确认工作区干净（`git status` 无输出）且位于 `feature/001-astro-micro-theme-migration` 分支，记录 `git log --oneline -1` 作为回滚锚点
+- [X] T001-2 删除 AstroPaper 全部专有文件（FR-001、FR-005、FR-010）：`src/components/`、`src/config.ts`、`src/config/`、`src/custom/`、`src/i18n/`、`src/layouts/`、`src/assets/icons/`、`src/pages/`、`src/styles/`、`src/utils/`、`src/types/config.ts`、`src/remark-collapse.d.ts`、`astro-paper.config.ts`、`copy-pagefind.mjs`。归档页、动态 OG 图、「编辑此页」、分享按钮、图片放大预览属 AstroPaper 独有功能，一律不移植（FR-005）
+- [X] T001-3 [P] 从 `/tmp/astro-micro` 复制基础组件到 `src/components/`：ArrowCard、BackToPrevious、BackToTop、CodeCopyButton、Container、FormattedDate、Link、PostNavigation、Tag、TagCloud、Callout
+- [X] T001-4 [P] 从 `/tmp/astro-micro` 复制 `src/layouts/Layout.astro`、`src/lib/utils.ts`、`src/types.ts`、`src/consts.ts`
+- [X] T001-5 [P] 从 `/tmp/astro-micro` 复制 `src/styles/global.css`，保留 `@import 'tailwindcss'`、`@plugin '@tailwindcss/typography'`、`@custom-variant dark (&:is(.dark *))` 与 `@theme` 块
+- [X] T001-6 把 `src/content/posts/` 的三篇文章迁移到 `src/content/blog/<slug>/index.md`（hello-world、markdown-vs-mdx、draft-example），`pubDatetime` 改名为 `date`，删除 `featured` 与 `ogImage`（FR-002、FR-003）
+- [X] T001-7 把 `src/content/pages/about.md` 迁移为 `src/content/info/about.mdx`，正文不变
+- [X] T001-8 创建 `src/content.config.ts`（FR-002、FR-004），只导出 `blog` 集合，schema 为 `title: z.string()`、`description: z.string()`、`date: z.coerce.date()`、`draft: z.boolean().optional()`、`tags: z.array(z.string()).optional()`，loader 为 `glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' })`；**不得导出 `projects` 集合**（FR-027）
+- [X] T001-9 重写 `astro.config.ts`（FR-004、FR-006、FR-007）：`integrations: [mdx(), sitemap()]`、`vite: { plugins: [tailwindcss()] }`、`markdown: { shikiConfig: { theme: "css-variables" } }`、`site: "https://dengmingcong.github.io/"`；移除 `@astrojs/markdown-remark` 的 `unified()` 处理器与三个 AstroPaper rehype 插件
+- [X] T001-10 更新 `package.json` 依赖（FR-006、FR-007）：新增 `@fontsource/geist-sans`、`@fontsource/geist-mono`、`@fontsource-variable/geist`；移除 `@astrojs/markdown-remark`、`rehype-callouts`、`remark-collapse`、`remark-toc`、`satori`、`sharp`、`slugify`、`dayjs`、`lodash.kebabcase`、`@pagefind/default-ui`；保留 `astro@^7.4.12`、`@astrojs/mdx@^8.1.6`、`@astrojs/rss@^4.0.19`、`@astrojs/sitemap@^3.7.5`、`@tailwindcss/vite@^4.3.5`、`tailwindcss@^4.3.5`、`pagefind@^1.6.0`
+- [X] T001-11 更新 `tsconfig.json` 路径别名为 `"@/*": ["./src/*"]`，移除 `@/astro-paper.config`
+- [X] T001-12 重建 `copy-pagefind.mjs`（用 `node:fs` 的 `cpSync` 从 `dist/pagefind` 复制到 `public/pagefind`），build 脚本保持 `astro check && astro build && pagefind --site dist && node copy-pagefind.mjs`
+- [X] T001-13 [P] 从 `/tmp/astro-micro` 复制 `public/` 需要的静态资源，**保留**现有 `favicon.ico`、`favicon.svg`、`og-default.jpg`；**不复制** Micro 的 `public/pagefind/`
+- [X] T001-14 [P] 更新 `AGENTS.md`：主题来源改为 Astro Micro，内容目录 `src/content/blog/`，文章 URL `/blog/<slug>/`，界面英文 / 文章中文的分工不变
+- [X] T001-15 [P] 更新 `README.md`：技术栈表格、目录结构示例、站点配置示例（改为 `src/consts.ts`）、构建与部署说明
+- [X] T001-16 运行 `pnpm build` 并修复报错，直到 `astro check` 报 0 errors
 
 ---
 

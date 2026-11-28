@@ -1,0 +1,186 @@
+---
+// The search UI is rendered with `@pagefind/default-ui` directly rather than
+// the `astro-pagefind` wrapper: that package has no Astro 7-compatible
+// release (v1.8.6 needs --legacy-peer-deps, v2.0.1 changed its props API).
+// See research.md decision 2.
+import "@pagefind/default-ui/css/ui.css";
+---
+
+<aside data-pagefind-ignore>
+  <div
+    transition:persist
+    id="backdrop"
+    class="bg-[rgba(0, 0, 0, 0.5] invisible fixed top-0 left-0 z-50 flex h-screen w-full justify-center p-6 backdrop-blur-xs"
+  >
+    <div
+      id="pagefind-container"
+      class="m-0 flex h-fit max-h-[80%] w-full max-w-(--breakpoint-sm) flex-col overflow-auto rounded-sm border border-black/15 bg-neutral-100 p-2 px-4 py-3 shadow-lg dark:border-white/20 dark:bg-neutral-900"
+    >
+      <div id="search"></div>
+      <div class="dark:prose-invert mr-2 pt-4 pb-1 text-right text-xs">
+        Press <span class="prose dark:prose-invert text-xs"
+          ><kbd class="">Esc</kbd></span
+        > or click anywhere to close
+      </div>
+    </div>
+  </div>
+</aside>
+
+<script is:inline>
+  const magnifyingGlass = document.getElementById("magnifying-glass");
+  const backdrop = document.getElementById("backdrop");
+
+  function openPagefind() {
+    const searchDiv = document.getElementById("search");
+    const search = searchDiv.querySelector("input");
+    setTimeout(() => {
+      search?.focus();
+    }, 0);
+    backdrop?.classList.remove("invisible");
+    backdrop?.classList.add("visible");
+  }
+
+  function closePagefind() {
+    const search = document.getElementById("search");
+    const input = search?.querySelector("input");
+    if (input) input.value = "";
+    backdrop?.classList.remove("visible");
+    backdrop?.classList.add("invisible");
+  }
+
+  // open pagefind
+  magnifyingGlass?.addEventListener("click", () => {
+    openPagefind();
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "/") {
+      e.preventDefault();
+      openPagefind();
+    } else if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+      e.preventDefault();
+      openPagefind();
+    }
+  });
+
+  // close pagefind
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      closePagefind();
+    }
+  });
+
+  // close pagefind when searched result(link) clicked
+  document.addEventListener("click", event => {
+    if (event.target.classList.contains("pagefind-ui__result-link")) {
+      closePagefind();
+    }
+  });
+
+  backdrop?.addEventListener("click", event => {
+    if (!event.target.closest("#pagefind-container")) {
+      closePagefind();
+    }
+  });
+
+  // prevent form submission
+  const form = document.getElementById("form");
+  form?.addEventListener("submit", event => {
+    event.preventDefault();
+  });
+</script>
+
+<script>
+  // The default UI is initialised once the bundle has loaded. The index only
+  // exists after a production build, so this fails quietly in dev.
+  import { PagefindUI } from "@pagefind/default-ui";
+
+  function initPagefind() {
+    const search = document.querySelector("#search");
+    // Already initialised (e.g. after a client-side navigation).
+    if (!search || search.querySelector("form")) return;
+
+    new PagefindUI({
+      element: "#search",
+      showImages: false,
+      excerptLength: 15,
+      resetStyles: false,
+      focusOnSlash: false,
+      translations: {
+        placeholder: "Search posts…",
+        clear_search: "Clear",
+        load_more: "Load more results",
+        search_label: "Search this site",
+        filters_label: "Filters",
+        zero_results: "No results for [SEARCH_TERM]",
+        many_results: "[COUNT] results for [SEARCH_TERM]",
+        one_result: "[COUNT] result for [SEARCH_TERM]",
+        total_zero_results: "No results",
+        total_one_result: "[COUNT] result",
+        total_many_results: "[COUNT] results",
+        alt_search:
+          "No results for [SEARCH_TERM]. Showing results for [DIFFERENT_TERM] instead",
+        search_suggestion:
+          "No results for [SEARCH_TERM]. Try one of the following searches:",
+        searching: "Searching for [SEARCH_TERM]…",
+        results_label: "Search results",
+        keyboard_navigate: "navigate",
+        keyboard_select: "select",
+        keyboard_clear: "clear",
+        keyboard_close: "close",
+        keyboard_search: "search",
+        keyboard_key_ctrl: "Ctrl",
+        keyboard_key_shift: "Shift",
+        keyboard_key_alt: "Alt",
+        keyboard_key_win: "Win",
+        keyboard_key_esc: "esc",
+        error_search: "Search failed",
+        filter_selected_one: "[COUNT] selected",
+        filter_selected_many: "[COUNT] selected",
+        input_hint: "Results will appear as you type",
+        loading: "Loading",
+      },
+    });
+  }
+
+  initPagefind();
+  document.addEventListener("astro:after-swap", initPagefind);
+</script>
+
+<style is:global>
+  :root {
+    --pagefind-ui-scale: 0.75;
+    --pagefind-ui-border-width: 1px;
+    --pagefind-ui-border-radius: 3px;
+    --pagefind-ui-font: "Geist", sans-serif;
+    --pagefind-ui-primary: #3d3d3d;
+    --pagefind-ui-text: #3d3d3d;
+    --pagefind-ui-background: #ffffff;
+    --pagefind-ui-border: #d0d0d0;
+    --pagefind-ui-tag: #f5f5f5;
+  }
+
+  .dark {
+    --pagefind-ui-primary: #d4d4d4;
+    --pagefind-ui-text: #d4d4d4;
+    --pagefind-ui-background: #171717;
+    --pagefind-ui-border: #404040;
+  }
+
+  #search input {
+    font-weight: normal;
+  }
+
+  #search p {
+    font-weight: normal;
+  }
+
+  #search .pagefind-ui__result-title {
+    font-weight: 600;
+  }
+
+  #search .pagefind-ui__message {
+    padding: 0;
+    padding-bottom: 0.75rem;
+  }
+</style>

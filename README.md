@@ -1,24 +1,25 @@
 # dengmingcong.github.io
 
-个人博客，基于 [Astro](https://astro.build/) + [AstroPaper](https://github.com/satnaing/astro-paper) 主题构建，部署在 GitHub Pages。
+个人博客，基于 [Astro](https://astro.build/) + [Astro Micro](https://github.com/trevortylerlee/astro-micro) 主题构建，部署在 GitHub Pages。
 
 站点地址：<https://dengmingcong.github.io>
 
 ## 技术栈
 
-| 能力     | 实现                                                         |
-| -------- | ------------------------------------------------------------ |
-| 框架     | Astro 7（静态输出，无服务端）                                |
-| 主题     | [AstroPaper](https://github.com/satnaing/astro-paper)（MIT） |
-| 样式     | Tailwind CSS 4                                               |
-| 内容     | Markdown / MDX + Content Collections（Zod schema 校验）      |
-| 代码高亮 | Shiki（min-light / night-owl 双主题）                        |
-| 全文搜索 | [Pagefind](https://pagefind.app/)（构建时生成静态索引）      |
-| 评论     | [Giscus](https://giscus.app/)（基于 GitHub Discussions）     |
-| 订阅     | RSS                                                          |
-| 站点地图 | `@astrojs/sitemap`                                           |
-| 部署     | GitHub Actions（`withastro/action`）                         |
-| 界面语言 | English（`src/i18n/lang/en.ts`）                             |
+| 能力     | 实现                                                                |
+| -------- | ------------------------------------------------------------------- |
+| 框架     | Astro 7（静态输出，无服务端）                                       |
+| 主题     | [Astro Micro](https://github.com/trevortylerlee/astro-micro)（MIT） |
+| 样式     | Tailwind CSS 4                                                      |
+| 内容     | Markdown / MDX + Content Collections（Zod schema 校验）             |
+| 代码高亮 | Shiki（`css-variables` 主题，明暗双模式）                           |
+| 全文搜索 | [Pagefind](https://pagefind.app/)（构建时生成静态索引）             |
+| 评论     | [Giscus](https://giscus.app/)（基于 GitHub Discussions）            |
+| 订阅     | RSS                                                                 |
+| 站点地图 | `@astrojs/sitemap`                                                  |
+| 部署     | GitHub Actions（`withastro/action`）                                |
+| 界面语言 | English（无 i18n 层，文案直接写在组件里）                           |
+| 内容语言 | 中文                                                                |
 
 ## 本地开发
 
@@ -41,81 +42,63 @@ pnpm lint           # ESLint
 pnpm format         # Prettier 格式化
 ```
 
-> **注意**：搜索索引只在 `pnpm build` 之后生成，`pnpm dev` 下搜索框会提示需要先构建。
+> **注意**：搜索索引只在 `pnpm build` 之后生成，`pnpm dev` 下搜索不可用。
 > 想在开发环境测试搜索，请运行 `pnpm build && pnpm preview`。
 
 ## 目录结构
 
 ```
 src/
-├── assets/           # 图标、图片
-├── components/       # Astro 组件
-├── config/
-│   └── giscus.ts     # Giscus 评论配置
+├── components/       # UI 组件
+├── consts.ts         # ← 站点配置主入口（SITE / HOME / BLOG / SOCIALS）
 ├── content/
-│   ├── pages/        # 独立页面（about.md）
-│   └── posts/        # 文章（.md / .mdx）
-├── custom/           # 主题留给你的钩子文件（AstroPaper 不会改动）
-│   ├── BodyEnd.astro # </body> 前插入
-│   ├── Head.astro    # <head> 内插入
-│   └── PostEnd.astro # 文章页末尾插入（评论区就挂在这里）
-├── i18n/
-│   └── lang/en.ts # 界面文案
-├── layouts/          # 页面布局
+│   ├── blog/         # 文章，一篇一个目录，内含 index.md
+│   └── info/         # 独立页面（about.mdx）
+├── content.config.ts # 内容集合 schema
+├── layouts/          # 页面布局（Layout / PostLayout）
+├── lib/utils.ts      # 工具函数（cn / formatDate / readingTime）
 ├── pages/            # 路由
-├── scripts/          # 客户端脚本
-├── styles/           # 全局样式与主题变量
-├── types/            # 配置类型
-├── utils/            # 工具函数
-├── astro-paper.config.ts # ← 站点配置主入口
-└── content.config.ts # 内容集合 schema
+├── styles/           # 全局样式与字体变量
+└── types/            # 类型定义
 ```
+
+路径别名 `@/*` → `./src/*`。
 
 ## 站点配置
 
-绝大多数配置集中在 `astro-paper.config.ts`：
+绝大多数配置集中在 `src/consts.ts`：
 
 ```ts
-export default defineAstroPaperConfig({
-  site: {
-    url: "https://dengmingcong.github.io/",
-    title: "dengmingcong",
-    description: "Notes on Python, automated testing, and engineering practice.",
-    author: "dengmingcong",
-    lang: "en",
-    timezone: "Asia/Shanghai",
-    ogImage: "og-default.jpg",
-  },
-  features: {
-    lightAndDarkMode: true,
-    dynamicOgImage: true,   // 每篇文章自动生成 OG 图
-    showArchives: true,     // 归档页
-    showBackButton: true,
-    editPost: { enabled: true, url: "..." },  // 「编辑此页」链接
-    search: "pagefind",
-    toc: true,              // 文章侧边目录
-  },
-  socials: [...],
-  shareLinks: [...],
-});
+export const SITE: Site = {
+  TITLE: "dengmingcong",
+  DESCRIPTION: "Notes on Python, automated testing, and engineering practice.",
+  EMAIL: "mc.deng@outlook.com",
+  NUM_POSTS_ON_HOMEPAGE: 5,
+};
+
+export const SOCIALS: Socials = [
+  { NAME: "GitHub", HREF: "https://github.com/dengmingcong" },
+  { NAME: "Email", HREF: "mailto:mc.deng@outlook.com" },
+  { NAME: "RSS", HREF: "/rss.xml" },
+];
 ```
+
+其余构建相关配置在 `astro.config.ts`（Tailwind、MDX、sitemap、Shiki）。
 
 ## 写文章
 
-在 `src/content/posts/` 下新建 `.md` 或 `.mdx` 文件，文件名即 URL slug。
+在 `src/content/blog/<slug>/` 下新建 `index.md` 或 `index.mdx`，目录名即 URL slug。
 
-> 内容目录与 URL 一一对应：`src/content/posts/hello-world.md` → `/posts/hello-world/`
+> 内容目录与 URL 一一对应：`src/content/blog/hello-world/index.md` → `/blog/hello-world/`
 
 ```markdown
 ---
-pubDatetime: 2026-11-23T00:00:00.000Z
 title: 文章标题
 description: 文章摘要，用于 SEO 和列表页展示
+date: 2026-11-23T00:00:00.000Z
 tags:
   - Python
-featured: false # true 则在首页单独展示
 draft: false # true 则不进入生产构建
-ogImage: ../../assets/xxx.jpg # 可选
 ---
 
 正文内容…
@@ -131,18 +114,26 @@ ogImage: ../../assets/xxx.jpg # 可选
 
 ## 明暗主题
 
-- 默认跟随系统 `prefers-color-scheme`
-- 点击右上角图标可手动切换，选择存入 `localStorage`
+- 三态：浅色 / 深色 / 跟随系统，在页脚切换
+- 选择存入 `localStorage`
 - 主题在首次渲染前通过内联脚本应用，避免闪烁
-- 配色在 `src/styles/theme.css` 中调整（`--accent` 等 CSS 变量）
+- 配色在 `src/styles/global.css` 中调整（Tailwind 4 的 `@theme` 与 `@layer`）
+
+## 字体
+
+正文西文用 Geist，中文回退到系统字体（PingFang SC / 微软雅黑），
+代码用 Geist Mono。字体变量定义在 `src/styles/global.css` 的 `@theme` 块。
+
+> `font-family` 逐字符匹配，**西文必须排在中文前面**，否则中文字体的拉丁字形
+> 会吞掉全部英文。
 
 ## 搜索
 
 `pnpm build` 会在构建后自动执行 `pagefind --site dist`，生成静态搜索索引。
 
-搜索界面文案在 `src/pages/search.astro` 的 `translations` 选项中配置。
+搜索界面文案在 `src/components/PageFind.astro` 的 `translations` 选项中配置。
 
-按 `/` 可快速聚焦搜索框。
+按 `/` 或 `Cmd/Ctrl + K` 可快速打开搜索框。
 
 ## 评论（Giscus）
 
@@ -150,16 +141,14 @@ ogImage: ../../assets/xxx.jpg # 可选
 
 1. 仓库 Settings → General → Features 开启 **Discussions**
 2. 访问 <https://giscus.app>，填写仓库信息并授权 Giscus App
-3. 从页面获取 `repoId`、`categoryId`、`clientID`
-4. 填入 `src/config/giscus.ts`：
+3. 从页面获取 `repoId`、`categoryId`
+4. 在部署环境设置以下环境变量：
 
-```ts
-export const GISCUS_CONFIG = {
-  repo: "dengmingcong/dengmingcong.github.io",
-  repoId: "R_xxxxxxx",
-  category: "Announcements",
-  categoryId: "DIC_xxxxxxx",
-};
+```bash
+PUBLIC_GISCUS_REPO="dengmingcong/dengmingcong.github.io"
+PUBLIC_GISCUS_REPO_ID="R_xxxxxxx"
+PUBLIC_GISCUS_CATEGORY="Announcements"
+PUBLIC_GISCUS_CATEGORY_ID="DIC_xxxxxxx"
 ```
 
 只要有一项为空，评论区就不会渲染，站点依然可以正常构建和发布。
@@ -176,22 +165,22 @@ export const GISCUS_CONFIG = {
 
 1. 在 DNS 服务商处添加 `CNAME` 记录指向 `dengmingcong.github.io`
 2. 在 `public/` 下创建 `CNAME` 文件，内容为你的域名
-3. 把 `astro-paper.config.ts` 的 `site.url` 改成 `https://你的域名`
+3. 把 `astro.config.ts` 的 `site` 改成 `https://你的域名`
 4. 在仓库 Settings → Pages 中开启 **Enforce HTTPS**
 
 ## 升级主题
 
-AstroPaper 的升级方式是「比对上游 + 手动合并」：
+Astro Micro 的升级方式是「比对上游 + 手动合并」：
 
 ```bash
-git remote add upstream https://github.com/satnaing/astro-paper.git
+git remote add upstream https://github.com/trevortylerlee/astro-micro.git
 git fetch upstream
 git diff upstream/main -- src/          # 查看上游改动
 ```
 
-主题把留给用户定制的部分放在了 `src/custom/`、`astro-paper.config.ts` 和
-`src/i18n/lang/en.ts` 里，这些文件升级时通常不会冲突。
+`src/components/`、`src/pages/` 和 `src/consts.ts` 是本地改动较多的地方，
+升级时通常会冲突，需要手动合并。
 
 ## 许可
 
-本站代码以 MIT 协议开源。主题 [AstroPaper](https://github.com/satnaing/astro-paper) 亦为 MIT。
+本站代码以 MIT 协议开源。主题 [Astro Micro](https://github.com/trevortylerlee/astro-micro) 亦为 MIT。
