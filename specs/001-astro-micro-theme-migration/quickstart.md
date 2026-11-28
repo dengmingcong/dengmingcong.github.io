@@ -1,0 +1,311 @@
+# Quickstart：验证指南
+
+**日期**：2026-11-28 · **对应规格**：[spec.md](./spec.md)
+
+本指南说明如何跑起改造后的站点，并逐项验证规格中的验收标准。
+**不含实现代码** —— 实现细节属于 `tasks.md` 与实现阶段。
+
+---
+
+## 前置条件
+
+| 项 | 要求 |
+|---|---|
+| Node | >= 22.23.4（推荐 24 LTS）。Astro 在不支持的 Node 版本上直接失败 |
+| 包管理器 | pnpm 10.11.0（`corepack enable`） |
+| 环境 | macOS / Linux / Windows 均可。构建脚本用 Node 的 `cpSync` 替代 `cp`，跨平台 |
+
+```bash
+nvm install 24 && nvm use 24
+corepack enable
+pnpm install
+```
+
+---
+
+## 常用命令
+
+| 命令 | 作用 |
+|---|---|
+| `pnpm dev` | 开发服务器（`astro dev`） |
+| `pnpm build` | `astro check && astro build && pagefind --site dist && node copy-pagefind.mjs` |
+| `pnpm preview` | 预览 `dist/` |
+| `pnpm lint` | ESLint |
+| `pnpm format` | Prettier 格式化 |
+| `pnpm check` | 仅类型检查（`astro check`） |
+
+**注意**：Pagefind 索引在构建后才存在。`pnpm dev` 下搜索无结果是预期行为，
+不是缺陷。
+
+---
+
+## 第一关：构建通过
+
+```bash
+pnpm build
+```
+
+**预期**：
+
+```
+- 0 errors
+- 0 warnings
+[build] N page(s) built in Xs
+Indexed 1 language
+Indexed N pages
+```
+
+**失败排查**：
+
+| 症状 | 原因 | 处理 |
+|---|---|---|
+| `ERESOLVE` 提到 `astro` peer | 依赖版本未对齐 | 见 research.md 决策 1 的版本表 |
+| `Rolldown failed to resolve import` | 无扩展名子路径导入 | 检查是否误引入 `astro-pagefind` |
+| `Property 'id' does not exist on type 'Props'` | `astro-pagefind` v2 的 props 变更 | 同上 —— 本项目不应引入该包 |
+| `Type 'number' is not assignable to type 'Weight'` | Satori 字重类型 | 用数字字面量联合 + `as const` |
+| 中文标题渲染成方框 | 字体缺中文字形 | 检查 OG 端点是否仍用 `fontData` + `experimental_getFontFileURL` |
+
+---
+
+## 第二关：静态检查
+
+```bash
+pnpm lint && pnpm format:check
+```
+
+**预期**：无输出即通过。
+
+---
+
+## 第三关：路由可达性
+
+```bash
+pnpm build && pnpm preview --port 4321
+```
+
+逐个检查（应全部 200）：
+
+```bash
+for p in "" "blog/" "blog/hello-world/" "blog/markdown-vs-mdx/" \
+         "tags/" "tags/astro/" "archives/" "about/" "search/" "404" \
+         "rss.xml" "robots.txt"; do
+  printf "%-28s %s\n" "/$p" "$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:4321/$p")"
+done
+```
+
+**预期**：全部 `200`。
+
+**额外检查**：
+
+```bash
+# 旧路径应当 404（站点按新项目对待，不做重定向 —— FR-008）
+curl -s -o /dev/null -w '%{http_code}\n' http://localhost:4321/posts/hello-world/
+# 预期：404
+
+# 草稿不应出现在产物中（FR-009）
+ls dist/blog/
+# 预期：无 draft-example 目录
+```
+
+---
+
+## 第四关：导航栏（FR-020 ~ FR-028）
+
+### 结构与顺序
+
+```bash
+curl -s http://localhost:4321/ | python3 -c "
+import re, sys
+d = sys.stdin.read()
+nav = re.search(r'<nav[^>]*>.*?</nav>', d, re.S)
+for m in re.finditer(r'<a[^>]*href=\"([^\"]*)\"[^>]*>(.*?)</a>', nav.group(0), re.S):
+    label = ' '.join(re.sub(r'<[^>]+>', ' ', m.group(2)).split())
+    print(f'{m.group(1):20} {label!r}')
+"
+```
+
+**预期**：5 个入口，顺序为 Blog → Tags → About → 归档图标 → 搜索图标。
+**无 Projects 项**（FR-027）。
+
+### 激活态高亮
+
+在每个栏目页检查对应导航项：
+
+| 页面 | 应高亮 |
+|---|---|
+| `/blog/` | Blog |
+| `/blog/hello-world/` | Blog（FR-023） |
+| `/tags/` | Tags |
+| `/about/` | About |
+| `/archives/` | 归档图标 |
+| `/search/` | 搜索图标 |
+
+用无头浏览器读取激活项的 class 或 `aria-current="page"`。
+
+### 响应式
+
+视口宽度 375px 下：五个入口全部可达，无横向滚动条（FR-026）。
+
+```bash
+# 检查是否出现横向滚动
+curl -s http://localhost:4321/ | grep -o 'overflow-x[^;"]*' | head
+```
+
+---
+
+## 第五关：文章目录（FR-030 ~ FR-036）
+
+| 检查项 | 方法 | 预期 |
+|---|---|---|
+| 位置 | 目视 / 测量正文与目录的横向坐标 | 目录在正文右侧 |
+| 层级 | 目视 | h2 顶层、h3 缩进 |
+| 滚动高亮 | 滚动到第 3 个 h2，读取目录激活项 | 高亮第 3 项（FR-031） |
+| 自动滚动 | 目录长于视口时，看高亮项是否保持在可视区（FR-032） | 是 |
+| 锚点跳转 | 点击目录项 | 滚动到对应标题，**标题不被顶栏遮挡**（FR-033） |
+| 无标题文章 | 打开无标题的文章 | 无目录、无空白（FR-034） |
+| 窄屏 | 375px | 目录不挤压正文，无横向滚动条（FR-035） |
+
+**锚点遮挡的验证**：跳转后测量标题元素的 `getBoundingClientRect().top`，
+应 ≥ 0 且明显大于 0（未被顶栏覆盖）。
+
+---
+
+## 第六关：页脚（FR-040 ~ FR-044）
+
+```bash
+curl -s http://localhost:4321/ | python3 -c "
+import re, sys
+d = sys.stdin.read()
+f = re.search(r'<footer.*?</footer>', d, re.S).group(0)
+for m in re.finditer(r'<a[^>]*href=\"([^\"]*)\"[^>]*>(.*?)</a>', f, re.S):
+    label = ' '.join(re.sub(r'<[^>]+>', ' ', m.group(2)).split())
+    print(f'{m.group(1):40} {label!r}')
+"
+```
+
+**预期**：GitHub、邮件、RSS 三个图标，各带 `sr-only` 文本标签。
+未配置的链接不出现占位图标（FR-041）。
+
+---
+
+## 第七关：字体与排版（FR-050 ~ FR-056）
+
+### 字号
+
+```bash
+# 通过 CDP 求值
+getComputedStyle(document.documentElement).fontSize
+# 预期："16px"（FR-056）
+```
+
+### 字体栈顺序
+
+```bash
+getComputedStyle(document.body).fontFamily
+# 预期以 "Geist" 开头（西文在前 —— 否则中文字体的拉丁字形会吞掉英文）
+```
+
+### 中文字形无缺字
+
+目视检查中文段落：无方框（tofu）、无缺字（FR-052）。
+
+### 基线对齐
+
+目视检查中英文混排行：中文与英文位于同一基线，行高一致（FR-050）。
+
+**基线偏差 ≤1px 的测量方法**：在同一行内放置一个西文字符与一个汉字，
+用 `getBoundingClientRect().bottom` 比较两者的基线位置。
+
+### 英文斜体（FR-051）
+
+检查 `<em>` 内的英文：应为真斜体；`<em>` 内的汉字应保持正立（不倾斜）。
+
+### 字体体积（SC-006）
+
+```bash
+du -sh dist/_astro/fonts/
+ls -S dist/_astro/fonts/ | head -5
+```
+
+**注意**：本项目的 1.1MB 中文字体**只用于构建期渲染 OG 图**，不应被浏览器下载。
+验证方式：
+
+```bash
+grep -c '<Font' dist/index.html
+# 预期：0 —— <head> 中不得有 <Font> 标签，否则浏览器会去下载中文字体
+```
+
+---
+
+## 第八关：功能完整性（FR-004、SC-008）
+
+| 功能 | 验证 |
+|---|---|
+| 文章列表 | `/blog/` 按年份分组展示 |
+| 标签页 | `/tags/` 列出全部标签；`/tags/<tag>/` 正确筛选 |
+| 归档页 | `/archives/` 按年份分组，与 `/blog/` 的文章集合一致 |
+| 搜索 | `/search/` 输入关键词后出现结果（需先 `pnpm build`） |
+| RSS | `/rss.xml` 含文章条目，`<language>` 为 `en` |
+| 站点地图 | `/sitemap-index.xml` 存在，URL 不含 `/posts/` |
+| 代码高亮 | 文章中的代码块有语法着色 |
+| 三态主题 | 浅色 / 深色 / 跟随系统三个按钮均生效，刷新后保持 |
+| 评论 | 无 Giscus 凭据时不渲染评论区（当前预期） |
+
+**sitemap 验证**：
+
+```bash
+curl -s http://localhost:4321/sitemap-0.xml | grep -o '/posts/' | head
+# 预期：无输出
+```
+
+---
+
+## 第九关：主题切换与 FOUC
+
+```bash
+# 切换到深色后刷新，检查是否有闪烁
+# 关键：html 元素应尽早带上 .dark class
+curl -s http://localhost:4321/ | grep -o 'class="[^"]*dark[^"]*"'
+```
+
+目视：切换主题后页面**不应**先闪一下浅色再变深色（FOUC）。
+
+---
+
+## 无头浏览器验证脚本
+
+```js
+// 用 Chrome DevTools Protocol 批量检查
+// 启动：Chrome --headless --remote-debugging-port=9222 <url>
+const results = await cdp.evaluate(`JSON.stringify({
+  navItems: [...document.querySelectorAll('header nav a')].map(a => ({
+    href: a.getAttribute('href'),
+    text: a.textContent.trim(),
+    current: a.getAttribute('aria-current'),
+  })),
+  fontSize: getComputedStyle(document.documentElement).fontSize,
+  bodyFont: getComputedStyle(document.body).fontFamily,
+  hasFontTag: !!document.querySelector('head font'),
+  tocActive: document.querySelector('[data-toc-active]')?.textContent ?? null,
+}, null, 2)`);
+```
+
+---
+
+## 完整验收清单
+
+替换完成后，逐条勾选：
+
+- [ ] `pnpm build` 通过，0 errors 0 warnings
+- [ ] `pnpm lint` 与 `pnpm format:check` 干净
+- [ ] 8 条主要路由全部 200，草稿不在产物中
+- [ ] `/posts/<slug>/` 返回 404
+- [ ] 导航 5 项，顺序正确，无 Projects
+- [ ] 6 个页面的激活态高亮正确
+- [ ] 375px 下无横向滚动条
+- [ ] TOC 在右侧，滚动高亮准确，锚点不被顶栏遮挡
+- [ ] 页脚 3 个图标，标签完整
+- [ ] 根字号 16px，中文无缺字，基线对齐
+- [ ] `<head>` 中无 `<Font>` 标签
+- [ ] 三态主题切换生效，无 FOUC
+- [ ] AstroPaper 专有文件残留数为 0

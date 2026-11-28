@@ -1,0 +1,250 @@
+# UI 契约：导航栏与页脚
+
+**日期**：2026-11-28 · **对应需求**：FR-020 ~ FR-028（导航）、FR-040 ~ FR-044（页脚）
+
+本站是静态博客，无外部 API。此契约定义「用户可感知的界面行为」，
+供实现与验证共同依据。
+
+---
+
+## 契约 1：顶栏导航
+
+### 结构
+
+```text
+<header>
+  <a href="/">站点标题</a>              ← 左
+  <nav>
+    <a href="/blog/">Blog</a>           ← 文字项
+    <a href="/tags/">Tags</a>
+    <a href="/about/">About</a>
+    <a href="/archives/">[归档图标]</a>  ← 图标项
+    <a href="/search/">[搜索图标]</a>   ← 图标项
+  </nav>
+</header>
+```
+
+**顺序固定**：Blog → Tags → About → 归档图标 → 搜索图标（FR-020）。
+**无 Projects 项**（FR-027）。
+
+### 视觉规格
+
+样式基准为 [flo-bit/blog-template](https://github.com/flo-bit/blog-template)（MIT）。
+该模板的 `HeaderLink.astro` 结构为：
+
+```astro
+<a class={[
+  className,
+  active
+    ? "text-accent-700 hover:text-accent-600 dark:text-accent-500 dark:hover:text-accent-400"
+    : "text-base-900 dark:text-base-50",
+]}>
+```
+
+| 属性 | 取值 |
+|---|---|
+| 字号 | `text-sm`（14px） |
+| 字重 | `font-semibold`（600） |
+| 激活色 | 浅色 `text-accent-700` / 深色 `text-accent-500` |
+| 常态色 | 浅色 `text-base-900` / 深色 `text-base-50` |
+| 悬停 | 激活态 `hover:text-accent-600` / `dark:hover:text-accent-400` |
+| 间距 | `gap-x-10`（40px），折叠为 `gap-1`（4px） |
+| 过渡 | `transition-colors duration-300 ease-in-out` |
+| 下划线 | 文字项 `underline underline-offset-[3px]`，装饰色 `black/30` → `black/50` |
+
+**图标项**（归档、搜索）：沿用 flo-bit 的「圆角边框按钮」形态 ——
+`rounded-sm border border-black/15 bg-neutral-100 px-2 py-1 text-xs`，
+深色模式 `border-white/20 bg-neutral-900`，悬停 `hover:bg-black/5`。
+尺寸 `h-4 w-4`（16px）。搜索图标使用 flo-bit 的放大镜 SVG path。
+
+### 高亮行为（FR-022）
+
+| 规则 | 说明 |
+|---|---|
+| 匹配方式 | **路径前缀**匹配，非精确相等 |
+| 文章详情页 | `/blog/hello-world/` → Blog 高亮（FR-023） |
+| 标签页 | `/tags/astro/` → Tags 高亮 |
+| 图标选中态 | `/archives/` → 归档图标呈激活色；`/search/` → 搜索图标呈激活色 |
+| 无匹配 | 首页 `/` 时所有导航项均为常态色（不强行高亮 Blog） |
+
+**实现约定**：导航组件接收一个「当前激活的栏目标识」作为 prop，
+由各页面传入，而非在组件内自行判断路径。这样 `/blog/` 与 `/blog/<slug>/`
+都能显式传 `blog`，避免前缀匹配的边界歧义。
+
+### 可访问性（FR-025）
+
+| 要求 | 实现 |
+|---|---|
+| 图标按钮必须有文本标签 | `<span class="sr-only">Archives</span>` |
+| 键盘可达 | 使用原生 `<a>`，Tab 顺序即视觉顺序 |
+| 可见聚焦环 | `focus-visible:` 态样式，与 flo-bit 一致 |
+| 当前状态可编程识别 | `aria-current="page"` |
+
+### 响应式（FR-026）
+
+视口 < 768px 时五个入口**全部可达**，无横向滚动条，无裁切。
+Mobile 的实现方式（横向滚动条 / 折叠菜单 / 换行）由 tasks 阶段决定，
+但 MUST 满足上述验收条件。
+
+---
+
+## 契约 2：页脚联系图标
+
+### 结构
+
+```text
+<footer>
+  <p>© 2026 dengmingcong</p>
+  <div>            ← 图标组，gap-1.5
+    <a href="..."> [GitHub 图标] <span class="sr-only">GitHub</span> </a>
+    <a href="..."> [邮件图标]   <span class="sr-only">Email</span> </a>
+    <a href="..."> [RSS 图标]   <span class="sr-only">RSS feed</span> </a>
+  </div>
+  <div>            ← 主题切换按钮组
+    [浅色] [深色] [跟随系统]
+  </div>
+</footer>
+```
+
+### 图标来源
+
+图标造型取自 flo-bit 的 `Footer.astro`（内联 SVG，MIT）：
+
+| 平台 | flo-bit 内的 SVG | 本项目是否使用 |
+|---|---|---|
+| GitHub | 24×24 viewBox 的 GitHub mark path | 是 |
+| Email | 24×24 矩形信封 path | 是 |
+| RSS | 20×20 圆形 RSS path | 是 |
+| Bluesky | 680×620 viewBox 的蝴蝶 path | 否（无该账号） |
+| Twitter/X | 24×24 的 X path | 否 |
+| Instagram / Facebook / LinkedIn / Substack / YouTube | 各自 path | 否 |
+
+**原则**：只渲染已配置链接对应的图标，不出现空占位（FR-041）。
+本项目实际配置：GitHub（`https://github.com/dengmingcong`）、
+邮件（`mailto:mc.deng@outlook.com`）、RSS（`/rss.xml`）。
+
+### 视觉规格
+
+| 属性 | 取值 |
+|---|---|
+| 尺寸 | `h-6 w-6`（24px），YouTube 类可用 `h-7 w-7` |
+| 颜色 | `text-base-600 dark:text-base-400` |
+| 悬停 | `hover:text-base-800 dark:hover:text-base-200` |
+| 图标组间距 | `gap-1.5`（6px） |
+| 排列 | 居中（`md:order-2`），版权文字在左（`md:order-1`） |
+
+### 可访问性（FR-042、FR-043）
+
+- 每个图标链接内 MUST 有 `sr-only` 文本说明
+- 图标本身 `aria-hidden="true"`
+- 浅色与深色模式下均清晰可见，悬停有颜色变化
+
+---
+
+## 契约 3：文章目录（TOC）
+
+### 布局
+
+```text
+<div class="grid lg:grid-cols-[1fr_16rem]">
+  <article>...</article>        ← 正文
+  <aside class="hidden lg:block">  ← 右侧目录
+    <nav>目录</nav>
+  </aside>
+</div>
+```
+
+| 视口 | 行为 |
+|---|---|
+| ≥ 1024px | 目录固定在正文右侧，跟随滚动 |
+| < 1024px | 目录以可折叠控件呈现于正文上方，**不得**挤压正文宽度（FR-035） |
+
+### 目录条目
+
+| 层级 | 呈现 |
+|---|---|
+| 二级标题（h2） | 顶层列表项 |
+| 三级标题（h3） | 缩进一级的子列表项 |
+
+### 滚动高亮（FR-031、FR-032）
+
+| 行为 | 规范 |
+|---|---|
+| 触发 | `IntersectionObserver` 观察所有 `h2[id]`、`h3[id]` |
+| 当前项判定 | 视口顶部往下第一个已越过的标题 |
+| 高亮样式 | 激活色（与导航激活色一致），或加左侧竖条 |
+| 自动滚动 | 高亮项移出目录容器可视区域时，调整容器 `scrollTop` 使其可见 |
+| 无标题 | 不渲染目录，无空白（FR-034） |
+
+### 锚点跳转（FR-033）
+
+点击目录项 → 滚动到对应标题。
+
+**约束**：顶栏是 `position: fixed`，会遮挡目标标题。
+ MUST 通过 `scroll-margin-top`（或等效手段）为标题预留顶栏高度，
+使跳转后标题完整可见。
+
+---
+
+## 契约 4：字体与排版
+
+### 字体栈
+
+```css
+--font-sans: "Geist", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+--font-mono: "Geist Mono", "Noto Sans Mono CJK SC", ui-monospace, monospace;
+```
+
+### 排版参数
+
+| 项 | 值 | 依据 |
+|---|---|---|
+| 正文根字号 | `16px` | FR-056 |
+| 正文行高 | `1.8` | 中文需比西文更大的行距（汉字满格无天然空隙） |
+| 标题行高 | `1.3` | 标题不需额外行距 |
+| 代码块行高 | `1.6` | — |
+| 正文宽度 | 约 30–40 个汉字/行（约 510–680px） | Micro 默认的 `65ch` 对汉字偏宽 |
+
+### 英文斜体（FR-051）
+
+西文斜体通过独立 `@font-face` + `unicode-range` 实现，汉字永远匹配不到：
+
+```css
+@font-face {
+  font-family: "Geist";
+  src: url(...geist-sans-italic-400-normal.woff2) format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC,
+                 U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193,
+                 U+2212, U+2215, U+FEFF, U+FFFD;
+}
+```
+
+配套：对中文字体族作用域化 `font-synthesis-style: none`，
+防止浏览器把汉字合成倾斜（全局禁用会连带破坏回退字体的斜体，不可取）。
+
+### 中文排版细节
+
+```css
+body {
+  line-break: strict;              /* 避头尾 */
+  text-justify: inter-ideograph;
+  overflow-wrap: break-word;
+}
+```
+
+---
+
+## 验证方式
+
+所有契约项均可用无头浏览器（Chrome DevTools Protocol）验证：
+
+| 契约 | 验证手段 |
+|---|---|
+| 导航结构与顺序 | DOM 查询 `header nav a` 的文本与 href 序列 |
+| 高亮态 | 逐个访问栏目页，读取激活项的 class / `aria-current` |
+| 页脚图标 | DOM 查询 `footer a svg` 数量与 `href` |
+| TOC 位置与高亮 | 滚动页面，读取目录项的激活 class；测量正文与目录的横向位置 |
+| 字体 | `getComputedStyle` 读取 `font-family`；截图目视核对基线 |
+| 字号 | `getComputedStyle(document.documentElement).fontSize` |
