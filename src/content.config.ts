@@ -15,4 +15,13 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { blog };
+// Standalone pages such as `about`. Not part of the `blog` collection.
+const info = defineCollection({
+  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/info" }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+  }),
+});
+
+export const collections = { blog, info };

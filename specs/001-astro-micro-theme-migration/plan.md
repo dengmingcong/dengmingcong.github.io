@@ -193,9 +193,12 @@ src/utils/          全部 AstroPaper 工具函数
 src/assets/icons/   AstroPaper SVG 图标集
 src/remark-collapse.d.ts
 astro-paper.config.ts
-copy-pagefind.mjs
 src/types/config.ts
 ```
+
+> **例外**：`copy-pagefind.mjs` 虽在原删除清单中，但它是跨平台构建工具
+> （用 `node:fs` 的 `cpSync` 复制 Pagefind 索引，Windows 上没有 `cp`），
+> 与 AstroPaper 主题无关。T001-12 已重建并保留。
 
 ## Complexity Tracking
 

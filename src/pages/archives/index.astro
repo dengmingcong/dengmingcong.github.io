@@ -1,0 +1,59 @@
+---
+import { type CollectionEntry, getCollection } from "astro:content";
+import Layout from "@layouts/Layout.astro";
+import Container from "@components/Container.astro";
+import ArrowCard from "@components/ArrowCard.astro";
+import BackToPrevious from "@components/BackToPrevious.astro";
+
+const posts = (await getCollection("blog"))
+  .filter(post => !post.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+type Acc = {
+  [year: string]: CollectionEntry<"blog">[];
+};
+
+const byYear = posts.reduce((acc: Acc, post) => {
+  const year = post.data.date.getFullYear().toString();
+  if (!acc[year]) {
+    acc[year] = [];
+  }
+  acc[year].push(post);
+  return acc;
+}, {});
+
+const years = Object.keys(byYear).sort((a, b) => parseInt(b) - parseInt(a));
+---
+
+<Layout title="Archives" description="All archived posts, grouped by year.">
+  <Container>
+    <aside data-pagefind-ignore>
+      <div class="space-y-10">
+        <BackToPrevious href="/blog">Back to blog</BackToPrevious>
+        <h1 class="animate font-semibold text-black dark:text-white">
+          Archives
+        </h1>
+        {
+          years.map(year => (
+            <section class="animate space-y-4">
+              <div class="font-semibold text-black dark:text-white">
+                {year}
+                <span class="ml-2 text-sm font-normal text-black/60 dark:text-white/60">
+                  {byYear[year].length}{" "}
+                  {byYear[year].length === 1 ? "post" : "posts"}
+                </span>
+              </div>
+              <ul class="not-prose flex flex-col gap-4">
+                {byYear[year].map(post => (
+                  <li>
+                    <ArrowCard entry={post} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+      </div>
+    </aside>
+  </Container>
+</Layout>

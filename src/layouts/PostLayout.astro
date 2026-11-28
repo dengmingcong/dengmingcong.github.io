@@ -1,0 +1,19 @@
+---
+import Layout from "@layouts/Layout.astro";
+
+type Props = {
+  title: string;
+  description: string;
+};
+
+const { title, description } = Astro.props;
+---
+
+<Layout title={title} description={description}>
+  <div class="grid lg:grid-cols-[1fr_16rem] lg:gap-8">
+    <article class="animate min-w-0">
+      <slot />
+    </article>
+    <slot name="aside" />
+  </div>
+</Layout>

@@ -1,0 +1,30 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@layouts/Layout.astro";
+import Container from "@components/Container.astro";
+import BackToPrevious from "@components/BackToPrevious.astro";
+import TagCloud from "@components/TagCloud.astro";
+
+const posts = await getCollection("blog", ({ data }) => !data.draft);
+const tags = [...new Set(posts.flatMap(post => post.data.tags ?? []))].sort();
+---
+
+<Layout title="Tags" description="All tags used across the blog.">
+  <Container>
+    <aside data-pagefind-ignore>
+      <div class="space-y-10">
+        <div>
+          <BackToPrevious href="/blog">Back to blog</BackToPrevious>
+        </div>
+        <h1 class="animate font-semibold text-black dark:text-white">Tags</h1>
+        <div class="animate">
+          <TagCloud />
+        </div>
+        <p class="animate text-sm text-black/60 dark:text-white/60">
+          {tags.length}
+          {tags.length === 1 ? "tag" : "tags"} in total
+        </p>
+      </div>
+    </aside>
+  </Container>
+</Layout>

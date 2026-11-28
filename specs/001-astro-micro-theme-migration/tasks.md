@@ -74,21 +74,21 @@ AstroPaper 文件被整体删除）。必须先确认工作区状态，再动手
 
 **子步骤**：
 
-- [ ] T002-1 创建 `src/pages/index.astro` 首页：取 `blog` 集合最新文章（`filter(!draft)` + 按 `date` 倒序 + `slice(0, SITE.NUM_POSTS_ON_HOMEPAGE)`），用 `ArrowCard` 渲染；**不得读取 `projects` 集合**（FR-027）
-- [ ] T002-2 创建 `src/pages/blog/index.astro` 文章列表页（FR-004）：按年份分组，组内按 `date` 倒序；**不做分页**（显式非目标，见 research.md 决策 6）
-- [ ] T002-3 创建 `src/pages/blog/[...id].astro` 文章详情页（FR-004、FR-008）：`getStaticPaths` 返回 `params: { id: post.id }`（`post.id` 形如 `hello-world/index`，catch-all 会吞掉末尾 `index`，最终 URL 为 `/blog/hello-world/`），渲染标题、`FormattedDate`、`readingTime`、标签、`Content`、`PostNavigation`；`filter(!draft)` 排除草稿（FR-009）
-- [ ] T002-4 创建 `src/pages/tags/index.astro` 与 `src/pages/tags/[...id].astro`：提取唯一标签，详情页筛选含该标签的文章并按 `date` 倒序
-- [ ] T002-5 创建 `src/pages/archives/index.astro` 归档页：按年份分组，文章集合与 `/blog/` 一致（**新写功能，非移植 AstroPaper**，见 research.md 决策 7）
-- [ ] T002-6 创建 `src/pages/about.astro`（读取 `src/content/info/about.mdx`）、`src/pages/404.astro`、`src/pages/robots.txt.ts`
-- [ ] T002-7 创建 `src/pages/rss.xml.js`：`items` 来自 `blog` 集合且排除草稿，`<language>en</language>`
-- [ ] T002-8 创建 `src/pages/search.astro`：引入 `@pagefind/default-ui/css/ui.css`，用 `PagefindUI` 初始化，保留现有英文 `translations` 键集与 `focusOnSlash: true`
-- [ ] T002-9 创建 `src/components/Head.astro`：从 `/tmp/astro-micro` 复制后改造 —— 保留 `ClientRouter`、主题预加载、动画、复制按钮脚本与 Pagefind CSS/JS 引用；`og:image` 默认值改为 `/og-default.jpg`；favicon 用项目现有的 `favicon.svg` / `favicon.ico`
-- [ ] T002-10 创建 `src/components/Giscus.astro`：从 `/tmp/astro-micro` 复制，凭据从 `import.meta.env` 的 `PUBLIC_GISCUS_REPO` / `PUBLIC_GISCUS_REPO_ID` / `PUBLIC_GISCUS_CATEGORY` / `PUBLIC_GISCUS_CATEGORY_ID` 读取，四项任一为空则不渲染评论区
-- [ ] T002-11 创建 `src/layouts/PostLayout.astro`：包裹 `Layout.astro`，提供正文与侧栏插槽（右侧 TOC 容器留待 T005 填充）
-- [ ] T002-12 运行 `pnpm build`，修复至 0 errors
-- [ ] T002-13 运行 `pnpm lint` 与 `pnpm format:check`，修复至干净
-- [ ] T002-14 用 `pnpm preview --port 4321` 验证 quickstart.md 第三关：10 条路由全部 200，`/posts/hello-world/` 返回 404，`dist/blog/` 中无 `draft-example`
-- [ ] T002-15 逐项核对 plan.md 的「删除清单」，确认 AstroPaper 专有文件残留数为 0（SC-012）；并确认每篇文章在产物中仅出现一次（SC-013）
+- [X] T002-1 创建 `src/pages/index.astro` 首页：取 `blog` 集合最新文章（`filter(!draft)` + 按 `date` 倒序 + `slice(0, SITE.NUM_POSTS_ON_HOMEPAGE)`），用 `ArrowCard` 渲染；**不得读取 `projects` 集合**（FR-027）
+- [X] T002-2 创建 `src/pages/blog/index.astro` 文章列表页（FR-004）：按年份分组，组内按 `date` 倒序；**不做分页**（显式非目标，见 research.md 决策 6）
+- [X] T002-3 创建 `src/pages/blog/[...id].astro` 文章详情页（FR-004、FR-008）：`getStaticPaths` 返回 `params: { id: post.id }`（`post.id` 形如 `hello-world/index`，catch-all 会吞掉末尾 `index`，最终 URL 为 `/blog/hello-world/`），渲染标题、`FormattedDate`、`readingTime`、标签、`Content`、`PostNavigation`；`filter(!draft)` 排除草稿（FR-009）
+- [X] T002-4 创建 `src/pages/tags/index.astro` 与 `src/pages/tags/[...id].astro`：提取唯一标签，详情页筛选含该标签的文章并按 `date` 倒序
+- [X] T002-5 创建 `src/pages/archives/index.astro` 归档页：按年份分组，文章集合与 `/blog/` 一致（**新写功能，非移植 AstroPaper**，见 research.md 决策 7）
+- [X] T002-6 创建 `src/pages/about.astro`（读取 `src/content/info/about.mdx`）、`src/pages/404.astro`、`src/pages/robots.txt.ts`
+- [X] T002-7 创建 `src/pages/rss.xml.js`：`items` 来自 `blog` 集合且排除草稿，`<language>en</language>`
+- [X] T002-8 创建 `src/pages/search.astro`：引入 `@pagefind/default-ui/css/ui.css`，用 `PagefindUI` 初始化，保留现有英文 `translations` 键集与 `focusOnSlash: true`
+- [X] T002-9 创建 `src/components/Head.astro`：从 `/tmp/astro-micro` 复制后改造 —— 保留 `ClientRouter`、主题预加载、动画、复制按钮脚本与 Pagefind CSS/JS 引用；`og:image` 默认值改为 `/og-default.jpg`；favicon 用项目现有的 `favicon.svg` / `favicon.ico`
+- [X] T002-10 创建 `src/components/Giscus.astro`：从 `/tmp/astro-micro` 复制，凭据从 `import.meta.env` 的 `PUBLIC_GISCUS_REPO` / `PUBLIC_GISCUS_REPO_ID` / `PUBLIC_GISCUS_CATEGORY` / `PUBLIC_GISCUS_CATEGORY_ID` 读取，四项任一为空则不渲染评论区
+- [X] T002-11 创建 `src/layouts/PostLayout.astro`：包裹 `Layout.astro`，提供正文与侧栏插槽（右侧 TOC 容器留待 T005 填充）
+- [X] T002-12 运行 `pnpm build`，修复至 0 errors
+- [X] T002-13 运行 `pnpm lint` 与 `pnpm format:check`，修复至干净
+- [X] T002-14 用 `pnpm preview --port 4321` 验证 quickstart.md 第三关：10 条路由全部 200，`/posts/hello-world/` 返回 404，`dist/blog/` 中无 `draft-example`
+- [X] T002-15 逐项核对 plan.md 的「删除清单」，确认 AstroPaper 专有文件残留数为 0（SC-012）；并确认每篇文章在产物中仅出现一次（SC-013）
 
 ---
 

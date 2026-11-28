@@ -1,0 +1,69 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@layouts/Layout.astro";
+import Container from "@components/Container.astro";
+import ArrowCard from "@components/ArrowCard.astro";
+import { SITE, HOME } from "@consts";
+
+const posts = (await getCollection("blog"))
+  .filter(post => !post.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
+---
+
+<Layout title={HOME.TITLE} description={HOME.DESCRIPTION}>
+  <Container>
+    <aside data-pagefind-ignore>
+      <div class="space-y-16">
+        <section>
+          <article class="space-y-4">
+            <span>
+              <p>
+                Hi, I'm <strong>dengmingcong</strong>. A developer who mostly
+                works in Python, with a focus on automated testing and small
+                utilities that speed up everyday engineering work.
+              </p>
+              <p>
+                This is my notebook for technical notes — mostly the problems I
+                hit and how I fixed them, plus notes on the tools I build. Posts
+                are written in Chinese, the interface is in English.
+              </p>
+            </span>
+            <span class="animate">
+              <p>
+                The site runs on <a
+                  href="https://astro.build/"
+                  class="underline decoration-black/30 underline-offset-[3px] transition-colors duration-300 ease-in-out hover:decoration-black/50 dark:decoration-white/30 dark:hover:decoration-white/50"
+                  >Astro</a
+                > with the <a
+                  href="https://github.com/trevortylerlee/astro-micro"
+                  class="underline decoration-black/30 underline-offset-[3px] transition-colors duration-300 ease-in-out hover:decoration-black/50 dark:decoration-white/30 dark:hover:decoration-white/50"
+                  >Astro Micro</a
+                > theme, and is deployed to GitHub Pages. Everything is static — no
+                server, and it loads fast.
+              </p>
+            </span>
+          </article>
+        </section>
+
+        <section class="space-y-4">
+          <h2
+            class="animate font-semibold text-black dark:text-white"
+            id="recent-posts"
+          >
+            Recent posts
+          </h2>
+          <ul class="not-prose animate flex flex-col gap-4">
+            {
+              posts.map(post => (
+                <li>
+                  <ArrowCard entry={post} />
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+      </div>
+    </aside>
+  </Container>
+</Layout>
