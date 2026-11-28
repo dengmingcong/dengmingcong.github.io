@@ -3,21 +3,25 @@ import { getCollection, render } from "astro:content";
 import Layout from "@layouts/Layout.astro";
 import Container from "@components/Container.astro";
 import BackToPrevious from "@components/BackToPrevious.astro";
+import Intro from "@components/Intro.astro";
 
 const pages = await getCollection("info");
-const about = pages.find(page => page.id === "about") ?? pages[0];
+const about = pages.find(page => page.id === "about");
+
+if (!about) {
+  throw new Error("src/content/info/about.mdx is missing");
+}
 
 const { Content } = await render(about);
 ---
 
-<Layout title={about.data.title} description={about.data.description}>
+<Layout title="About" description="About dengmingcong and this blog.">
   <Container>
     <aside data-pagefind-ignore>
       <div class="space-y-10">
         <BackToPrevious href="/">Back to home</BackToPrevious>
-        <h1 class="animate font-semibold text-black dark:text-white">
-          {about.data.title}
-        </h1>
+        <h1 class="animate font-semibold text-black dark:text-white">About</h1>
+        <Intro />
         <article class="animate">
           <Content />
         </article>

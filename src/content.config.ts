@@ -15,7 +15,8 @@ const blog = defineCollection({
   }),
 });
 
-// Standalone pages such as `about`. Not part of the `blog` collection.
+// Standalone pages such as `about` and the homepage `intro`. Not part of
+// the `blog` collection.
 const info = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/info" }),
   schema: z.object({

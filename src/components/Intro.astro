@@ -1,0 +1,24 @@
+---
+import { getCollection, render } from "astro:content";
+
+/*
+  The short introduction shown on the homepage.
+
+  It lives in `src/content/info/intro.mdx` rather than being hardcoded in
+  the page, so the homepage and the about page read from one source and
+  cannot drift apart.
+*/
+
+const pages = await getCollection("info");
+const intro = pages.find(page => page.id === "intro");
+
+if (!intro) {
+  throw new Error("src/content/info/intro.mdx is missing");
+}
+
+const { Content } = await render(intro);
+---
+
+<article class="space-y-4">
+  <Content />
+</article>
