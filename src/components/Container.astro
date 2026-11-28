@@ -1,5 +1,22 @@
 ---
+interface Props {
+  /**
+   * `wide` gives the container extra room for the article + TOC grid.
+   * The default width is Micro's narrow reading column; article pages need
+   * roughly 34em of prose plus a ~16rem table of contents, which does not
+   * fit in the narrow column.
+   */
+  wide?: boolean;
+}
 
+const { wide = false } = Astro.props;
 ---
 
-<div class="mx-auto max-w-(--breakpoint-sm) px-3"><slot /></div>
+<div
+  class:list={[
+    "mx-auto px-3",
+    wide ? "max-w-(--breakpoint-xl)" : "max-w-(--breakpoint-sm)",
+  ]}
+>
+  <slot />
+</div>

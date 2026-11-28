@@ -1,5 +1,6 @@
 ---
 import Layout from "@layouts/Layout.astro";
+import Container from "@components/Container.astro";
 
 type Props = {
   title: string;
@@ -10,10 +11,20 @@ const { title, description } = Astro.props;
 ---
 
 <Layout title={title} description={description}>
-  <div class="grid lg:grid-cols-[1fr_16rem] lg:gap-8">
-    <article class="animate min-w-0">
-      <slot />
-    </article>
-    <slot name="aside" />
-  </div>
+  <Container wide>
+    {
+      /*
+      The prose column is pinned to 34em (roughly 34 Han characters per
+      line) and the table of contents takes the remainder. `1fr` for the
+      article would let the grid shrink it below that on narrow viewports,
+      so the article column is explicit.
+    */
+    }
+    <div class="grid gap-8 lg:grid-cols-[minmax(0,34em)_minmax(0,1fr)]">
+      <article class="animate min-w-0">
+        <slot />
+      </article>
+      <slot name="aside" />
+    </div>
+  </Container>
 </Layout>

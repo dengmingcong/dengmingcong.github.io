@@ -111,9 +111,18 @@ buffer，而 Astro 的 `fontData` + `experimental_getFontFileURL()` 正是为这
 **字体栈设计**：
 
 ```css
---font-sans: "Geist", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+--font-sans: "Geist Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
 --font-mono: "Geist Mono", "Noto Sans Mono CJK SC", ui-monospace, monospace;
 ```
+
+> **实现修正（T003）**：西文族名是 `"Geist Sans"` 而非 `"Geist"`。
+> `@fontsource/geist-sans` 的 `@font-face` 注册的族名是 `'Geist Sans'`
+> （`@fontsource/geist-mono` 是 `'Geist Mono'`）。写成 `"Geist"` 会让西文
+> 永远匹配不到，直接掉进中文字体，Geist 的排版完全失效。
+>
+> 另：中文**不引入任何 webfont**，直接用系统字体（macOS/iOS 的
+> PingFang SC、Windows 的微软雅黑）。实测浏览器下载的字体总量 122KB，
+> 且全部是 Geist 的 latin 子集 —— 中文字体资源为 0KB（SC-006 达标）。
 
 **中文字重比西文降一档**：汉字笔画密度高，同一 em 方格内视觉更重。
 业界惯例是西文 400 配中文 300–350，西文 600–700 配中文 600–700。
@@ -143,13 +152,29 @@ Chromium 明确指出全局 `font-synthesis-style: none` 会连带干掉回退�
 Geist 的 x-height 高，与 Source Han / Noto Sans SC 的全 em 方块汉字搭配时
 视觉基线自然接近。再配合显式 `line-height`（中文正文 1.7–1.8）锁定行盒高度。
 
-**待定项**：SC-006 要求「中文字体资源 ≤200KB（单字重，压缩后）」。
-当前 `@fontsource/noto-sans-sc` 的 `chinese-simplified-400-normal.woff2`
-实测 **1,116KB**，超标 5.6 倍。但如上所述，该文件**只用于构建期的 OG 图**，
-不下发给浏览器 —— 浏览器端的西文字体是 Geist（latin 子集仅 33KB）。
-**因此 SC-006 的实际含义需要重新界定**：若指「浏览器下载的字体」，
-现状已满足（浏览器不加载中文字体）；若指「构建产物中最大的单个字体文件」，
-则需要改用切片方案。此项在 tasks 阶段作为独立任务处理。
+**SC-006 口径（T003 已定案）**：以「**浏览器实际下载的字体**」为准。
+实测（headless Chrome 的 `performance.getEntriesByType('resource')`）：
+
+| 文件 | 传输量 |
+| --- | --- |
+| geist-sans-latin-400 | 33KB |
+| geist-sans-latin-500 | 34KB |
+| geist-sans-latin-600 | 35KB |
+| geist-mono-latin-400 | 10KB |
+| geist-mono-latin-600 | 10KB |
+| **合计** | **122KB** |
+
+其中**中文字体资源为 0KB** —— 站点根本不引入中文 webfont，中文由系统字体
+（PingFang SC / 微软雅黑）渲染。构建产物 `dist/_astro/` 里虽有 572KB 字体，
+但全部是 Geist 的 latin / latin-ext / cyrillic 子集，靠 `unicode-range`
+筛选后浏览器只取上述 5 个文件。SC-006 达标，无需字体切片方案。
+
+**`text-justify` 取值修正（T003）**：计划里写的 `text-justify: inter-ideograph`
+**不是合法的 CSS 值** —— 该关键字早在 2013 年就被 CSSWG 从 CSS Text Level 3
+中删除，Chrome 解析后返回空串（实测 `el.style.textJustify = 'inter-ideograph'`
+→ `""`）。当前规范的合法值只有 `auto | none | inter-word | inter-character`。
+中文排版对应的是 `inter-character`（在相邻字符单元之间调整间距），
+已改用该值并实测生效（`el.style.textJustify = 'inter-character'` → 保留）。
 
 ---
 
@@ -230,9 +255,12 @@ AstroPaper 特性，按 FR-005 不移植。Astro Micro 不使用任何 remark/re
 
 ## 未决 / 待 tasks 阶段处理
 
-| 项 | 说明 |
-|---|---|
-| SC-006 的字体体积口径 | 「浏览器下载的字体」vs「构建产物中最大字体文件」，前者已达标、后者超标 5.6 倍。需确认口径 |
-| `compressHTML` 取值 | `'jsx'`（Astro 7 默认）还是 `true`（保留 Astro 6 行为）。视觉检查后定 |
-| TOC 滚动高亮的实现 | 零框架约束下用原生 `IntersectionObserver`。属 tasks 阶段细节 |
-| 中文 `line-height` 与行宽 | 建议 `line-height: 1.8`，正文宽度收紧到约 30–40 个汉字/行（Micro 默认的 `65ch` 对汉字偏宽） |
+| 项 | 说明 | 状态 |
+|---|---|---|
+| SC-006 的字体体积口径 | 「浏览器下载的字体」vs「构建产物中最大字体文件」 | **已定（T003）**：取前者，实测 122KB，中文字体 0KB |
+| `compressHTML` 取值 | `'jsx'`（Astro 7 默认）还是 `true`（保留 Astro 6 行为）。视觉检查后定 | 待 T008 视觉检查 |
+| TOC 滚动高亮的实现 | 零框架约束下用原生 `IntersectionObserver`。属 tasks 阶段细节 | 待 T005 |
+| 中文 `line-height` 与行宽 | 建议 `line-height: 1.8`，正文宽度收紧到约 30–40 个汉字/行 | **已定（T003）**：正文 1.8 / 标题 1.3 / 代码 1.6；正文列固定 34em（实测 544px = 34 汉字/行） |
+| 西文族名 | 计划写 `"Geist"`，实际 fontsource 注册的是 `'Geist Sans'` | **已修正（T003）** |
+| `text-justify` 取值 | 计划写 `inter-ideograph`（2013 年已从规范删除，浏览器拒绝） | **已修正（T003）**：改用 `inter-character` |
+

@@ -121,11 +121,22 @@ draft: false # true 则不进入生产构建
 
 ## 字体
 
-正文西文用 Geist，中文回退到系统字体（PingFang SC / 微软雅黑），
-代码用 Geist Mono。字体变量定义在 `src/styles/global.css` 的 `@theme` 块。
+正文西文用 Geist Sans，代码用 Geist Mono，**中文不引入 webfont**，
+直接由系统字体渲染（macOS/iOS 的 PingFang SC、Windows 的微软雅黑）。
+字体变量定义在 `src/styles/global.css` 的 `@theme` 块。
 
 > `font-family` 逐字符匹配，**西文必须排在中文前面**，否则中文字体的拉丁字形
-> 会吞掉全部英文。
+> 会吞掉全部英文。族名要写实际注册的名字 —— `@fontsource/geist-sans` 注册的是
+> `'Geist Sans'`，写成 `"Geist"` 会静默失效。
+
+浏览器实测下载的字体共 122KB（Geist 的 latin 子集 400/500/600 + Mono 400/600），
+中文 webfont 资源为 0KB。
+
+### 中文排版
+
+- 根字号 16px，正文 `line-height: 1.8`，标题 1.3，代码块 1.6
+- 正文列宽固定 34em（约 34 个汉字/行），比 typography 插件默认的 `65ch` 更适合中文
+- `line-break: strict` 避免标点出现在行首，`text-justify: inter-character` 让中文行末对齐
 
 ## 搜索
 

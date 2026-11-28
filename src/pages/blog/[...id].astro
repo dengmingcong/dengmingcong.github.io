@@ -2,7 +2,6 @@
 import { type CollectionEntry, getCollection, render } from "astro:content";
 import Layout from "@layouts/Layout.astro";
 import PostLayout from "@layouts/PostLayout.astro";
-import Container from "@components/Container.astro";
 import FormattedDate from "@components/FormattedDate.astro";
 import { readingTime } from "@lib/utils";
 import BackToPrevious from "@components/BackToPrevious.astro";
@@ -44,7 +43,7 @@ const { Content, headings } = await render(post);
 ---
 
 <Layout title={post.data.title} description={post.data.description}>
-  <Container>
+  <PostLayout title={post.data.title} description={post.data.description}>
     <div class="animate">
       <BackToPrevious href="/blog">Back to blog</BackToPrevious>
     </div>
@@ -79,24 +78,22 @@ const { Content, headings } = await render(post);
       }
     </div>
 
-    <PostLayout title={post.data.title} description={post.data.description}>
-      <Content />
-      <div class="mt-24">
-        <PostNavigation prevPost={prevPost} nextPost={nextPost} />
-      </div>
-      <div class="mt-24">
-        <Giscus />
-      </div>
+    <Content />
+    <div class="mt-24">
+      <PostNavigation prevPost={prevPost} nextPost={nextPost} />
+    </div>
+    <div class="mt-24">
+      <Giscus />
+    </div>
 
-      <Fragment slot="aside">
-        {
-          headings.length > 0 && (
-            <aside class="hidden lg:block">
-              <TableOfContents headings={headings} />
-            </aside>
-          )
-        }
-      </Fragment>
-    </PostLayout>
-  </Container>
+    <Fragment slot="aside">
+      {
+        headings.length > 0 && (
+          <aside class="hidden lg:block">
+            <TableOfContents headings={headings} />
+          </aside>
+        )
+      }
+    </Fragment>
+  </PostLayout>
 </Layout>
