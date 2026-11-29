@@ -236,7 +236,7 @@
   article {
     @apply prose prose-img:mx-auto prose-img:my-auto max-w-full;
     @apply prose-headings:font-semibold;
-    @apply prose-headings:text-black dark:prose-headings:text-white;
+    @apply prose-headings:text-black/88 dark:prose-headings:text-white/85;
 
     /*
       Ant Design's line height rule: line height = font size + 8px.
