@@ -338,15 +338,13 @@
     max-height: calc(100dvh - 6rem);
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 1rem 0.75rem 1rem 1rem;
+    padding: 1rem 1.25rem;
 
     background-color: var(--color-neutral-100);
-    border-left: 1px solid var(--color-neutral-200);
   }
 
   .dark .toc-floating > * {
     background-color: var(--color-neutral-900);
-    border-left-color: var(--color-neutral-800);
   }
 
   /*
