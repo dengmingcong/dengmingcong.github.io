@@ -20,7 +20,7 @@ const tags = [...new Set(posts.flatMap(post => post.data.tags ?? []))].sort();
         <div class="animate">
           <TagCloud />
         </div>
-        <p class="animate text-sm text-black/60 dark:text-white/60">
+        <p class="animate text-sm text-black/65 dark:text-white/65">
           {tags.length}
           {tags.length === 1 ? "tag" : "tags"} in total
         </p>

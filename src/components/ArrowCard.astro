@@ -37,7 +37,7 @@ const tags = entry.data.tags ?? [];
         <div class="flex items-center gap-x-4 text-xs">
           <time
             datetime={entry.data.date.toISOString()}
-            class="shrink-0 text-base-500"
+            class="shrink-0 text-black/45 dark:text-white/45"
           >
             <FormattedDate date={entry.data.date} />
           </time>
@@ -51,7 +51,7 @@ const tags = entry.data.tags ?? [];
         </div>
       )
     }
-    <div class="mt-1 text-lg leading-6 text-base-900 dark:text-base-50">
+    <div class="mt-1 text-base leading-6 text-black/88 dark:text-white/85">
       <a href={`/${entry.collection}/${entry.id}/`}>
         <span class="absolute inset-0"></span>
         {entry.data.title}
@@ -68,7 +68,7 @@ const tags = entry.data.tags ?? [];
         </div>
       </a>
     </div>
-    <p class="mt-2 text-sm leading-6 text-base-600 dark:text-base-400">
+    <p class="mt-2 text-sm leading-[1.5714] text-black/65 dark:text-white/65">
       {entry.data.description}
     </p>
   </div>
