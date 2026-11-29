@@ -243,12 +243,17 @@
   Table of contents.
 
   The active entry is marked with `data-toc-active` by the script in
-  `TableOfContents.astro`. Only the text colour changes — no background
-  and no marker.
+  `TableOfContents.astro`. It is shown as a frosted pill: a translucent
+  neutral surface with a backdrop blur, the same treatment the fixed
+  header uses. The colour is deliberately neutral rather than the accent
+  colour, so the table of contents reads as part of the chrome instead
+  of competing with the article.
 */
 [data-toc-nav] a[data-toc-active] {
-  @apply text-accent-700;
-  @apply dark:text-accent-400;
+  @apply bg-neutral-100/70 text-black;
+  @apply shadow-sm ring-1 ring-black/5;
+  @apply backdrop-blur-xs backdrop-saturate-150;
+  @apply dark:bg-neutral-800/50 dark:text-white dark:ring-white/10;
 }
 
 /*

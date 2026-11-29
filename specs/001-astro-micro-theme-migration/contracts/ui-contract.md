@@ -201,7 +201,7 @@ Mobile 的实现方式（横向滚动条 / 折叠菜单 / 换行）由 tasks 阶
 |---|---|
 | 触发 | `IntersectionObserver` 观察所有 `h2[id]`、`h3[id]` |
 | 当前项判定 | 视口顶部往下第一个**已越过**的标题；判定线取 132px（顶栏 84px + 余量） |
-| 高亮样式 | **仅文字变色**：无背景、无竖条。浅色 `text-accent-700`，深色 `text-accent-400`。与顶栏导航的激活态表现一致 |
+| 高亮样式 | **磨砂胶囊**：不加粗（`font-normal`）、**不用主题色**。半透明中性底 + 背景模糊 + 细描边。浅色 `bg-neutral-100/70` + `text-black`，深色 `bg-neutral-800/50` + `text-white`；`backdrop-blur-xs backdrop-saturate-150` + `shadow-sm` + `ring-1 ring-black/5`（深色 `ring-white/10`） |
 | 标记 | 激活项附加 `data-toc-active` 属性与 `aria-current="true"` |
 | 自动滚动 | 高亮项移出目录容器可视区域时，调整容器 `scrollTop` 使其保持可见 |
 | 文首特例 | 尚未越过任何标题时（读者还在正文前言），高亮**第一个**标题 —— 那是即将读到的章节 |
