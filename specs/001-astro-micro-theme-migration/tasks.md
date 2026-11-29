@@ -353,16 +353,74 @@ AstroPaper 文件被整体删除）。必须先确认工作区状态，再动手
 
 **子步骤**：
 
-- [ ] T008-1 运行 quickstart.md 第四关至第九关，逐项勾选验收清单（SC-001 视觉一致性、SC-002 导航跳转与高亮、SC-004 锚点不被遮挡、SC-007 文章无回归、SC-008 原生功能完整、SC-009 窄屏可达、SC-010 键盘可达、SC-011 字号 16px）
-- [ ] T008-2 复核 sitemap：不含 `/posts/` 路径，含 `/blog/`、`/tags/`、`/archives/`、`/about/`
-- [ ] T008-3 复核 RSS：`<language>en</language>`、条目来自 `blog` 集合、URL 为 `/blog/<slug>/`、不含草稿
-- [ ] T008-4 复核搜索：`pnpm build` 后点击顶栏放大镜（或按 `/` / `Cmd+K`）能搜到中文文章标题，Pagefind `translations` 为英文
-- [ ] T008-5 复核 robots.txt 与 sitemap 的 `site` 域名为 `https://dengmingcong.github.io/`
-- [ ] T008-6 确认 `pnpm build` 在干净状态下可复现（删除 `node_modules/.astro` 与 `dist/` 后重跑）；并复核 SC-006 的字体体积口径 —— 浏览器实际下载的字体体积已达标；若口径为「构建产物中最大字体文件」则需另行引入切片方案（见 plan.md 的 Phase 1 后复核）
-- [ ] T008-7 运行 `pnpm lint` 与 `pnpm format:check`，确保全部干净
-- [ ] T008-8 最终核对 plan.md 的删除清单与 SC-012（残留数为 0）、SC-013（无重复构建）
-- [ ] T008-9 更新 `README.md` 的「界面语言 / 内容语言」说明与主题来源链接（若 T001-15 已覆盖则合并，不重复编辑同一文件；因可能依赖 T001-15 的结果，不标 [P]）
-- [ ] T008-10 [P] 检查 `CHANGELOG.md`，记录主题替换这一重大变更
+- [X] T008-1 运行 quickstart.md 第四关至第九关，逐项勾选验收清单（SC-001 视觉一致性、SC-002 导航跳转与高亮、SC-004 锚点不被遮挡、SC-007 文章无回归、SC-008 原生功能完整、SC-009 窄屏可达、SC-010 键盘可达、SC-011 字号 16px）
+
+- [X] T008-2 复核 sitemap：不含 `/posts/` 路径，含 `/blog/`、`/tags/`、`/archives/`、`/about/`
+
+- [X] T008-3 复核 RSS：`<language>en</language>`、条目来自 `blog` 集合、URL 为 `/blog/<slug>/`、不含草稿
+
+- [X] T008-4 复核搜索：`pnpm build` 后点击顶栏放大镜（或按 `/` / `Cmd+K`）能搜到中文文章标题，Pagefind `translations` 为英文
+
+- [X] T008-5 复核 robots.txt 与 sitemap 的 `site` 域名为 `https://dengmingcong.github.io/`
+
+- [X] T008-6 确认 `pnpm build` 在干净状态下可复现（删除 `node_modules/.astro` 与 `dist/` 后重跑）；并复核 SC-006 的字体体积口径
+
+- [X] T008-7 运行 `pnpm lint` 与 `pnpm format:check`，确保全部干净
+
+- [X] T008-8 最终核对 plan.md 的删除清单与 SC-012（残留数为 0）、SC-013（无重复构建）
+
+- [X] T008-9 更新 `README.md` 的「界面语言 / 内容语言」说明与主题来源链接
+
+- [X] T008-10 [P] 检查 `CHANGELOG.md`，记录主题替换这一重大变更
+
+**T008 验收结果**：13 条成功标准**全部通过**，完整记录见
+quickstart.md 的「验收记录（T008）」小节。逐条摘要：
+
+| 编号 | 实测 |
+|---|---|
+| SC-001 | 六页浅色／深色截图逐页目视通过；结构标记一致 |
+| SC-002 | 5 项导航顺序正确；7 个页面的 `aria-current="page"` 全部正确 |
+| SC-003 | 滚动高亮准确率 **100%**（121/121） |
+| SC-004 | 锚点跳转 14/14，标题落点 96px（顶栏底 84px） |
+| SC-005 | 基线偏差 **0px**；对比度 9.66:1 / 12.09:1 |
+| SC-006 | 47KB～960KB，全部 ≤ 1MB |
+| SC-007 | 三篇文章正文与原版**逐字相同**，U+FFFD = 0 |
+| SC-008 | 列表／标签／归档／搜索／RSS／站点地图／代码高亮／三态主题全部正常 |
+| SC-009 | 375–1440px 无横向滚动 |
+| SC-010 | `<nav>` 5 项可聚焦，焦点环可见，搜索弹窗焦点管理正确 |
+| SC-011 | 根字号 16px |
+| SC-012 | AstroPaper 残留 **0**（仅剩 3 处解释性注释） |
+| SC-013 | 两次干净构建的 437 个产物 SHA-256 **逐个一致** |
+
+**T008 复核中确认的非缺陷**（验证脚本判据过窄，非实现问题）：
+
+- 归档图标链接用 `<span class="sr-only">Archives</span>` 提供可访问名，
+  与搜索按钮的 `aria-label` 两种写法都合法
+- 目录层级由嵌套 `<ul>` 表达（10 个一级 + 4 个二级），不是 `data-depth` 属性
+- sticky 挂在 `.toc-floating > *`（面板本身）上，实测滚动 2000px 后仍停在 96px
+- 375px 下可见的是正文**上方**的折叠版目录，侧栏版已隐藏
+- 首页与 `/blog/` 没有 `<h1>` —— 这是 Astro Micro 上游的结构，
+  SC-001 要求与上游一致
+
+**T008 确认的既有问题（非本次回归）**：
+
+`astro preview` 上 `/sitemap-index.xml` 与 `/sitemap-0.xml` 返回 404，
+但 `dist/` 里两份文件都正确存在，用普通静态服务器访问同一份产物则是 200。
+已用 `backup-before-astro-micro`（原始 AstroPaper）单独构建验证 ——
+**原版本表现完全相同**。这是 `astro preview` 自身的行为，
+部署到 GitHub Pages 后由静态托管直接提供 `dist/`，不受影响。
+
+**T008 顺带修复的文档与配置问题**：
+
+| 文件 | 问题 | 处理 |
+|---|---|---|
+| `README.md` | 字体章节仍写着 Geist Sans / Geist Mono /「400 + 600」/「系统字体兜底」/「642KB」——全是 T006 之前的信息 | 按实际实现重写：Inter Variable + Fira Code + Noto Sans SC（仅 400）、去掉本机 CJK 字体、各页实测体积表、英文真斜体与 `font-synthesis-style` 的说明 |
+| `README.md` | 搜索章节没说明「弹窗而非独立页面」 | 补上，并说明 Pagefind UI 首次打开时才加载 |
+| `README.md` | 没有提文章目录（TOC） | 新增小节 |
+| `CHANGELOG.md` | 主题替换这一重大变更没有记录 | 新增 `Unreleased` 段，含 BREAKING CHANGES（URL 变更、内容目录变更、移除的功能） |
+| `.gitignore` | 缺 `*.log` 与 `.env.*` | 补上 |
+| `.dockerignore` | 缺 `.git/`、`.env*`、`*.log` | 补上 |
+| `.prettierignore` | 未覆盖 `CHANGELOG.md`；缺 `!/README.md` 之类的条目顺序也不对（`!/README.md` 在 `/*` 之后才生效） | 重写，覆盖 CHANGELOG |
 
 ---
 

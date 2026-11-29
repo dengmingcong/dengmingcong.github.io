@@ -112,6 +112,14 @@ draft: false # true 则不进入生产构建
 
 标签页会自动生成：`/tags/` 是标签列表，`/tags/<标签>/` 是该标签下的文章。
 
+### 文章目录（TOC）
+
+文章页的目录浮在正文右侧（视口 ≥ 1280px），随滚动高亮当前章节；
+窄屏时改为正文上方的折叠块。
+
+目录由文章里的 `h2` / `h3` 自动生成，层级结构与正文标题一一对应。
+高亮逻辑在 `src/components/TableOfContents.astro` 的脚本里。
+
 ## 明暗主题
 
 - 三态：浅色 / 深色 / 跟随系统，在页脚切换
@@ -121,49 +129,84 @@ draft: false # true 则不进入生产构建
 
 ## 字体
 
-| 用途     | 字体         | 来源                                             |
-| -------- | ------------ | ------------------------------------------------ |
-| 西文正文 | Geist Sans   | webfont（`@fontsource/geist-sans`）              |
-| 代码     | Geist Mono   | webfont（`@fontsource/geist-mono`）              |
-| 中文正文 | Noto Sans SC | webfont（`@fontsource/noto-sans-sc`），400 + 600 |
+| 用途     | 字体               | 来源                                          |
+| -------- | ------------------ | --------------------------------------------- |
+| 西文正文 | Inter Variable     | webfont（`@fontsource-variable/inter`）       |
+| 代码     | Fira Code Variable | webfont（`@fontsource-variable/fira-code`）   |
+| 中文正文 | Noto Sans SC       | webfont（`@fontsource/noto-sans-sc`），仅 400 |
 
-中文字体**自托管**，不用第三方 CDN。系统字体（PingFang SC / 微软雅黑）保留在栈中
-作为 webfont 未覆盖字形的兜底。
+三款都是 Google 开源字体，**全部自托管**，不走第三方 CDN。
+
+字体栈里**没有本机 CJK 字体**（PingFang SC / 微软雅黑 / Hiragino 都不在）。
+Noto Sans SC 覆盖整个 CJK 统一表意文字区，回退只会在 webfont 真的缺字时才触发
+—— 段落中途换字体会比重字更糟。
 
 字体变量定义在 `src/styles/global.css` 的 `@theme` 块。
 
 > `font-family` 逐字符匹配，**西文必须排在中文前面**，否则中文字体的拉丁字形
-> 会吞掉全部英文。族名要写实际注册的名字 —— `@fontsource/geist-sans` 注册的是
-> `'Geist Sans'`，写成 `"Geist"` 会静默失效。
+> 会吞掉全部英文。族名要写实际注册的名字 —— `@fontsource-variable/inter`
+> 注册的是 `'Inter Variable'`，写成 `"Inter"` 会静默失效。
+
+### 英文斜体
+
+Inter Variable 自带 `font-style: italic` 的字体文件（`wght-italic.css`），
+`unicode-range` 天然限定在拉丁区段，**汉字永远匹配不到斜体 face**。
+
+```css
+body {
+  font-synthesis-style: none;
+}
+```
+
+这条全局设置会阻止浏览器把汉字合成倾斜（假斜体）。栈里每个字体都是 webfont，
+没有回退 face，所以真斜体不受影响 —— 实测关闭合成前后英文斜体区逐像素一致。
 
 ### 体积
 
 `@fontsource/noto-sans-sc` 把中文拆成约 120 个**按使用频率排序**的分片，
 每个分片带 `unicode-range`，浏览器只下载当前页面真正用到的分片。
 
-实测首屏下载：中文 ≈ 520KB（17 个分片）+ 西文 ≈ 122KB = **≈ 642KB**。
+实测首屏下载（headless Chrome 的 `performance.getEntriesByType('resource')`）：
 
-> 下载量**随站内汉字数量线性增长**。当前约 240 个汉字命中 13 个分片；
-> 内容大幅增加后需复测。验收命令见 `specs/.../quickstart.md` 第七关。
+| 页面                             | 字体合计 |
+| -------------------------------- | -------- |
+| `/about/`                        | 47KB     |
+| `/tags/`                         | 132KB    |
+| `/` `/blog/` `/archives/`        | 666KB    |
+| `/blog/hello-world/`             | 668KB    |
+| `/blog/markdown-vs-mdx/`         | 687KB    |
+| `/blog/cjk-typography-test/`     | 914KB    |
+| `/blog/article-structure-guide/` | 960KB    |
+
+> 下载量**随站内汉字数量线性增长**（最重的一篇用到 367 个不同汉字，
+> 距 1MB 上限只剩 64KB）。内容大幅增加后需复测。
+> 验收命令见 `specs/.../quickstart.md` 第七关。
 
 ### 字重
 
-站点只用到 400 / 500 / 600 三种字重。中文只发 **400 与 600**（每个字重是一整套
-独立分片，多一个就多一份完整分片），500 由浏览器就近匹配到 400。
+站点只用到 400 / 500 / 600 三种字重。中文只发 **400**（每个字重是一整套独立
+分片，400 + 600 一起发要 1090KB，会超出 1MB 预算），600 由浏览器合成
+（`font-synthesis-weight` 保持默认），500 就近匹配到 400。
 
 ### 中文排版
 
 - 根字号 16px，正文 `line-height: 1.8`，标题 1.3，代码块 1.6
-- 正文列宽固定 34em（约 34 个汉字/行），比 typography 插件默认的 `65ch` 更适合中文
+- 正文列宽固定 40em（约 34 个汉字/行），比 typography 插件默认的 `65ch` 更适合中文
 - `line-break: strict` 避免标点出现在行首，`text-justify: inter-character` 让中文行末对齐
 
 ## 搜索
 
 `pnpm build` 会在构建后自动执行 `pagefind --site dist`，生成静态搜索索引。
 
-搜索界面文案在 `src/components/PageFind.astro` 的 `translations` 选项中配置。
+搜索是**顶栏的放大镜按钮弹出的对话框**，没有独立的 `/search/` 页面 ——
+弹窗是唯一的搜索入口。搜索界面文案在 `src/components/PageFind.astro` 的
+`translations` 选项中配置。
 
-按 `/` 或 `Cmd/Ctrl + K` 可快速打开搜索框。
+按 `/` 或 `Cmd/Ctrl + K` 可快速打开搜索框，按 `Esc` 关闭。
+
+> Pagefind 的 UI 包（约 570KB）在**第一次打开弹窗时**才动态加载，
+> 首屏不下载。用的是 `@pagefind/default-ui` 而不是 `astro-pagefind`
+> —— 后者没有兼容 Astro 7 的版本。
 
 ## 评论（Giscus）
 

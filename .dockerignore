@@ -6,3 +6,14 @@ node_modules/
 
 # Ignore build output
 dist/
+
+# Ignore the git directory
+.git/
+.gitignore
+
+# Ignore local environment files
+.env
+.env.*
+
+# Ignore logs
+*.log

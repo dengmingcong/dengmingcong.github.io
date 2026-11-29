@@ -358,16 +358,85 @@ const results = await cdp.evaluate(`JSON.stringify({
 
 替换完成后，逐条勾选：
 
-- [ ] `pnpm build` 通过，0 errors 0 warnings
-- [ ] `pnpm lint` 与 `pnpm format:check` 干净
-- [ ] 8 条主要路由全部 200，草稿不在产物中
-- [ ] `/posts/<slug>/` 返回 404
-- [ ] 导航 5 项，顺序正确，无 Projects
-- [ ] 6 个页面的激活态高亮正确
-- [ ] 375px 下无横向滚动条
-- [ ] TOC 在右侧，滚动高亮准确，锚点不被顶栏遮挡
-- [ ] 页脚 3 个图标，标签完整
-- [ ] 根字号 16px，中文无缺字，基线对齐
-- [ ] `<head>` 中无 `<Font>` 标签
-- [ ] 三态主题切换生效，无 FOUC
-- [ ] AstroPaper 专有文件残留数为 0
+- [x] `pnpm build` 通过，0 errors 0 warnings
+- [x] `pnpm lint` 与 `pnpm format:check` 干净
+- [x] 8 条主要路由全部 200，草稿不在产物中
+- [x] `/posts/<slug>/` 返回 404
+- [x] 导航 5 项，顺序正确，无 Projects
+- [x] 6 个页面的激活态高亮正确
+- [x] 375px 下无横向滚动条
+- [x] TOC 在右侧，滚动高亮准确，锚点不被顶栏遮挡
+- [x] 页脚 3 个图标，标签完整
+- [x] 根字号 16px，中文无缺字，基线对齐
+- [x] `<head>` 中无 `<Font>` 标签
+- [x] 三态主题切换生效，无 FOUC
+- [x] AstroPaper 专有文件残留数为 0
+
+---
+
+## 验收记录（T008，2026-11-29）
+
+### 命令行结果
+
+| 项 | 结果 |
+|---|---|
+| `pnpm build`（干净状态） | 0 errors / 0 warnings / 0 hints，13 页，构建耗时约 5s |
+| `pnpm lint` | 无输出 |
+| `pnpm format:check` | All matched files use Prettier code style! |
+| 构建可复现性 | 删除 `dist/` 与 `node_modules/.astro/` 后重跑，437 个产物的 SHA-256 **逐个一致** |
+| 主要路由 | `/` `/blog/` `/blog/<slug>/` `/tags/` `/tags/<tag>/` `/archives/` `/about/` `/rss.xml` `/robots.txt` 全部 200 |
+| 应 404 的路径 | `/posts/hello-world/` `/posts/` `/search/` `/projects/` `/404` 全部 404 |
+| 草稿 | `dist/blog/` 下无 `draft-example` |
+
+### 逐条成功标准
+
+| 编号 | 内容 | 实测 |
+|---|---|---|
+| SC-001 | 与 Astro Micro 的布局、配色、动画一致 | 六页浅色／深色截图逐页目视通过；结构标记（`<header>` × 1、`<main>` × 1、`<footer>` × 1、`<nav>` × 1）全部一致 |
+| SC-002 | 导航五项可点击、跳转正确、高亮正确 | 5 项（4 链接 + 1 按钮），顺序 `/blog/` → `/tags/` → `/about/` → `/archives/` → 搜索；7 个页面的 `aria-current="page"` 全部落在正确项上；首页不高亮任何项 |
+| SC-003 | 目录高亮准确率 ≥ 95% | **100%**（121/121 个滚动位置，按组件的实际判定规则 `READING_LINE = 132` 计算）；点击 14 个目录项，高亮与落点 **14/14 一致** |
+| SC-004 | 点击目录条目后标题可见且不被顶栏遮挡 | 100%（14/14）；顶栏底 84px，标题落点 96px |
+| SC-005 | 中文无方框缺字；中英文基线偏差 ≤ 1px | 正文 **0px**、代码块 **0px**；对比度浅色 9.66:1、深色 12.09:1 |
+| SC-006 | 首屏中文字体资源 ≤ 1MB | 47KB（`/about/`）～ **960KB**（`/blog/article-structure-guide/`），全部达标 |
+| SC-007 | 既有中文文章无回归 | 三篇文章的正文与原 AstroPaper 版本**逐字相同**；frontmatter 等价（`pubDatetime` → `date`）；源码与产物中 U+FFFD 均为 0；日期解析正确、按时间倒序 |
+| SC-008 | 原生功能完整 | 列表／标签（3 个，筛选正确）／归档（与列表文章集合一致）／搜索／RSS／站点地图（12 条 URL）／代码高亮（Shiki 42 个着色 span）／三态主题 全部正常；无 Giscus 凭据时不渲染评论区 |
+| SC-009 | 窄屏可达 | 375 / 768 / 1024 / 1440px 均无横向滚动；375px 下 5 个导航入口全部可见；目录回退为正文上方的折叠块 |
+| SC-010 | 键盘可达 | `<nav>` 内 5 项全部可聚焦；焦点环可见（`outline: auto 1px`）；Tab 可移动焦点；搜索弹窗打开后焦点落在输入框；目录 14 项与正文链接均可聚焦 |
+| SC-011 | 根字号 16px | `getComputedStyle(document.documentElement).fontSize === "16px"` |
+| SC-012 | AstroPaper 专有文件残留数为 0 | 删除清单中的 19 个路径全部不存在；`package.json` 无相关依赖；全仓库仅剩 3 处解释性注释提及 "AstroPaper" |
+| SC-013 | 无重复构建 | 两次干净构建的 437 个产物 SHA-256 完全一致 |
+
+### 复核中确认的非缺陷
+
+以下是**验证脚本本身的判据过窄**导致的误报，实现无问题：
+
+| 现象 | 实际情况 |
+|---|---|
+| 归档图标链接没有 `aria-label` | 它用 `<span class="sr-only">Archives</span>` 提供可访问名，与搜索按钮的 `aria-label` 两种写法都合法 |
+| 目录层级检查不到 `data-depth` | 层级由嵌套 `<ul>` 表达（10 个一级 + 4 个二级，二级缩进 12px），不是 `data-depth` 属性 |
+| 目录面板 `position: static` | sticky 挂在 `.toc-floating > *`（面板本身）上，实测 `position: sticky; top: 96px`，滚动到 2000px 时仍停在 96px |
+| 375px 下「目录挤压正文」 | 窄屏时可见的是**正文上方**的折叠版目录（`inArticle: false`），侧栏版已隐藏 |
+| 首页与 `/blog/` 没有 `<h1>` | 这是 Astro Micro 上游的结构（标题在顶栏），SC-001 要求与上游一致 |
+
+### `astro preview` 的 sitemap 404（**既有问题，非本次回归**）
+
+`astro preview` 上 `/sitemap-index.xml` 与 `/sitemap-0.xml` 都返回 404，
+但 `dist/` 里两份文件都正确存在，用普通静态服务器（`python3 -m http.server`）
+访问同一份产物则是 200。
+
+已用 `backup-before-astro-micro`（原始 AstroPaper 版本）单独构建验证：
+**原版本表现完全相同**。因此这是 `astro preview` 自身的行为，与本次替换无关。
+部署到 GitHub Pages 后由静态托管直接提供 `dist/`，不受影响。
+
+### sitemap 与 RSS 内容
+
+| 项 | 结果 |
+|---|---|
+| sitemap URL 数 | 12 条 |
+| 含 `/posts/` | 否 |
+| 含 `/blog/` `/tags/` `/archives/` `/about/` | 是 |
+| 含草稿、`/projects/` | 否 |
+| RSS 条目数 | 4 条（与 blog 集合一致） |
+| `<language>` | `en` |
+| robots.txt 的 Sitemap 行 | `https://dengmingcong.github.io/sitemap-index.xml` |
+

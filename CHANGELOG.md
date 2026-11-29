@@ -2,6 +2,40 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## Unreleased
+
+### ⚠ BREAKING CHANGES
+
+- 博客主题从 AstroPaper **整体替换**为 [Astro Micro](https://github.com/trevortylerlee/astro-micro)（MIT）。AstroPaper 的全部组件、样式、工具函数与配置均已删除，无残留。
+- 文章 URL 从 `/posts/<slug>/` 变为 `/blog/<slug>/`。站点尚未对外发布，**不提供旧路径重定向** —— 旧的 `/posts/<slug>/` 返回 404。
+- 内容目录从 `src/content/posts/<slug>.md` 变为 `src/content/blog/<slug>/index.md`，frontmatter 字段 `pubDatetime` 改名为 `date`。
+- 移除了 AstroPaper 独有功能：归档页移植、动态 OG 图、「编辑此页」、分享按钮、图片放大预览。
+- 移除了「阅读次数统计」与「Projects 栏目」。
+
+### Feat
+
+- 顶栏导航改造：Blog、Tags、About 三个文字项 + 归档、搜索两个图标项，样式取自 flo-bit/blog-template，各栏目页自动高亮当前项。
+- 文章目录（TOC）从正文上方的折叠块改为**浮在正文右侧**，随滚动高亮当前章节，窄屏时回退为折叠块。
+- 页脚联系入口改用 flo-bit 造型的 GitHub / 邮件 / RSS 图标。
+- 新增 `/archives/` 归档页，按年份分组。
+- 搜索改为顶栏放大镜按钮弹出的对话框（无独立 `/search/` 页面），Pagefind UI 按需动态加载，首屏不再下载 570KB 的搜索包。
+- 新增 `/tags/` 与 `/tags/<标签>/` 标签页。
+
+### Change
+
+- 字体方案全部更换为 Google 开源字体，字体栈里**去掉了本机 CJK 字体**：
+
+  | 用途 | 原 | 现 |
+  | --- | --- | --- |
+  | 西文 | Geist Sans | Inter Variable |
+  | 代码 | Geist Mono | Fira Code |
+  | 中文 | Noto Sans SC（400 + 600） | Noto Sans SC（仅 400） |
+
+  改用可变字体后英文有了**真实的斜体字形**（原静态 Geist 根本没有 italic 文件），配合全局 `font-synthesis-style: none` 确保汉字不会被合成倾斜。
+
+- 依赖升级到 Astro 7（`astro check` 纳入构建流程），Markdown 处理器改用 Astro 7 默认的 Sätteri 管线。
+- 中文字体按使用频率分片下发，浏览器只下载当前页面用到的分片。实测首屏字体体积 47KB（`/about/`）至 960KB（最长的文章），均在 1MB 预算内。
+
 ## v7.2.1 (2026-11-21)
 
 ### Fix
