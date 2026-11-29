@@ -243,17 +243,13 @@
   Table of contents.
 
   The active entry is marked with `data-toc-active` by the script in
-  `TableOfContents.astro`. It is shown as a frosted pill: a translucent
-  neutral surface with a backdrop blur, the same treatment the fixed
-  header uses. The colour is deliberately neutral rather than the accent
-  colour, so the table of contents reads as part of the chrome instead
-  of competing with the article.
+  `TableOfContents.astro`. It is the only accented element in the table
+  of contents — the panel around it is neutral, so the accent marks the
+  current section without colouring the whole sidebar.
 */
 [data-toc-nav] a[data-toc-active] {
-  @apply bg-neutral-100/70 text-black;
-  @apply shadow-sm ring-1 ring-black/5;
-  @apply backdrop-blur-xs backdrop-saturate-150;
-  @apply dark:bg-neutral-800/50 dark:text-white dark:ring-white/10;
+  @apply text-accent-700;
+  @apply dark:text-accent-400;
 }
 
 /*
@@ -281,18 +277,12 @@
 
 @media (width >= 80rem) {
   /*
-    The prose column is 34em wide and centred, so the whitespace beside
-    it is half of what is left over. `--toc-gap` and `--toc-edge` shrink
-    as that whitespace narrows, which keeps the table of contents inside
-    the viewport on smaller desktop screens.
+    The prose column is 40rem (640px) and centred, so the whitespace
+    beside it is half of what is left over. `--toc-gap` and `--toc-edge`
+    shrink as that whitespace narrows, which keeps the table of
+    contents inside the viewport on smaller desktop screens.
   */
   .toc-floating {
-    /*
-      The prose column is 40rem (640px) and centred, so the whitespace
-      beside it is half of what is left over. `--toc-gap` and `--toc-edge`
-      shrink as that whitespace narrows, which keeps the table of
-      contents inside the viewport on smaller desktop screens.
-    */
     --toc-space: calc((100vw - 40rem) / 2);
     --toc-gap: clamp(0.75rem, calc(var(--toc-space) - 14.5rem), 2.5rem);
     --toc-edge: clamp(0.75rem, calc(var(--toc-space) - 15.5rem), 1.5rem);
@@ -309,10 +299,36 @@
     width: var(--toc-width);
   }
 
+  /*
+    The glass panel.
+
+    The same recipe as the fixed header — a translucent neutral surface
+    with a backdrop blur and a saturation boost — but squared off against
+    the right edge of the viewport, so it reads as part of the frame
+    rather than a card floating in the margin.
+  */
   .toc-floating > * {
     position: sticky;
-    top: 6rem;
-    max-height: calc(100dvh - 9rem);
+    top: 0;
+    max-height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1.5rem 0.75rem 1.5rem 1rem;
+
+    background-color: color-mix(
+      in oklab,
+      var(--color-neutral-100) 75%,
+      transparent
+    );
+    backdrop-filter: blur(4px) saturate(200%);
+  }
+
+  .dark .toc-floating > * {
+    background-color: color-mix(
+      in oklab,
+      var(--color-neutral-900) 75%,
+      transparent
+    );
   }
 
   /*
@@ -321,8 +337,7 @@
     collapsible version has no such cap — it expands with the page.
   */
   .toc-floating [data-toc-list] {
-    max-height: calc(100dvh - 12rem);
-    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }
 .animate {
