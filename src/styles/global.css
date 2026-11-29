@@ -335,11 +335,25 @@
   }
 
   /*
-    The first heading sits at the top of the article, so it needs no
-    space above it — the same as Ant Design, which zeroes the top
-    margin of a heading that opens a text block.
+    The article title is not part of the prose flow the way the other
+    headings are: it sits in the page's own header block, right under
+    the date row, and the spacing above it is set by that block's
+    container (`space-y-1`).
+
+    Leaving the 1.2em top margin on it added 36px on top of that 4px,
+    which pushed the title away from the date. Ant Design makes the
+    same distinction — `titleMarginTop` applies to a heading that
+    follows content, not to one that opens a text block.
   */
-  article > :is(h1, h2, h3, h4, h5, h6):first-child {
+  article h1 {
+    margin-block-start: 0;
+  }
+
+  /*
+    The first heading in a text block sits at the top, so it needs no
+    space above it.
+  */
+  article > :is(h2, h3, h4, h5, h6):first-child {
     margin-block-start: 0;
   }
 
