@@ -47,7 +47,7 @@ const years = Object.keys(byYear).sort((a, b) => parseInt(b) - parseInt(a));
                   {byYear[year].length === 1 ? "post" : "posts"}
                 </span>
               </div>
-              <ul class="not-prose flex flex-col gap-4">
+              <ul class="not-prose flex flex-col gap-12">
                 {byYear[year].map(post => (
                   <li>
                     <ArrowCard entry={post} />

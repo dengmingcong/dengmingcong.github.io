@@ -20,18 +20,21 @@ const tags = entry.data.tags ?? [];
 {/*
   A list entry for one post.
 
-  The card is a container, not a link: the title carries an absolutely
-  positioned overlay that covers the whole card, so clicking anywhere on
-  it opens the post. The tags stay real links to their own pages — a
-  nested <a> is invalid HTML and would break keyboard navigation.
+  Styled after flo-bit/blog-template's `BlogEntry.astro`: no border, no
+  trailing arrow, and the title is not bold. On hover a soft rounded
+  panel fades in behind the text.
 
-  The metadata row follows flo-bit/blog-template's `BlogEntry.astro`:
-  the date and the tag pills sit on one line above the title.
+  The card is one link target: the overlay spans the whole card, so
+  clicking the date row or the summary opens the post too. The tags keep
+  their own links — a nested <a> is invalid HTML and would break
+  keyboard navigation. They sit above the overlay via the z-10 on `Tag`.
+
+  The title itself is the link that assistive technology announces. The
+  overlay is a duplicate of it, so it is taken out of the tab order and
+  hidden from screen readers.
 */}
-<div
-  class="not-prose group relative flex flex-nowrap rounded-lg border border-black/15 px-4 py-3 pr-10 transition-colors duration-300 ease-in-out hover:bg-black/5 focus-within:bg-black/5 dark:border-white/20 dark:hover:bg-white/5 dark:focus-within:bg-white/5"
->
-  <div class="flex flex-1 flex-col truncate">
+<div class="not-prose group relative isolate flex flex-col gap-8 md:flex-row">
+  <div class="max-w-xl">
     {
       showMeta && (
         <div class="flex items-center gap-x-4 text-xs">
@@ -51,33 +54,34 @@ const tags = entry.data.tags ?? [];
         </div>
       )
     }
-    <div class="font-semibold">
-      <a
-        href={`/${entry.collection}/${entry.id}/`}
-        class="after:absolute after:inset-0 after:content-[''] hover:text-black focus-visible:text-black dark:hover:text-white dark:focus-visible:text-white"
+    <div class="relative mt-3 text-lg leading-6 text-black dark:text-white">
+      <a href={`/${entry.collection}/${entry.id}/`}>{entry.data.title}</a>
+
+      {/*
+        The hover panel sits behind the text (-z-10) and is inset beyond
+        the link's own box, the way flo-bit does it. The title box is the
+        positioning context, so the panel covers the title line only —
+        not the date row or the summary below it.
+      */}
+      <div
+        class="pointer-events-none absolute -inset-2 md:-inset-4 rounded-2xl opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100 bg-black/5 dark:bg-white/5 -z-10 transition-all duration-150"
       >
-        {entry.data.title}
-      </a>
+      </div>
     </div>
-    <div class="text-sm">
+    <p class="mt-5 text-sm leading-6 text-black/60 dark:text-white/60">
       {entry.data.description}
-    </div>
+    </p>
   </div>
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    class="absolute top-1/2 right-2 size-5 -translate-y-1/2 fill-none stroke-current stroke-2"
+
+  {/*
+    The click target: an overlay spanning the whole card, behind the
+    tags but above the rest of the card.
+  */}
+  <a
+    href={`/${entry.collection}/${entry.id}/`}
+    class="absolute inset-0 z-[5]"
+    tabindex="-1"
+    aria-hidden="true"
   >
-    <line
-      x1="5"
-      y1="12"
-      x2="19"
-      y2="12"
-      class="translate-x-3 scale-x-0 transition-transform duration-300 ease-in-out group-hover:translate-x-0 group-hover:scale-x-100 group-focus-within:translate-x-0 group-focus-within:scale-x-100"
-    ></line>
-    <polyline
-      points="12 5 19 12 12 19"
-      class="-translate-x-1 transition-transform duration-300 ease-in-out group-hover:translate-x-0 group-hover:scale-x-100 group-focus-within:translate-x-0 group-focus-within:scale-x-100"
-    ></polyline>
-  </svg>
+  </a>
 </div>
