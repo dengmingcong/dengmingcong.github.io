@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import Tag from "@components/Tag.astro";
 
 const allPosts = await getCollection("blog");
 const allTags = [
@@ -11,12 +12,7 @@ const allTags = [
   {
     allTags.map(tag => (
       <li>
-        <a
-          href={`/tags/${tag}/`}
-          class="rounded-sm border border-black/15 px-2 py-1 text-sm transition-colors duration-300 ease-in-out hover:bg-black/5 hover:text-black focus-visible:bg-black/5 focus-visible:text-black dark:border-white/20 dark:hover:bg-white/5 dark:hover:text-white dark:focus-visible:bg-white/5 dark:focus-visible:text-white"
-        >
-          {tag}
-        </a>
+        <Tag tag={tag} />
       </li>
     ))
   }
