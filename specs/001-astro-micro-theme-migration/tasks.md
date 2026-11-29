@@ -166,13 +166,28 @@ AstroPaper 文件被整体删除）。必须先确认工作区状态，再动手
 2. **新增组件** `src/components/TableOfContentsCollapsible.astro` —— 窄屏下
    正文上方的折叠式目录（FR-035）。同一篇文章会同时存在侧栏版与折叠版两个
    TOC 实例，脚本需对**每一个** `[data-toc-nav]` 单独初始化。
-3. **`Container.astro` 新增 `flex` prop** —— 文章页需要 `order` 把折叠目录
-   排到正文之前；其余 7 个使用 `Container` 的页面保持默认的 `block`，未受影响。
-4. **滚动高亮的判定线**取 132px（顶栏 84px + 余量），与标题跳转后的落点一致。
-5. **修正了一处重复的滚动偏移**：`global.css` 原本同时有
+3. **滚动高亮的判定线**取 132px（顶栏 84px + 余量），与标题跳转后的落点一致。
+4. **修正了一处重复的滚动偏移**：`global.css` 原本同时有
    `html { scroll-padding-top: 100px }` 与 `article h* { scroll-margin-top: 6rem }`，
    两者相加导致标题落在 196px 处。已保留 `scroll-padding-top`（统一作用于所有
    滚动定位）并删除 `scroll-margin-top`。
+
+**T005 返工（正文居中）**：
+
+初版把正文与目录放进同一个 grid（`lg:grid-cols-[minmax(0,34em)_minmax(0,16rem)]`），
+正文被挤到容器左侧，右侧留下 456px 空白 —— 正文没有居中。改为参考 AstroPaper
+的做法：
+
+- 正文列居中，宽度与顶栏容器一致（`max-w-640px`），正文左边缘与站点标题对齐、
+  右边缘与搜索按钮对齐（实测同为 405→1021）。
+- 目录不与正文共享 grid，改为绝对定位浮在正文右侧的留白里，起点是正文列的
+  右边缘，宽度 16rem，间距按可用空间收缩（`--toc-space` / `--toc-gap` /
+  `--toc-edge` / `--toc-width`）。
+- 浮动目录的断点为 80rem（1280px），与 AstroPaper 一致；折叠目录相应改为
+  `min-[80rem]:hidden`，否则 64–80rem 之间会出现两个目录都没有的空档。
+- 只有浮动版的列表限高并独立滚动，折叠版随页面完整展开。
+
+正文行宽由 34 字变为 39 字（640px / 16px），仍在 T003 定的 30–40 区间内。
 
 ---
 

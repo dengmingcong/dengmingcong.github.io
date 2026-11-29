@@ -149,26 +149,42 @@ Mobile 的实现方式（横向滚动条 / 折叠菜单 / 换行）由 tasks 阶
 ### 布局
 
 ```text
-<Container wide flex>
+<Container>                            ← max-w-640px，与顶栏同宽
   <div>…折叠式目录…</div>              ← 窄屏可见，正文上方
-  <div class="grid lg:grid-cols-[minmax(0,34em)_minmax(0,16rem)]">
-    <article>…正文…</article>          ← 正文
-    <aside class="hidden lg:block">
-      <div class="sticky top-24">
-        <nav data-toc-nav>目录</nav>     ← 右侧目录
-      </div>
-    </aside>
+  <div class="relative mx-auto max-w-(--breakpoint-sm)">
+    <article>…正文…</article>          ← 与顶栏容器同宽
+    <aside class="toc-floating">…</aside>  ← 浮在正文右侧的留白里
   </div>
 </Container>
 ```
 
+**正文列居中，宽度与顶栏容器一致**（`max-w-640px`）—— 用户的明确要求：
+正文的左边缘与站点标题对齐，右边缘与搜索按钮对齐。
+
+**目录不与正文共享 grid**，而是绝对定位浮在正文右侧的留白里
+（沿用 AstroPaper 的做法）。起点是正文列的右边缘：
+
+| 变量 | 值 | 含义 |
+|---|---|---|
+| `--toc-space` | `calc((100vw - 40rem) / 2)` | 正文列右侧的留白 |
+| `--toc-gap` | `clamp(0.75rem, …, 2.5rem)` | 正文与目录的间距 |
+| `--toc-edge` | `clamp(0.75rem, …, 1.5rem)` | 目录距视口右边的余量 |
+| `--toc-width` | `min(16rem, …)` | 目录宽度 |
+
 | 视口 | 行为 |
 |---|---|
-| ≥ 1024px（`lg`） | 目录固定在正文右侧，跟随滚动 |
-| < 1024px | 目录以可折叠控件（`<details>`）呈现于正文上方，**不得**挤压正文宽度（FR-035） |
+| ≥ 1280px（80rem） | 目录浮在正文右侧的留白里，sticky 跟随滚动 |
+| < 1280px | 目录以可折叠控件（`<details>`）呈现于正文上方，**不得**挤压正文宽度（FR-035） |
+
+> **两个断点必须一致**：浮动目录在 80rem 出现，折叠目录就要在 80rem 消失
+> （`min-[80rem]:hidden`）。若折叠目录用 `lg:hidden`（64rem），64–80rem
+> 之间会出现「两个目录都没有」的空档。
 
 **同一页面存在两个 TOC 实例**：侧栏版与折叠版。两者都带 `data-toc-nav` 标记，
 脚本对**每一个**实例分别初始化。
+
+只有浮动版的列表限高并独立滚动；折叠版随页面完整展开，不截断。
+
 
 ### 目录条目
 
