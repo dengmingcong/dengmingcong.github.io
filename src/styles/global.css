@@ -267,7 +267,7 @@
                  it shrinks as the viewport narrows
     --toc-edge   the margin left at the right edge of the viewport
 
-  Below 80rem there is not enough room beside a 34em column, so the
+  Below 80rem there is not enough room beside a 40rem column, so the
   table of contents moves above the article (see
   `TableOfContentsCollapsible.astro`).
 */
@@ -292,43 +292,61 @@
     );
 
     display: block;
+    /*
+      Anchored to the right edge of the article. The article is the
+      positioning context, so `100%` is the width of the text column.
+    */
     position: absolute;
     inset-block: 0;
     inset-inline-start: 100%;
     margin-inline-start: var(--toc-gap);
     width: var(--toc-width);
+    /* Below the header (z-50), so the glass never covers it. */
+    z-index: 10;
   }
 
   /*
-    The glass panel.
+    The panel.
 
-    The same recipe as the fixed header — a translucent neutral surface
-    with a backdrop blur and a saturation boost — but squared off against
-    the right edge of the viewport, so it reads as part of the frame
-    rather than a card floating in the margin.
+    A solid surface, squared off against the right edge of the viewport
+    so it reads as part of the frame rather than a card floating in the
+    margin.
+
+    It was frosted glass at first, but the table of contents sits in the
+    margin beside the prose where nothing ever passes behind it — the
+    blur had nothing to blur and the panel just looked like a grey
+    smudge. A solid surface reads cleanly instead.
+
+    It is sticky within the table of contents column, which is as tall
+    as the article, so it stays in view for the whole length of the
+    page.
   */
   .toc-floating > * {
     position: sticky;
-    top: 0;
-    max-height: 100dvh;
+    /*
+      The fixed header measures 84px, so the panel has to start below
+      that or the header would sit on top of it. 6rem (96px) leaves a
+      small gap under the header.
+    */
+    top: 6rem;
+    /*
+      The panel hugs its content rather than filling the viewport. A
+      panel stretched to the full height would be taller than the space
+      left below the article at the end of the page, and the sticky
+      positioning would push it out of view.
+    */
+    max-height: calc(100dvh - 6rem);
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 1.5rem 0.75rem 1.5rem 1rem;
+    padding: 1rem 0.75rem 1rem 1rem;
 
-    background-color: color-mix(
-      in oklab,
-      var(--color-neutral-100) 75%,
-      transparent
-    );
-    backdrop-filter: blur(4px) saturate(200%);
+    background-color: var(--color-neutral-100);
+    border-left: 1px solid var(--color-neutral-200);
   }
 
   .dark .toc-floating > * {
-    background-color: color-mix(
-      in oklab,
-      var(--color-neutral-900) 75%,
-      transparent
-    );
+    background-color: var(--color-neutral-900);
+    border-left-color: var(--color-neutral-800);
   }
 
   /*

@@ -42,19 +42,19 @@ import Container from "@components/Container.astro";
 
   {
     /*
-    The prose column is centred. The table of contents is positioned
-    relative to this column and starts at its right edge; see
-    `global.css` for the widths and the breakpoint at which it appears.
+    The prose column is centred.
 
-    The wrapper carries the same width as the article so that the table
-    of contents is anchored to the edge of the text column rather than
-    to the edge of the viewport. The article stays a direct child of the
-    wrapper so the `prose` typography does not leak into the table of
-    contents.
+    The article is the positioning context for the table of contents:
+    the table of contents is anchored to the article's right edge and
+    its height matches the article's, which is what lets it stick for
+    the whole length of the page.
+
+    The article stays a direct child of the wrapper so the `prose`
+    typography does not leak into the table of contents.
   */
   }
   <div class="relative mx-auto max-w-(--breakpoint-sm)">
-    <article class="animate min-w-0">
+    <article class="animate relative min-w-0">
       <slot />
     </article>
     <slot name="aside" />
