@@ -239,16 +239,23 @@
     @apply prose-headings:text-black/88 dark:prose-headings:text-white/85;
 
     /*
-      Ant Design's line height rule: line height = font size + 8px.
+      Line height.
 
-      The body copy is 16px, so the line height is 24px (1.5). The same
-      rule gives 1.5714 for 14px and 1.6667 for 12px — the ratio shrinks
-      as the type grows, so the rhythm stays even across the scale.
+      Ant Design's rule is line height = font size + 8px, which gives
+      1.5 (24px) for the 16px body copy. That number is calibrated for
+      Latin text: it assumes a glyph height of roughly 0.7em, so 8px
+      of leading is enough to keep the lines apart.
 
-      The typography plugin's default is 1.75, which is not Ant
-      Design's.
+      Han characters fill the em box — the ink reaches about 0.86em, or
+      13.8px at this size. At a 24px line height only 10.2px is left
+      between one line's ink and the next, and the paragraph reads as
+      dense. Chinese body copy wants 1.7 to 1.8.
+
+      1.75 (28px) leaves 12px of leading, which is enough for the
+      characters to breathe without the paragraphs drifting apart. It
+      is also the typography plugin's own default.
     */
-    line-height: 1.5;
+    line-height: 1.75;
 
     /*
       Ant Design's text colours: 8-digit alpha over the page colour.
