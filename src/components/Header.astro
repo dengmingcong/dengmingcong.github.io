@@ -8,7 +8,7 @@ import { SITE } from "@consts";
   explicitly rather than derived from the path, so `/blog/` and
   `/blog/<slug>/` both report `blog` without prefix-matching ambiguity.
 */
-type Active = "blog" | "tags" | "about" | "archive" | undefined;
+type Active = "home" | "blog" | "tags" | "about" | "archive" | undefined;
 
 type Props = {
   active?: Active;
@@ -26,10 +26,19 @@ const { active } = Astro.props;
     */
     }
     <div class="flex flex-wrap items-center justify-between gap-y-2">
-      <a href="/" class="group flex items-center gap-x-2 p-1.5 text-3xl">
+      <a
+        href="/"
+        class="group flex items-center gap-x-2 p-1.5 text-3xl"
+        aria-current={active === "home" ? "page" : undefined}
+      >
         <span class="sr-only">Go to home page</span>
-        <span class="text-base-950 dark:text-base-50 text-base font-bold"
-          >{SITE.TITLE}</span
+        <span
+          class:list={[
+            "text-base font-bold transition-colors duration-300 ease-in-out",
+            active === "home"
+              ? "text-accent-700 dark:text-accent-500"
+              : "text-base-950 dark:text-base-50",
+          ]}>{SITE.TITLE}</span
         >
       </a>
 
@@ -131,7 +140,7 @@ const { active } = Astro.props;
     The mapping mirrors the `active` prop each page passes:
       /blog/…  → blog       /tags/… → tags
       /about/  → about     /archives/ → archive
-    The homepage highlights nothing.
+      /        → home      (the site title, left of the nav)
   */
   const SECTION_BY_PATH: [string, string][] = [
     ["/blog/", "/blog/"],
@@ -143,8 +152,13 @@ const { active } = Astro.props;
   const ACTIVE_CLASSES = ["text-accent-700", "dark:text-accent-500"];
   const INACTIVE_CLASSES = ["text-base-900", "dark:text-base-50"];
 
+  const TITLE_ACTIVE_CLASSES = ["text-accent-700", "dark:text-accent-500"];
+  const TITLE_INACTIVE_CLASSES = ["text-base-950", "dark:text-base-50"];
+
   function updateActiveState() {
     const path = window.location.pathname;
+    const isHome = path === "/";
+
     const activeHref = SECTION_BY_PATH.find(([prefix]) =>
       path.startsWith(prefix)
     )?.[1];
@@ -166,6 +180,28 @@ const { active } = Astro.props;
         link.setAttribute("aria-current", "page");
       } else {
         link.removeAttribute("aria-current");
+      }
+    }
+
+    /*
+      The site title doubles as the "Home" entry. It lives outside the
+      `<nav>`, so it needs its own inactive classes — the nav links use
+      the base-900/50 palette, the title uses base-950/50.
+    */
+    const title = document.querySelector<HTMLElement>("header a[href='/'] span:not(.sr-only)");
+    if (title) {
+      for (const cls of TITLE_ACTIVE_CLASSES) {
+        title.classList.toggle(cls, isHome);
+      }
+      for (const cls of TITLE_INACTIVE_CLASSES) {
+        title.classList.toggle(cls, !isHome);
+      }
+
+      const titleLink = title.closest("a");
+      if (isHome) {
+        titleLink?.setAttribute("aria-current", "page");
+      } else {
+        titleLink?.removeAttribute("aria-current");
       }
     }
   }
