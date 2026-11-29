@@ -243,17 +243,13 @@
   Table of contents.
 
   The active entry is marked with `data-toc-active` by the script in
-  `TableOfContents.astro`. It gets the accent colour plus a left border
-  bar, so the current section is not conveyed by colour alone.
+  `TableOfContents.astro`. It is shown as a soft pill — a light accent
+  background with the accent text colour on top — so the current section
+  reads as a highlighted chip rather than a marked-up edge.
 */
 [data-toc-nav] a[data-toc-active] {
-  @apply border-accent-600 text-accent-700;
-  @apply dark:border-accent-500 dark:text-accent-400;
-}
-
-/* Nested entries inherit the bar but sit one step in. */
-[data-toc-nav] ul ul a[data-toc-active] {
-  @apply border-accent-600 dark:border-accent-500;
+  @apply bg-accent-100 text-accent-800;
+  @apply dark:bg-accent-500/15 dark:text-accent-300;
 }
 
 /*

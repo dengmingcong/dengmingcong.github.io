@@ -12,13 +12,13 @@ const { heading } = Astro.props;
   <a
     href={`#${heading.slug}`}
     data-toc-entry
-    class="text-base-900 hover:border-base-300 dark:text-base-50 dark:hover:border-base-300 block border-l-2 border-transparent py-0.5 pl-3 transition-colors duration-200 ease-in-out hover:text-black dark:hover:text-white"
+    class="dark:text-base-50 block rounded-md px-2 py-1 transition-colors duration-200 ease-in-out hover:bg-black/5 hover:text-black dark:hover:bg-white/5 dark:hover:text-white"
   >
     {heading.text}
   </a>
   {
     heading.subheadings.length > 0 && (
-      <ul class="mt-2 border-l-2 border-transparent pl-3">
+      <ul class="mt-2 pl-3">
         {heading.subheadings.map((subheading: Heading) => (
           <Astro.self heading={{ ...subheading, subheadings: [] }} />
         ))}
