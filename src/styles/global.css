@@ -214,6 +214,14 @@
 }
 
 @layer utilities {
+  /*
+    Links inside the article body.
+
+    The underline is for prose links — the ones inside the written text.
+    UI chrome inside the article (the tag chips, the "Back to Blog"
+    button) opts out with `no-underline`, since a border already
+    delineates them.
+  */
   article a {
     @apply font-sans text-current underline underline-offset-[3px];
     @apply decoration-black/30 dark:decoration-white/30;
@@ -222,6 +230,12 @@
   article a:hover {
     @apply text-black dark:text-white;
     @apply decoration-black/50 dark:decoration-white/50;
+  }
+  article a.no-underline {
+    @apply no-underline;
+  }
+  article a.no-underline:hover {
+    @apply decoration-transparent;
   }
 }
 
