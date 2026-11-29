@@ -1,0 +1,35 @@
+---
+import TableOfContents from "./TableOfContents.astro";
+
+export interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+type Props = {
+  headings: Heading[];
+};
+
+const { headings } = Astro.props;
+---
+
+{
+  headings.length > 0 && (
+    /*
+      Narrow viewports get the table of contents as a collapsible block
+      above the article. It must not sit beside the prose — that would
+      squeeze the 34em measure — so it lives in its own row above the
+      grid, which is what `PostLayout.astro` renders via the
+      `toc-collapsible` slot.
+    */
+    <details class="toc-collapsible group mb-8 rounded-lg border border-black/15 lg:hidden dark:border-white/20">
+      <summary class="cursor-pointer rounded-t-lg px-3 py-2 font-medium transition-colors group-open:bg-black/5 hover:bg-black/5 dark:group-open:bg-white/5 hover:dark:bg-white/5">
+        Table of contents
+      </summary>
+      <div class="px-3 py-3">
+        <TableOfContents headings={headings} />
+      </div>
+    </details>
+  )
+}

@@ -149,18 +149,26 @@ Mobile 的实现方式（横向滚动条 / 折叠菜单 / 换行）由 tasks 阶
 ### 布局
 
 ```text
-<div class="grid lg:grid-cols-[1fr_16rem]">
-  <article>...</article>        ← 正文
-  <aside class="hidden lg:block">  ← 右侧目录
-    <nav>目录</nav>
-  </aside>
-</div>
+<Container wide flex>
+  <div>…折叠式目录…</div>              ← 窄屏可见，正文上方
+  <div class="grid lg:grid-cols-[minmax(0,34em)_minmax(0,16rem)]">
+    <article>…正文…</article>          ← 正文
+    <aside class="hidden lg:block">
+      <div class="sticky top-24">
+        <nav data-toc-nav>目录</nav>     ← 右侧目录
+      </div>
+    </aside>
+  </div>
+</Container>
 ```
 
 | 视口 | 行为 |
 |---|---|
-| ≥ 1024px | 目录固定在正文右侧，跟随滚动 |
-| < 1024px | 目录以可折叠控件呈现于正文上方，**不得**挤压正文宽度（FR-035） |
+| ≥ 1024px（`lg`） | 目录固定在正文右侧，跟随滚动 |
+| < 1024px | 目录以可折叠控件（`<details>`）呈现于正文上方，**不得**挤压正文宽度（FR-035） |
+
+**同一页面存在两个 TOC 实例**：侧栏版与折叠版。两者都带 `data-toc-nav` 标记，
+脚本对**每一个**实例分别初始化。
 
 ### 目录条目
 
@@ -169,23 +177,33 @@ Mobile 的实现方式（横向滚动条 / 折叠菜单 / 换行）由 tasks 阶
 | 二级标题（h2） | 顶层列表项 |
 | 三级标题（h3） | 缩进一级的子列表项 |
 
+层级跳跃（如 h2 直接跳到 h4）时，缺失父级的标题提升为顶层，不报错（FR-036）。
+
 ### 滚动高亮（FR-031、FR-032）
 
 | 行为 | 规范 |
 |---|---|
 | 触发 | `IntersectionObserver` 观察所有 `h2[id]`、`h3[id]` |
-| 当前项判定 | 视口顶部往下第一个已越过的标题 |
-| 高亮样式 | 激活色（与导航激活色一致），或加左侧竖条 |
-| 自动滚动 | 高亮项移出目录容器可视区域时，调整容器 `scrollTop` 使其可见 |
+| 当前项判定 | 视口顶部往下第一个**已越过**的标题；判定线取 132px（顶栏 84px + 余量） |
+| 高亮样式 | 激活色（`text-accent-700` / `dark:text-accent-400`）**加左侧 2px 竖条**（`border-accent-600`），不单靠颜色传达位置 |
+| 标记 | 激活项附加 `data-toc-active` 属性与 `aria-current="true"` |
+| 自动滚动 | 高亮项移出目录容器可视区域时，调整容器 `scrollTop` 使其保持可见 |
+| 文首特例 | 尚未越过任何标题时（读者还在正文前言），高亮**第一个**标题 —— 那是即将读到的章节 |
+| 文末特例 | 滚动到文档底部时，高亮**最后一个**标题 |
 | 无标题 | 不渲染目录，无空白（FR-034） |
 
 ### 锚点跳转（FR-033）
 
 点击目录项 → 滚动到对应标题。
 
-**约束**：顶栏是 `position: fixed`，会遮挡目标标题。
- MUST 通过 `scroll-margin-top`（或等效手段）为标题预留顶栏高度，
-使跳转后标题完整可见。
+**约束**：顶栏是 `position: fixed`（实测高 84px），会遮挡目标标题。
+MUST 通过 `scroll-padding-top` 为标题预留顶栏高度，使跳转后标题完整可见。
+
+> **注意**：`scroll-padding-top` 与 `scroll-margin-top` **不可同时使用** ——
+> 两者相加会让标题落到 196px 处，超出预期。当前实现只用
+> `html { scroll-padding-top: 6rem }`（96px），它统一作用于所有滚动定位
+> （锚点跳转、`focus()`、`scrollTo`），标题落点实测为 96px，顶栏底部为 84px，
+> 标题不被遮挡。
 
 ---
 

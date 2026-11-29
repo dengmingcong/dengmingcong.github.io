@@ -7,6 +7,7 @@ import { readingTime } from "@lib/utils";
 import BackToPrevious from "@components/BackToPrevious.astro";
 import PostNavigation from "@components/PostNavigation.astro";
 import TableOfContents from "@components/TableOfContents.astro";
+import TableOfContentsCollapsible from "@components/TableOfContentsCollapsible.astro";
 import Giscus from "@components/Giscus.astro";
 
 export async function getStaticPaths() {
@@ -47,7 +48,7 @@ const { Content, headings } = await render(post);
   description={post.data.description}
   active="blog"
 >
-  <PostLayout title={post.data.title} description={post.data.description}>
+  <PostLayout>
     <div class="animate">
       <BackToPrevious href="/blog/">Back to blog</BackToPrevious>
     </div>
@@ -94,10 +95,16 @@ const { Content, headings } = await render(post);
       {
         headings.length > 0 && (
           <aside class="hidden lg:block">
-            <TableOfContents headings={headings} />
+            <div class="sticky top-24">
+              <TableOfContents headings={headings} />
+            </div>
           </aside>
         )
       }
+    </Fragment>
+
+    <Fragment slot="toc-collapsible">
+      <TableOfContentsCollapsible headings={headings} />
     </Fragment>
   </PostLayout>
 </Layout>

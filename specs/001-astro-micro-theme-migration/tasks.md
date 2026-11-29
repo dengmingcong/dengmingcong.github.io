@@ -148,15 +148,31 @@ AstroPaper 文件被整体删除）。必须先确认工作区状态，再动手
 
 **子步骤**：
 
-- [ ] T005-1 改造 `src/components/TableOfContents.astro`（FR-030）：接收 `headings` prop，用 `buildToc()` 按 `depth` 构建两级树（`depth === 2` 为顶层，其余挂到 `depth - 1` 父节点），渲染为右侧固定定位的 `<nav>`（替换 Micro 原有的 `<details>` 折叠形态）
-- [ ] T005-2 改造 `src/components/TableOfContentsHeading.astro`（FR-030、FR-036）：渲染 `text` 与 `slug`，`depth === 3` 的项缩进一级；激活项附加 `data-toc-active` 标记与激活色 class
-- [ ] T005-3 在 `src/layouts/PostLayout.astro` 中把正文与目录排成 `grid lg:grid-cols-[1fr_16rem]`，目录置于 `<aside class="hidden lg:block">`；窄屏下以可折叠控件置于正文上方，不得挤压正文宽度（FR-035）
-- [ ] T005-4 在 `src/pages/blog/[...id].astro` 中把 `render(post)` 返回的 `headings` 传给 `TableOfContents`；`headings.length === 0` 时不渲染目录且不留空白（FR-034）
-- [ ] T005-5 用 `IntersectionObserver` 观察所有 `h2[id]` 与 `h3[id]`，取视口顶部往下第一个已越过的标题作为当前项，切换 `data-toc-active` 标记（FR-031）
-- [ ] T005-6 高亮项移出目录容器可视区域时，调整容器 `scrollTop` 使其保持可见（FR-032）
-- [ ] T005-7 点击目录项滚动到对应标题，确保不被固定顶栏遮挡（配合 T003-4 的 `scroll-margin-top`）（FR-033）
-- [ ] T005-8 全部用原生 JS 实现（零客户端框架约束），不使用 Svelte / React 等
-- [ ] T005-9 在含 10 个以上标题的文章上验证滚动高亮准确率 ≥ 95%（SC-003），并验证点击后标题 `getBoundingClientRect().top` 大于 0 且未被顶栏覆盖
+- [X] T005-1 改造 `src/components/TableOfContents.astro`（FR-030）：接收 `headings` prop，用 `buildToc()` 按 `depth` 构建两级树（`depth === 2` 为顶层，其余挂到 `depth - 1` 父节点），渲染为右侧固定定位的 `<nav>`（替换 Micro 原有的 `<details>` 折叠形态）
+- [X] T005-2 改造 `src/components/TableOfContentsHeading.astro`（FR-030、FR-036）：渲染 `text` 与 `slug`，`depth === 3` 的项缩进一级；激活项附加 `data-toc-active` 标记与激活色 class
+- [X] T005-3 在 `src/layouts/PostLayout.astro` 中把正文与目录排成 `grid lg:grid-cols-[minmax(0,34em)_minmax(0,16rem)]`，目录置于 `<aside class="hidden lg:block">`；窄屏下以可折叠控件置于正文上方，不得挤压正文宽度（FR-035）
+- [X] T005-4 在 `src/pages/blog/[...id].astro` 中把 `render(post)` 返回的 `headings` 传给 `TableOfContents`；`headings.length === 0` 时不渲染目录且不留空白（FR-034）
+- [X] T005-5 用 `IntersectionObserver` 观察所有 `h2[id]` 与 `h3[id]`，取视口顶部往下第一个已越过的标题作为当前项，切换 `data-toc-active` 标记（FR-031）
+- [X] T005-6 高亮项移出目录容器可视区域时，调整容器 `scrollTop` 使其保持可见（FR-032）
+- [X] T005-7 点击目录项滚动到对应标题，确保不被固定顶栏遮挡（FR-033）
+- [X] T005-8 全部用原生 JS 实现（零客户端框架约束），不使用 Svelte / React 等
+- [X] T005-9 在含 10 个以上标题的文章上验证滚动高亮准确率 ≥ 95%（SC-003），并验证点击后标题 `getBoundingClientRect().top` 大于 0 且未被顶栏覆盖
+
+**T005 实施补充说明**：
+
+1. **新增文章** `src/content/blog/article-structure-guide/index.md`（14 个 h2/h3，
+   9 个 h2 + 5 个 h3）—— T005-9 需要「含 10 个以上标题」的文章来测准确率，
+   站内原有文章最多只有 3 个标题。经用户确认，此文作为**正式文章**保留。
+2. **新增组件** `src/components/TableOfContentsCollapsible.astro` —— 窄屏下
+   正文上方的折叠式目录（FR-035）。同一篇文章会同时存在侧栏版与折叠版两个
+   TOC 实例，脚本需对**每一个** `[data-toc-nav]` 单独初始化。
+3. **`Container.astro` 新增 `flex` prop** —— 文章页需要 `order` 把折叠目录
+   排到正文之前；其余 7 个使用 `Container` 的页面保持默认的 `block`，未受影响。
+4. **滚动高亮的判定线**取 132px（顶栏 84px + 余量），与标题跳转后的落点一致。
+5. **修正了一处重复的滚动偏移**：`global.css` 原本同时有
+   `html { scroll-padding-top: 100px }` 与 `article h* { scroll-margin-top: 6rem }`，
+   两者相加导致标题落在 196px 处。已保留 `scroll-padding-top`（统一作用于所有
+   滚动定位）并删除 `scroll-margin-top`。
 
 ---
 

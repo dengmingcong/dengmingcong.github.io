@@ -285,7 +285,7 @@ AstroPaper 特性，按 FR-005 不移植。Astro Micro 不使用任何 remark/re
 |---|---|---|
 | SC-006 的字体体积口径 | 「浏览器下载的字体」vs「构建产物中最大字体文件」 | **已定（T003）**：取前者，预算放宽到 1MB，实测 642KB |
 | `compressHTML` 取值 | `'jsx'`（Astro 7 默认）还是 `true`（保留 Astro 6 行为）。视觉检查后定 | 待 T008 视觉检查 |
-| TOC 滚动高亮的实现 | 零框架约束下用原生 `IntersectionObserver`。属 tasks 阶段细节 | 待 T005 |
+| TOC 滚动高亮的实现 | 零框架约束下用原生 `IntersectionObserver`。属 tasks 阶段细节 | **已定（T005）**：原生 `IntersectionObserver` + `requestAnimationFrame` 调度；判定线 132px（顶栏 84px + 余量），与标题跳转落点一致 |
 | 中文 `line-height` 与行宽 | 建议 `line-height: 1.8`，正文宽度收紧到约 30–40 个汉字/行 | **已定（T003）**：正文 1.8 / 标题 1.3 / 代码 1.6；正文列固定 34em（实测 544px = 34 汉字/行） |
 | 西文族名 | 计划写 `"Geist"`，实际 fontsource 注册的是 `'Geist Sans'` | **已修正（T003）** |
 | `text-justify` 取值 | 计划写 `inter-ideograph`（2013 年已从规范删除，浏览器拒绝） | **已修正（T003）**：改用 `inter-character` |

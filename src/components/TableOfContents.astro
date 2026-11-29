@@ -1,9 +1,23 @@
 ---
 import TableOfContentsHeading from "./TableOfContentsHeading.astro";
 
-// https://kld.dev/building-table-of-contents/
-const { headings } = Astro.props;
-const toc = buildToc(headings);
+/*
+  Table of contents.
+
+  Unlike Astro Micro's upstream version — which renders a collapsible
+  `<details>` block above the article — this renders a sidebar beside
+  the article that follows the reader's scroll position.
+
+  The markup is identical in both cases: a `<nav>` wrapping a list of
+  anchors. The scroll-following behaviour lives in the script below and
+  works off the `data-toc-active` attribute, which is toggled on the
+  currently active link.
+
+  This component is rendered twice on an article page: once as the
+  desktop sidebar and once inside the collapsible block used on narrow
+  viewports. Both instances carry the same `data-toc-nav` marker and the
+  script initialises every one of them.
+*/
 
 export interface Heading {
   depth: number;
@@ -11,33 +25,249 @@ export interface Heading {
   text: string;
 }
 
+type Props = {
+  headings: Heading[];
+};
+
+const { headings } = Astro.props;
+
+/*
+  Build a two-level tree: `h2` entries are top level, everything deeper
+  hangs off the closest preceding heading one level up.
+
+  Headings whose parent depth is missing (a document that jumps from `h2`
+  straight to `h4`) would otherwise crash on `parentHeadings.get(...)`, so
+  they are promoted to the top level instead.
+*/
 function buildToc(headings: Heading[]) {
-  const toc: Heading[] = [];
-  const parentHeadings = new Map();
-  headings.forEach(h => {
+  const toc: (Heading & { subheadings: Heading[] })[] = [];
+  const parentHeadings = new Map<
+    number,
+    Heading & { subheadings: Heading[] }
+  >();
+
+  for (const h of headings) {
     const heading = { ...h, subheadings: [] };
     parentHeadings.set(heading.depth, heading);
-    if (heading.depth === 2) {
+
+    const parent = parentHeadings.get(heading.depth - 1);
+    if (heading.depth === 2 || parent === undefined) {
       toc.push(heading);
     } else {
-      parentHeadings.get(heading.depth - 1).subheadings.push(heading);
+      parent.subheadings.push(heading);
     }
-  });
+  }
+
   return toc;
 }
+
+const toc = buildToc(headings);
 ---
 
-<details
-  open
-  class="animate group rounded-lg border border-black/15 dark:border-white/20"
->
-  <summary
-    class="cursor-pointer rounded-t-lg px-3 py-1.5 font-medium transition-colors group-open:bg-black/5 hover:bg-black/5 dark:group-open:bg-white/5 hover:dark:bg-white/5"
-    >Table of Contents</summary
-  >
-  <nav>
-    <ul class="py-3">
-      {toc.map(heading => <TableOfContentsHeading heading={heading} />)}
-    </ul>
-  </nav>
-</details>
+{
+  toc.length > 0 && (
+    <nav
+      aria-label="Table of contents"
+      data-toc-nav
+      class="text-sm leading-relaxed"
+    >
+      <p class="mb-3 font-semibold text-black dark:text-white">On this page</p>
+      <ul
+        data-toc-list
+        class="max-h-[calc(100dvh-12rem)] overflow-y-auto overscroll-contain pb-2"
+      >
+        {toc.map(heading => (
+          <TableOfContentsHeading heading={heading} />
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<script>
+  /*
+    Scroll-following table of contents.
+
+    The active entry is the last heading whose top edge has reached the
+    reading line.
+
+    The line sits just below the fixed header, so a heading counts as
+    "current" the moment it comes to rest at the top of the content
+    area — which is exactly where it lands when the reader clicks a
+    table-of-contents entry. Clicking an entry and scrolling to that
+    spot therefore agree on which heading is active.
+
+    A plain `IntersectionObserver` is not enough on its own: headings
+    that are taller than the viewport never intersect the observed band,
+    and the observer fires in an order that does not match document
+    order. The observer is therefore used only to maintain a set of
+    headings that are currently in view, and the active entry is
+    recomputed from that set on every change.
+  */
+  const READING_LINE = 132;
+
+  let cleanups: (() => void)[] = [];
+
+  /**
+   * Wire up one table of contents. The page has two — a desktop
+   * sidebar and a collapsible block for narrow viewports — and each
+   * needs its own observer and scroll listener.
+   */
+  function initToc(nav: HTMLElement) {
+    const links = Array.from(
+      nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')
+    );
+    if (links.length === 0) return;
+
+    const list = nav.querySelector<HTMLElement>("[data-toc-list]");
+
+    const headings = links
+      .map(link => {
+        const id = decodeURIComponent(link.hash.slice(1));
+        const heading = document.getElementById(id);
+        return heading ? { id, heading, link } : undefined;
+      })
+      .filter(
+        (
+          item
+        ): item is {
+          id: string;
+          heading: HTMLElement;
+          link: HTMLAnchorElement;
+        } => item !== undefined
+      );
+
+    if (headings.length === 0) return;
+
+    // Headings currently intersecting the band below the header.
+    const visible = new Set<string>();
+    let activeId: string | null = null;
+
+    function resolveActive(): string | null {
+      const root = document.documentElement;
+      const atBottom =
+        root.scrollTop + window.innerHeight >= root.scrollHeight - 2;
+
+      // At the very bottom of the document the last heading is the one
+      // being read, even if it is still below the reading line.
+      if (atBottom) {
+        return headings[headings.length - 1]?.id ?? null;
+      }
+
+      // The last heading that has reached the reading line is the
+      // section the reader is in.
+      let current: string | null = null;
+      for (const { id, heading } of headings) {
+        if (heading.getBoundingClientRect().top > READING_LINE) break;
+        current = id;
+      }
+
+      if (current !== null) return current;
+
+      // No heading has reached the reading line yet — the reader is
+      // still in the preamble above the first heading. The first heading
+      // is the one they are about to read, so it gets the highlight.
+      const first = headings[0];
+      if (first && first.heading.getBoundingClientRect().top > 0) {
+        return first.id;
+      }
+
+      // The reader has scrolled past every heading without the document
+      // being at its end — fall back to whichever heading is on screen.
+      return (
+        headings.find(({ heading }) => visible.has(heading.id))?.id ?? null
+      );
+    }
+
+    function update() {
+      const id = resolveActive();
+      if (id === activeId) return;
+      activeId = id;
+
+      for (const { id: linkId, link } of headings) {
+        const isActive = linkId === id;
+        link.toggleAttribute("data-toc-active", isActive);
+        if (isActive) {
+          link.setAttribute("aria-current", "true");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      }
+
+      // Keep the active entry visible when the list itself is scrollable.
+      const activeLink = headings.find(({ id: linkId }) => linkId === id)?.link;
+      if (activeLink && list && list.scrollHeight > list.clientHeight) {
+        const linkTop = activeLink.offsetTop;
+        const linkBottom = linkTop + activeLink.offsetHeight;
+
+        if (linkTop < list.scrollTop) {
+          list.scrollTop = linkTop;
+        } else if (linkBottom > list.scrollTop + list.clientHeight) {
+          list.scrollTop = linkBottom - list.clientHeight;
+        }
+      }
+    }
+
+    const observer = new IntersectionObserver(
+      entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            visible.add(entry.target.id);
+          } else {
+            visible.delete(entry.target.id);
+          }
+        }
+        update();
+      },
+      {
+        // A band that starts just below the fixed header and runs to the
+        // bottom of the viewport.
+        rootMargin: `-${READING_LINE}px 0px -70% 0px`,
+        threshold: 0,
+      }
+    );
+
+    for (const { heading } of headings) {
+      observer.observe(heading);
+    }
+
+    let frame = 0;
+    const schedule = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        update();
+      });
+    };
+
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    update();
+
+    cleanups.push(() => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    });
+  }
+
+  function initAllTocs() {
+    for (const cleanup of cleanups) cleanup();
+    cleanups = [];
+
+    for (const nav of document.querySelectorAll<HTMLElement>(
+      "[data-toc-nav]"
+    )) {
+      initToc(nav);
+    }
+  }
+
+  document.addEventListener("astro:page-load", initAllTocs);
+  document.addEventListener("astro:before-swap", () => {
+    for (const cleanup of cleanups) cleanup();
+    cleanups = [];
+  });
+
+  initAllTocs();
+</script>

@@ -9,17 +9,13 @@ import Container from "@components/Container.astro";
   second `Layout` inside would render a duplicate `<header>` and
   `<footer>`, which breaks the client-side router's persisted-header
   handling (the active nav state would end up on two elements).
+
+  The title and description live on the outer `Layout`, so this
+  component only handles the body arrangement.
 */
-
-type Props = {
-  title: string;
-  description: string;
-};
-
-const { title, description } = Astro.props;
 ---
 
-<Container wide>
+<Container wide flex>
   {
     /*
     The prose column is pinned to 34em (roughly 34 Han characters per
@@ -28,7 +24,21 @@ const { title, description } = Astro.props;
     so the article column is explicit.
   */
   }
-  <div class="grid gap-8 lg:grid-cols-[minmax(0,34em)_minmax(0,1fr)]">
+
+  {
+    /*
+    The collapsible table of contents for narrow viewports.
+
+    It is a flex child of the container so it can be ordered ahead of
+    the article grid on small screens while still occupying no space at
+    `lg` and above, where the sidebar version takes over.
+  */
+  }
+  <div class="order-first mb-8 lg:order-none lg:mb-0 lg:hidden">
+    <slot name="toc-collapsible" />
+  </div>
+
+  <div class="grid gap-8 lg:grid-cols-[minmax(0,34em)_minmax(0,16rem)]">
     <article class="animate min-w-0">
       <slot />
     </article>

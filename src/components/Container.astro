@@ -7,14 +7,21 @@ interface Props {
    * fit in the narrow column.
    */
   wide?: boolean;
+  /**
+   * Lays the children out as a flex column. Article pages need this so
+   * the collapsible table of contents can be ordered ahead of the body
+   * on narrow viewports.
+   */
+  flex?: boolean;
 }
 
-const { wide = false } = Astro.props;
+const { wide = false, flex = false } = Astro.props;
 ---
 
 <div
   class:list={[
     "mx-auto px-3",
+    flex && "flex flex-col",
     wide ? "max-w-(--breakpoint-xl)" : "max-w-(--breakpoint-sm)",
   ]}
 >

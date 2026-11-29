@@ -1,21 +1,26 @@
 ---
 import type { Heading } from "./TableOfContents.astro";
-import Link from "./Link.astro";
 
-// https://kld.dev/building-table-of-contents/
+type Props = {
+  heading: Heading & { subheadings: Heading[] };
+};
 
 const { heading } = Astro.props;
 ---
 
-<li class="list-inside list-disc px-6 py-1.5 text-sm">
-  <Link href={"#" + heading.slug} underline>
+<li class="mt-2 first:mt-0">
+  <a
+    href={`#${heading.slug}`}
+    data-toc-entry
+    class="text-base-900 hover:border-base-300 dark:text-base-50 dark:hover:border-base-300 block border-l-2 border-transparent py-0.5 pl-3 transition-colors duration-200 ease-in-out hover:text-black dark:hover:text-white"
+  >
     {heading.text}
-  </Link>
+  </a>
   {
     heading.subheadings.length > 0 && (
-      <ul class="translate-x-3">
+      <ul class="mt-2 border-l-2 border-transparent pl-3">
         {heading.subheadings.map((subheading: Heading) => (
-          <Astro.self heading={subheading} />
+          <Astro.self heading={{ ...subheading, subheadings: [] }} />
         ))}
       </ul>
     )
