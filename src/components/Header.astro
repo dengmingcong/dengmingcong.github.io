@@ -1,38 +1,112 @@
 ---
 import Container from "@components/Container.astro";
-import Link from "@components/Link.astro";
+import HeaderLink from "@components/HeaderLink.astro";
 import { SITE } from "@consts";
+
+/*
+  Which navigation entry is the current one. Passed in by each page
+  explicitly rather than derived from the path, so `/blog/` and
+  `/blog/<slug>/` both report `blog` without prefix-matching ambiguity.
+*/
+type Active = "blog" | "tags" | "about" | "archive" | undefined;
+
+type Props = {
+  active?: Active;
+};
+
+const { active } = Astro.props;
 ---
 
 <header transition:persist>
   <Container>
-    <div class="flex flex-wrap justify-between gap-y-2">
-      <Link href="/" underline={false}>
-        <div class="font-semibold">{SITE.TITLE}</div>
-      </Link>
-      <nav class="flex items-center gap-1 text-sm">
-        <Link href="/blog">blog</Link>
-        <span>
-          {`/`}
-        </span>
+    <div class="flex flex-wrap items-center justify-between gap-y-2">
+      <a
+        href="/"
+        class="text-base-900 hover:text-base-700 dark:text-base-50 dark:hover:text-base-300 font-semibold transition-colors duration-300 ease-in-out"
+      >
+        {SITE.TITLE}
+      </a>
+
+      <nav class="flex items-center gap-1 text-sm" aria-label="Main">
+        <HeaderLink
+          href="/blog/"
+          active={active === "blog"}
+          aria-current={active === "blog" ? "page" : undefined}
+          class="text-sm leading-6 font-semibold"
+        >
+          Blog
+        </HeaderLink>
+        <HeaderLink
+          href="/tags/"
+          active={active === "tags"}
+          aria-current={active === "tags" ? "page" : undefined}
+          class="text-sm leading-6 font-semibold"
+        >
+          Tags
+        </HeaderLink>
+        <HeaderLink
+          href="/about/"
+          active={active === "about"}
+          aria-current={active === "about" ? "page" : undefined}
+          class="text-sm leading-6 font-semibold"
+        >
+          About
+        </HeaderLink>
+
+        {/* Archive — icon button */}
+        <HeaderLink
+          href="/archives/"
+          active={active === "archive"}
+          aria-current={active === "archive" ? "page" : undefined}
+          class="flex items-center rounded-sm border border-black/15 bg-neutral-100 px-2 py-1 text-xs transition-colors duration-300 ease-in-out hover:bg-black/5 focus-visible:bg-black/5 dark:border-white/20 dark:bg-neutral-900 dark:hover:bg-white/5 dark:focus-visible:bg-white/5"
+        >
+          <span class="sr-only">Archives</span>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="size-4"
+            aria-hidden="true"
+          >
+            <rect x="3" y="4" width="18" height="4" rx="1"></rect>
+            <path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"></path>
+            <path d="M10 12h4"></path>
+          </svg>
+        </HeaderLink>
+
+        {
+          /*
+          Search — opens the Pagefind modal. Not a link: there is no
+          separate search page, the modal is the only search surface.
+        */
+        }
         <button
           id="magnifying-glass"
+          type="button"
           aria-label="Search"
-          class="flex items-center rounded-sm border border-black/15 bg-neutral-100 px-2 py-1 text-xs transition-colors duration-300 ease-in-out hover:bg-black/5 hover:text-black focus-visible:bg-black/5 focus-visible:text-black dark:border-white/20 dark:bg-neutral-900 dark:hover:bg-white/5 dark:hover:text-white dark:focus-visible:bg-white/5 dark:focus-visible:text-white"
+          class="flex items-center rounded-sm border border-black/15 bg-neutral-100 px-2 py-1 text-xs transition-colors duration-300 ease-in-out hover:bg-black/5 focus-visible:bg-black/5 dark:border-white/20 dark:bg-neutral-900 dark:hover:bg-white/5 dark:focus-visible:bg-white/5"
         >
+          <span class="sr-only">Search</span>
           <svg
-            height="16"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
             stroke-linejoin="round"
-            viewBox="0 0 16 16"
-            width="16"
-            style="color: currentcolor;"
-            ><path
-              fill-rule="evenodd"
-              clip-rule="evenodd"
-              d="M3.5 7C3.5 5.067 5.067 3.5 7 3.5C8.933 3.5 10.5 5.067 10.5 7C10.5 7.88461 10.1718 8.69256 9.63058 9.30876L9.30876 9.63058C8.69256 10.1718 7.88461 10.5 7 10.5C5.067 10.5 3.5 8.933 3.5 7ZM9.96544 11.0261C9.13578 11.6382 8.11014 12 7 12C4.23858 12 2 9.76142 2 7C2 4.23858 4.23858 2 7 2C9.76142 2 12 4.23858 12 7C12 8.11014 11.6382 9.13578 11.0261 9.96544L14.0303 12.9697L14.5607 13.5L13.5 14.5607L12.9697 14.0303L9.96544 11.0261Z"
-              fill="currentColor"></path></svg
+            class="size-4"
+            aria-hidden="true"
           >
-          &nbsp;Search
+            <path
+              d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
+            >
+            </path>
+          </svg>
         </button>
       </nav>
     </div>

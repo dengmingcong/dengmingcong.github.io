@@ -138,7 +138,8 @@ for m in re.finditer(r'<a[^>]*href=\"([^\"]*)\"[^>]*>(.*?)</a>', nav.group(0), r
 | `/tags/` | Tags |
 | `/about/` | About |
 | `/archives/` | 归档图标 |
-| `/search/` | 搜索图标 |
+
+首页 `/` 不高亮任何项。
 
 用无头浏览器读取激活项的 class 或 `aria-current="page"`。
 
@@ -263,7 +264,7 @@ pnpm build && pnpm preview --port 4321
 | 文章列表 | `/blog/` 按年份分组展示 |
 | 标签页 | `/tags/` 列出全部标签；`/tags/<tag>/` 正确筛选 |
 | 归档页 | `/archives/` 按年份分组，与 `/blog/` 的文章集合一致 |
-| 搜索 | `/search/` 输入关键词后出现结果（需先 `pnpm build`） |
+| 搜索 | 点击顶栏放大镜（或按 `/` / `Cmd+K`）弹开搜索框，输入关键词后出现结果（需先 `pnpm build`） |
 | RSS | `/rss.xml` 含文章条目，`<language>` 为 `en` |
 | 站点地图 | `/sitemap-index.xml` 存在，URL 不含 `/posts/` |
 | 代码高亮 | 文章中的代码块有语法着色 |

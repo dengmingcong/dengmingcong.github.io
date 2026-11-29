@@ -68,7 +68,9 @@ Astro Micro 原生带一个 `projects` 集合。按 FR-027 本次**不启用** �
 | `/404` | `src/pages/404.astro` | 静态 |
 | `/rss.xml` | `src/pages/rss.xml.js` | 静态 |
 | `/robots.txt` | `src/pages/robots.txt.ts` | 静态 |
-| `/search/` | `src/pages/search.astro` | 静态（Pagefind 索引为构建期生成） |
+
+**搜索**：不设独立页面。顶栏的搜索图标是按钮，弹开 Pagefind 搜索框
+（Pagefind 索引为构建期生成）。见 T004 的实现说明。
 
 **移除的路由**：`/posts/*`、`/archives` 之外的 AstroPaper 全部路由
 （`/tags/<tag>` 保持，`/posts/` 变为 `/blog/`）。
@@ -110,7 +112,8 @@ SOCIALS: Array<{ NAME: string; HREF: string }>
 | `tags` | Tags | `/tags/` | 文字 | 当前路径以 `/tags` 开头 |
 | `about` | About | `/about/` | 文字 | 当前路径以 `/about` 开头 |
 | `archive` | —（图标） | `/archives/` | 图标 | 当前路径以 `/archives` 开头 |
-| `search` | —（图标） | `/search/` | 图标 | 当前路径以 `/search` 开头 |
+
+搜索为弹窗触发器（无独立页面），故不存在 `search` 栏目标识。
 
 **高亮规则**：每个栏目定义一个「路径前缀」。文章详情页 `/blog/<slug>/`
 必须让 `blog` 高亮（FR-023），故匹配用前缀而非精确相等。

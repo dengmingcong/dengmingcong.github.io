@@ -25,7 +25,11 @@ const byYear = posts.reduce((acc: Acc, post) => {
 const years = Object.keys(byYear).sort((a, b) => parseInt(b) - parseInt(a));
 ---
 
-<Layout title="Archives" description="All archived posts, grouped by year.">
+<Layout
+  title="Archives"
+  description="All archived posts, grouped by year."
+  active="archive"
+>
   <Container>
     <aside data-pagefind-ignore>
       <div class="space-y-10">

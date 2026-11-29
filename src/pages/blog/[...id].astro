@@ -42,7 +42,11 @@ const post = Astro.props;
 const { Content, headings } = await render(post);
 ---
 
-<Layout title={post.data.title} description={post.data.description}>
+<Layout
+  title={post.data.title}
+  description={post.data.description}
+  active="blog"
+>
   <PostLayout title={post.data.title} description={post.data.description}>
     <div class="animate">
       <BackToPrevious href="/blog">Back to blog</BackToPrevious>

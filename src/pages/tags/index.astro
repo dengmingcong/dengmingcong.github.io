@@ -9,7 +9,7 @@ const posts = await getCollection("blog", ({ data }) => !data.draft);
 const tags = [...new Set(posts.flatMap(post => post.data.tags ?? []))].sort();
 ---
 
-<Layout title="Tags" description="All tags used across the blog.">
+<Layout title="Tags" description="All tags used across the blog." active="tags">
   <Container>
     <aside data-pagefind-ignore>
       <div class="space-y-10">

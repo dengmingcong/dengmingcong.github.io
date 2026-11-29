@@ -3,6 +3,10 @@
 // the `astro-pagefind` wrapper: that package has no Astro 7-compatible
 // release (v1.8.6 needs --legacy-peer-deps, v2.0.1 changed its props API).
 // See research.md decision 2.
+//
+// The bundle is ~570KB, so it is imported dynamically the first time the
+// modal is opened rather than on page load. The CSS is small enough to
+// import eagerly.
 import "@pagefind/default-ui/css/ui.css";
 ---
 
@@ -10,7 +14,7 @@ import "@pagefind/default-ui/css/ui.css";
   <div
     transition:persist
     id="backdrop"
-    class="bg-[rgba(0, 0, 0, 0.5] invisible fixed top-0 left-0 z-50 flex h-screen w-full justify-center p-6 backdrop-blur-xs"
+    class="invisible fixed top-0 left-0 z-50 flex h-screen w-full justify-center bg-[rgba(0,0,0,0.5)] p-6 backdrop-blur-xs"
   >
     <div
       id="pagefind-container"
@@ -30,28 +34,38 @@ import "@pagefind/default-ui/css/ui.css";
   const magnifyingGlass = document.getElementById("magnifying-glass");
   const backdrop = document.getElementById("backdrop");
 
-  function openPagefind() {
-    const searchDiv = document.getElementById("search");
-    const search = searchDiv.querySelector("input");
-    setTimeout(() => {
-      search?.focus();
-    }, 0);
+  // The Pagefind bundle is loaded on first open. `loadPagefind` is defined
+  // in the module script below and resolves once the UI is in the DOM.
+  window.__loadPagefind = window.__loadPagefind || (() => Promise.resolve());
+
+  function showBackdrop() {
     backdrop?.classList.remove("invisible");
     backdrop?.classList.add("visible");
   }
 
-  function closePagefind() {
-    const search = document.getElementById("search");
-    const input = search?.querySelector("input");
-    if (input) input.value = "";
+  function hideBackdrop() {
     backdrop?.classList.remove("visible");
     backdrop?.classList.add("invisible");
   }
 
-  // open pagefind
-  magnifyingGlass?.addEventListener("click", () => {
-    openPagefind();
-  });
+  async function openPagefind() {
+    // Show the backdrop straight away so the user gets instant feedback
+    // while the search bundle is still downloading.
+    showBackdrop();
+
+    await window.__loadPagefind();
+
+    const search = document.querySelector("#search input");
+    search?.focus();
+  }
+
+  function closePagefind() {
+    const input = document.querySelector("#search input");
+    if (input) input.value = "";
+    hideBackdrop();
+  }
+
+  magnifyingGlass?.addEventListener("click", openPagefind);
 
   document.addEventListener("keydown", e => {
     if (e.key === "/") {
@@ -60,42 +74,37 @@ import "@pagefind/default-ui/css/ui.css";
     } else if ((e.metaKey || e.ctrlKey) && e.key === "k") {
       e.preventDefault();
       openPagefind();
-    }
-  });
-
-  // close pagefind
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape") {
+    } else if (e.key === "Escape") {
       closePagefind();
     }
   });
 
-  // close pagefind when searched result(link) clicked
+  // Close when a result link is clicked.
   document.addEventListener("click", event => {
     if (event.target.classList.contains("pagefind-ui__result-link")) {
       closePagefind();
     }
   });
 
+  // Close when clicking outside the dialog.
   backdrop?.addEventListener("click", event => {
     if (!event.target.closest("#pagefind-container")) {
       closePagefind();
     }
   });
-
-  // prevent form submission
-  const form = document.getElementById("form");
-  form?.addEventListener("submit", event => {
-    event.preventDefault();
-  });
 </script>
 
 <script>
-  // The default UI is initialised once the bundle has loaded. The index only
-  // exists after a production build, so this fails quietly in dev.
-  import { PagefindUI } from "@pagefind/default-ui";
+  // Loads the Pagefind UI on demand. The index only exists after a
+  // production build, so this fails quietly in dev.
+  let loaded = false;
 
-  function initPagefind() {
+  async function loadPagefind() {
+    if (loaded) return;
+    loaded = true;
+
+    const { PagefindUI } = await import("@pagefind/default-ui");
+
     const search = document.querySelector("#search");
     // Already initialised (e.g. after a client-side navigation).
     if (!search || search.querySelector("form")) return;
@@ -143,8 +152,7 @@ import "@pagefind/default-ui/css/ui.css";
     });
   }
 
-  initPagefind();
-  document.addEventListener("astro:after-swap", initPagefind);
+  window.__loadPagefind = loadPagefind;
 </script>
 
 <style is:global>
@@ -152,7 +160,7 @@ import "@pagefind/default-ui/css/ui.css";
     --pagefind-ui-scale: 0.75;
     --pagefind-ui-border-width: 1px;
     --pagefind-ui-border-radius: 3px;
-    --pagefind-ui-font: "Geist", sans-serif;
+    --pagefind-ui-font: "Geist Sans", "Noto Sans SC", sans-serif;
     --pagefind-ui-primary: #3d3d3d;
     --pagefind-ui-text: #3d3d3d;
     --pagefind-ui-background: #ffffff;

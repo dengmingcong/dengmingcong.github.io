@@ -8,9 +8,11 @@ import { SITE } from "@consts";
 type Props = {
   title: string;
   description: string;
+  /** Which navigation entry is the current one. */
+  active?: "blog" | "tags" | "about" | "archive";
 };
 
-const { title, description } = Astro.props;
+const { title, description, active } = Astro.props;
 ---
 
 <!doctype html>
@@ -27,7 +29,7 @@ const { title, description } = Astro.props;
         }
       </style>
     </noscript>
-    <Header />
+    <Header active={active} />
     <main>
       <slot />
     </main>

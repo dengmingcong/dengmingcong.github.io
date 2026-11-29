@@ -79,9 +79,15 @@ const { title, description, image = "/og-default.jpg" } = Astro.props;
 <meta property="twitter:description" content={description} />
 <meta property="twitter:image" content={new URL(image, Astro.url)} />
 
-<!-- PageFind -->
-<link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
-<script is:inline src="/pagefind/pagefind-ui.js"></script>
+<!--
+  PageFind.
+
+  The search UI is loaded by `PageFind.astro` via `@pagefind/default-ui`.
+  The legacy `/pagefind/pagefind-ui.{css,js}` files that Astro Micro's
+  upstream `Head.astro` linked are deliberately NOT loaded here — they are
+  a second, older copy of the same UI and were adding ~140KB to every
+  page.
+-->
 
 <ClientRouter />
 

@@ -1,0 +1,31 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"a"> & {
+  active?: boolean;
+};
+
+const { href, class: className, active = false, ...props } = Astro.props;
+---
+
+{
+  /*
+  Navigation link, styled after flo-bit/blog-template's `HeaderLink.astro`.
+
+  The active state uses the accent palette (`text-accent-700` in light mode,
+  `text-accent-500` in dark) and the inactive state the base palette. Both
+  palettes are aliased in `src/styles/global.css`.
+*/
+}
+<a
+  href={href}
+  class:list={[
+    className,
+    active
+      ? "text-accent-700 hover:text-accent-600 dark:text-accent-500 dark:hover:text-accent-400"
+      : "text-base-900 hover:text-base-700 dark:text-base-50 dark:hover:text-base-300",
+  ]}
+  {...props}
+>
+  <slot />
+</a>

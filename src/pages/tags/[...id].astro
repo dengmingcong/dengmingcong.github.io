@@ -25,7 +25,11 @@ const sortedPosts = posts.sort(
 );
 ---
 
-<Layout title={`Tag: ${id}`} description={`Posts tagged with "${id}".`}>
+<Layout
+  title={`Tag: ${id}`}
+  description={`Posts tagged with "${id}".`}
+  active="tags"
+>
   <Container>
     <aside data-pagefind-ignore>
       <div class="space-y-10">

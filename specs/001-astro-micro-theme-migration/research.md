@@ -78,10 +78,19 @@ Astro 7 上实际构建通过），关键结论均在本机复核过。
 **否决原因**：为换取「dev 模式下也能用搜索索引」这个 nice-to-have，引入
 peer 依赖冲突与长期维护负担不划算。本项目当前的 CLI 方案在 Astro 7 上原生可用。
 
-**保留的能力**：现有 `src/pages/search.astro` 的 Pagefind `translations`（英文文案）、
-`focusOnSlash` 快捷键、`/search/` 独立页面全部沿用。**但** Micro 的搜索是
-顶栏放大镜按钮打开的模态框（Command Palette 风格），与当前的独立页面不同 ——
-导航栏的 Search 图标按规格要求指向该入口。
+**保留的能力**：Pagefind `translations`（英文文案）、`focusOnSlash` 快捷键
+全部沿用。**搜索的呈现方式**经用户确认改为：**只保留弹窗，不设独立搜索页**
+—— 顶栏放大镜按钮打开的模态框是唯一的搜索入口，`src/pages/search.astro`
+已删除。
+
+**顺带的性能修正（T004）**：原实现同时加载了两套 Pagefind UI ——
+
+- `Head.astro` 里的 `<script src="/pagefind/pagefind-ui.js">`（旧版 UI，124KB）
+- `PageFind.astro` 里的 `@pagefind/default-ui` import（现代 UI，568KB）
+
+两者渲染到同一处，且都与 Astro Micro 上游写法无关。已删除前者，并把后者
+改为**首次打开弹窗时才动态 import**。实测首屏搜索相关 JS 从 **723KB 降到
+17KB**（只剩 UI 的 CSS），页面总重从 3593KB 降到 2887KB。
 
 ---
 

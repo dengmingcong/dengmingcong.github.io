@@ -128,13 +128,13 @@ AstroPaper 文件被整体删除）。必须先确认工作区状态，再动手
 
 **子步骤**：
 
-- [ ] T004-1 创建 `src/components/HeaderLink.astro`（FR-021）：接受 `href`、`active`、可选 `icon` prop，按 flo-bit 的 class 规则渲染 —— 激活态 `text-accent-700 hover:text-accent-600 dark:text-accent-500 dark:hover:text-accent-400`，常态 `text-base-900 dark:text-base-50`，基础类含 `text-sm font-semibold leading-6` 与 `transition-colors duration-300 ease-in-out`
-- [ ] T004-2 创建 `src/components/Header.astro` 顶栏（FR-020、FR-022）：左侧站点标题链接，右侧导航组 `flex items-center gap-1 text-sm`，依次渲染 Blog → Tags → About → 归档图标 → 搜索图标；**不得包含 Projects 项**（FR-027）
-- [ ] T004-3 为图标按钮实现 flo-bit 的圆角边框形态（FR-021、FR-028）：`rounded-sm border border-black/15 bg-neutral-100 px-2 py-1 text-xs`，深色 `border-white/20 bg-neutral-900`，悬停 `hover:bg-black/5`；搜索图标用 flo-bit 的 16×16 放大镜 SVG path，归档图标用等价造型
-- [ ] T004-4 实现激活态判定（FR-022、FR-024）：每个页面显式传入当前栏目标识（`blog` / `tags` / `about` / `archive` / `search`），文章详情页传 `blog`（FR-023），首页不传
-- [ ] T004-5 为激活项添加 `aria-current="page"`，为两个图标按钮添加 `sr-only` 文本标签（FR-025）
-- [ ] T004-6 验证 375px 视口下五个入口全部可达、无横向滚动条、无裁切（FR-026）
-- [ ] T004-7 逐页验证激活态：`/blog/` → Blog；`/blog/hello-world/` → Blog；`/tags/` → Tags；`/about/` → About；`/archives/` → 归档图标；`/search/` → 搜索图标
+- [X] T004-1 创建 `src/components/HeaderLink.astro`（FR-021）：接受 `href`、`active`、可选 `icon` prop，按 flo-bit 的 class 规则渲染 —— 激活态 `text-accent-700 hover:text-accent-600 dark:text-accent-500 dark:hover:text-accent-400`，常态 `text-base-900 dark:text-base-50`，基础类含 `text-sm font-semibold leading-6` 与 `transition-colors duration-300 ease-in-out`
+- [X] T004-2 创建 `src/components/Header.astro` 顶栏（FR-020、FR-022）：左侧站点标题链接，右侧导航组 `flex items-center gap-1 text-sm`，依次渲染 Blog → Tags → About → 归档图标 → 搜索图标；**不得包含 Projects 项**（FR-027）
+- [X] T004-3 为图标按钮实现 flo-bit 的圆角边框形态（FR-021、FR-028）：`rounded-sm border border-black/15 bg-neutral-100 px-2 py-1 text-xs`，深色 `border-white/20 bg-neutral-900`，悬停 `hover:bg-black/5`；搜索图标用 flo-bit 的 16×16 放大镜 SVG path，归档图标用等价造型
+- [X] T004-4 实现激活态判定（FR-022、FR-024）：每个页面显式传入当前栏目标识（`blog` / `tags` / `about` / `archive` / `search`），文章详情页传 `blog`（FR-023），首页不传
+- [X] T004-5 为激活项添加 `aria-current="page"`，为两个图标按钮添加 `sr-only` 文本标签（FR-025）
+- [X] T004-6 验证 375px 视口下五个入口全部可达、无横向滚动条、无裁切（FR-026）
+- [X] T004-7 逐页验证激活态：`/blog/` → Blog；`/blog/hello-world/` → Blog；`/tags/` → Tags；`/tags/<tag>/` → Tags；`/about/` → About；`/archives/` → 归档图标；首页不激活任何项
 
 ---
 
@@ -208,7 +208,7 @@ AstroPaper 文件被整体删除）。必须先确认工作区状态，再动手
 - [ ] T008-1 运行 quickstart.md 第四关至第九关，逐项勾选验收清单（SC-001 视觉一致性、SC-002 导航跳转与高亮、SC-004 锚点不被遮挡、SC-007 文章无回归、SC-008 原生功能完整、SC-009 窄屏可达、SC-010 键盘可达、SC-011 字号 16px）
 - [ ] T008-2 复核 sitemap：不含 `/posts/` 路径，含 `/blog/`、`/tags/`、`/archives/`、`/about/`
 - [ ] T008-3 复核 RSS：`<language>en</language>`、条目来自 `blog` 集合、URL 为 `/blog/<slug>/`、不含草稿
-- [ ] T008-4 复核搜索：`pnpm build` 后 `/search/` 能搜到中文文章标题，Pagefind `translations` 为英文
+- [ ] T008-4 复核搜索：`pnpm build` 后点击顶栏放大镜（或按 `/` / `Cmd+K`）能搜到中文文章标题，Pagefind `translations` 为英文
 - [ ] T008-5 复核 robots.txt 与 sitemap 的 `site` 域名为 `https://dengmingcong.github.io/`
 - [ ] T008-6 确认 `pnpm build` 在干净状态下可复现（删除 `node_modules/.astro` 与 `dist/` 后重跑）；并复核 SC-006 的字体体积口径 —— 浏览器实际下载的字体体积已达标；若口径为「构建产物中最大字体文件」则需另行引入切片方案（见 plan.md 的 Phase 1 后复核）
 - [ ] T008-7 运行 `pnpm lint` 与 `pnpm format:check`，确保全部干净
