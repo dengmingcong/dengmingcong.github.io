@@ -3,6 +3,7 @@ import { type CollectionEntry, getCollection, render } from "astro:content";
 import Layout from "@layouts/Layout.astro";
 import PostLayout from "@layouts/PostLayout.astro";
 import FormattedDate from "@components/FormattedDate.astro";
+import Tag from "@components/Tag.astro";
 import { readingTime } from "@lib/utils";
 import BackToPrevious from "@components/BackToPrevious.astro";
 import PostNavigation from "@components/PostNavigation.astro";
@@ -53,34 +54,33 @@ const { Content, headings } = await render(post);
       <BackToPrevious href="/blog/">Back to Blog</BackToPrevious>
     </div>
     <div class="my-10 space-y-1">
-      <div class="animate flex items-center gap-1.5">
-        <div class="font-base text-sm">
+      <div
+        class="animate flex items-center gap-4 flex-col md:flex-row md:items-center text-xs"
+      >
+        <div class="shrink-0 font-base">
           <FormattedDate date={post.data.date} />
         </div>
-        &bull;
         {
           post.body && (
-            <div class="font-base text-sm">{readingTime(post.body)}</div>
+            <div class="flex shrink-0 items-center gap-4 font-base">
+              <span class="leading-4 max-[47.99rem]:hidden">&bull;</span>
+              <span>{readingTime(post.body)}</span>
+            </div>
+          )
+        }
+        {
+          post.data.tags && post.data.tags.length > 0 && (
+            <div class="flex gap-2 flex-wrap">
+              {post.data.tags.map(tag => (
+                <Tag tag={tag} />
+              ))}
+            </div>
           )
         }
       </div>
       <h1 class="animate text-3xl font-semibold text-black dark:text-white">
         {post.data.title}
       </h1>
-      {
-        post.data.tags && post.data.tags.length > 0 ? (
-          <div class="animate flex gap-2 pt-1">
-            {post.data.tags.map(tag => (
-              <a
-                href={`/tags/${tag}/`}
-                class="rounded-sm border border-black/15 px-2 py-1 text-sm no-underline transition-colors duration-300 ease-in-out hover:bg-black/5 hover:text-black focus-visible:bg-black/5 focus-visible:text-black dark:border-white/20 dark:hover:bg-white/5 dark:hover:text-white dark:focus-visible:bg-white/5 dark:focus-visible:text-white"
-              >
-                {tag}
-              </a>
-            ))}
-          </div>
-        ) : null
-      }
     </div>
 
     <Content />
