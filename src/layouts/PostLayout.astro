@@ -1,6 +1,15 @@
 ---
-import Layout from "@layouts/Layout.astro";
 import Container from "@components/Container.astro";
+
+/*
+  The article body layout.
+
+  It does NOT wrap `Layout.astro` — the page provides the outer `Layout`,
+  which already renders the header, footer and search modal. Nesting a
+  second `Layout` inside would render a duplicate `<header>` and
+  `<footer>`, which breaks the client-side router's persisted-header
+  handling (the active nav state would end up on two elements).
+*/
 
 type Props = {
   title: string;
@@ -10,21 +19,19 @@ type Props = {
 const { title, description } = Astro.props;
 ---
 
-<Layout title={title} description={description}>
-  <Container wide>
-    {
-      /*
-      The prose column is pinned to 34em (roughly 34 Han characters per
-      line) and the table of contents takes the remainder. `1fr` for the
-      article would let the grid shrink it below that on narrow viewports,
-      so the article column is explicit.
-    */
-    }
-    <div class="grid gap-8 lg:grid-cols-[minmax(0,34em)_minmax(0,1fr)]">
-      <article class="animate min-w-0">
-        <slot />
-      </article>
-      <slot name="aside" />
-    </div>
-  </Container>
-</Layout>
+<Container wide>
+  {
+    /*
+    The prose column is pinned to 34em (roughly 34 Han characters per
+    line) and the table of contents takes the remainder. `1fr` for the
+    article would let the grid shrink it below that on narrow viewports,
+    so the article column is explicit.
+  */
+  }
+  <div class="grid gap-8 lg:grid-cols-[minmax(0,34em)_minmax(0,1fr)]">
+    <article class="animate min-w-0">
+      <slot />
+    </article>
+    <slot name="aside" />
+  </div>
+</Container>
