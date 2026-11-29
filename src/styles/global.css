@@ -243,13 +243,12 @@
   Table of contents.
 
   The active entry is marked with `data-toc-active` by the script in
-  `TableOfContents.astro`. It is shown as a soft pill — a light accent
-  background with the accent text colour on top — so the current section
-  reads as a highlighted chip rather than a marked-up edge.
+  `TableOfContents.astro`. Only the text colour changes — no background
+  and no marker.
 */
 [data-toc-nav] a[data-toc-active] {
-  @apply bg-accent-100 text-accent-800;
-  @apply dark:bg-accent-500/15 dark:text-accent-300;
+  @apply text-accent-700;
+  @apply dark:text-accent-400;
 }
 
 /*
