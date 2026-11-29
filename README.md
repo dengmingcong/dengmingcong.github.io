@@ -210,19 +210,29 @@ body {
 
 ## 评论（Giscus）
 
-评论功能已集成，需要先完成配置：
+评论功能已集成并配置完成，基于 GitHub Discussions。
 
-1. 仓库 Settings → General → Features 开启 **Discussions**
-2. 访问 <https://giscus.app>，填写仓库信息并授权 Giscus App
-3. 从页面获取 `repoId`、`categoryId`
-4. 在部署环境设置以下环境变量：
+仓库侧的准备工作（一次性）：
+
+1. 仓库 Settings → General → Features 开启 **Discussions** ✅
+2. 在仓库安装 **Giscus App**：<https://github.com/apps/giscus/installations/new>
+   勾选 `dengmingcong/dengmingcong.github.io` 并授权 ✅
+3. 从 <https://giscus.app> 获取 `repoId` 与 `categoryId`
+
+凭据放在两处：
+
+- **本地开发** —— 复制 `.env.example` 为 `.env` 并填入
+- **生产构建** —— 仓库 Settings → Secrets and variables → Actions →
+  Variables 中的四个 `PUBLIC_GISCUS_*`
 
 ```bash
 PUBLIC_GISCUS_REPO="dengmingcong/dengmingcong.github.io"
-PUBLIC_GISCUS_REPO_ID="R_xxxxxxx"
-PUBLIC_GISCUS_CATEGORY="Announcements"
-PUBLIC_GISCUS_CATEGORY_ID="DIC_xxxxxxx"
+PUBLIC_GISCUS_REPO_ID="R_kgDOV44cxg"
+PUBLIC_GISCUS_CATEGORY="General"
+PUBLIC_GISCUS_CATEGORY_ID="DIC_kwDOV44cxs4DMPwe"
 ```
+
+这些值不是密钥 —— Giscus 会把它们写进页面的 client 脚本，任何人都能看到。
 
 只要有一项为空，评论区就不会渲染，站点依然可以正常构建和发布。
 
