@@ -129,6 +129,10 @@ buffer，而 Astro 的 `fontData` + `experimental_getFontFileURL()` 正是为这
 > （`@fontsource/geist-mono` 是 `'Geist Mono'`）。写成 `"Geist"` 会让西文
 > 永远匹配不到，直接掉进中文字体，Geist 的排版完全失效。
 
+> **实施修正（T006，用户确认）**：字体方案整体更换为 **Inter Variable**
+> （西文）+ **Noto Sans SC**（中文）+ **Fira Code**（等宽），三款均为
+> Google 开源字体，且去掉了字体栈里的本机 CJK 字体。详见下方「T006 补充」。
+
 **中文字体（用户确认，T003 落实）**：中文以 **webfont** 形式下发，
 选定 **Noto Sans SC**，**自托管**（`@fontsource/noto-sans-sc`），仅 **400 + 600**
 两个字重，`font-display: swap`。系统字体（PingFang SC / 微软雅黑）保留在栈中
@@ -154,27 +158,43 @@ Noto Sans SC 自身的度量已按全 em 方块设计，同权重下与 Geist �
 
 
 **英文斜体（FR-051）**：中文字体没有真正的斜体字形，浏览器合成斜体会让汉字
-「倾斜失真」。正确做法是给西文字体单独声明带 `unicode-range` 的 `@font-face`，
-让汉字永远匹配不到该字体，从而只有英文被倾斜：
+「倾斜失真」。
 
-```css
-@font-face {
-  font-family: "Geist";
-  src: url(...geist-sans-italic-400-normal.woff2) format("woff2");
-  font-weight: 400; font-style: italic;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, ...;
-}
-```
+> **T006 实施修正**：原计划是「给 Geist 单独声明带 `unicode-range` 的斜体
+> `@font-face`」，但**静态 Geist 根本没有斜体字形** ——
+> `@fontsource/geist-sans` 的 `files/` 目录下全是 `*-normal.woff2`，
+> 一个 italic 文件都没有。方案无从落地。
+>
+> 改用**可变字体**后问题自然消失：Inter 的 `wght-italic.css` 自带
+> `font-style: italic` 的字体文件，`unicode-range` 也天然限定在拉丁区段，
+> 汉字永远匹配不到斜体 face。**而且可变字体一份文件覆盖 100–900 全部字重，
+> 把原本 9 个静态字重的 CSS import 压成 1 个**，字体请求数与总体积同时下降。
 
-配合 `font-synthesis-style: none` 兜底（**注意**：不可全局禁用 ——
-Chromium 明确指出全局 `font-synthesis-style: none` 会连带干掉回退字体的斜体；
-应只对中文字体族作用域化）。
+`font-synthesis-style: none` 的作用域（原计划禁止全局禁用）：
+
+> **T006 实测推翻了这个顾虑**。research.md 原本担心「全局禁用会连带破坏
+> 回退字体的斜体」—— 该顾虑针对的是**回退字体**（fallback face）。本项目栈里
+> 每个字体都是 webfont，**没有任何回退 face**：西文有自己的真斜体文件，
+> 唯一的合成风险是中文。
+>
+> 实测方式：同一行文字渲染两遍（一遍带 `font-synthesis-style: none`，
+> 一遍不带），截图像素逐列比对：
+>
+> | 区域 | 结果 | 结论 |
+> | --- | --- | --- |
+> | 英文斜体区（x 31–150） | **逐像素完全一致** | 真斜体 face 不受影响 |
+> | 中文区（x ≥ 170） | 有差异 | 合成倾斜被成功阻止 |
+>
+> 因此全局设置 `body { font-synthesis-style: none }` 是安全的。
 
 **基线对齐（FR-050 / SC-005）**：`ascent-override` / `descent-override` 在
 **Safari 不支持**（MDN 标为 Limited availability），因此不能依赖它达成
 「1 像素以内」的基线精度。正确路径是**选字体**而非加 CSS hack ——
-Geist 的 x-height 高，与 Source Han / Noto Sans SC 的全 em 方块汉字搭配时
-视觉基线自然接近。再配合显式 `line-height`（中文正文 1.7–1.8）锁定行盒高度。
+Inter 的 x-height 高，与 Noto Sans SC 的全 em 方块汉字搭配时视觉基线自然接近。
+再配合显式 `line-height`（中文正文 1.7–1.8）锁定行盒高度。
+
+> **T006 实测**：正文基线偏差 **0px**（西文 bottom 28.80 / 中文 bottom 28.80），
+> 代码块基线偏差 **0px**。
 
 **SC-006 口径（T003 已定案）**：以「**浏览器实际下载的字体**」为准。
 实测（headless Chrome 的 `performance.getEntriesByType('resource')`）：
@@ -193,6 +213,26 @@ Noto Sans SC 的分片（120 分片 × 2 字重）加 Geist 的子集。靠 `uni
 
 > **注意**：下载量**随站内汉字数量线性增长**。当前 240 个汉字命中 13 个分片；
 > 内容量大幅增加后需复测。SC-006 的验收命令见 quickstart.md 第七关。
+
+> **T006 实施修正后的口径**：改用 Inter Variable + Noto Sans SC 400 +
+> Fira Code，并**去掉字体栈里的本机 CJK 字体**（PingFang SC / 微软雅黑 /
+> Hiragino）。中文只发 400 一个字重 —— 400 + 600 一起发要 1090KB，
+> 会超出 1MB 预算。
+>
+> 各页实测体积：
+>
+> | 页面 | 总量 | 构成 |
+> | --- | --- | --- |
+> | `/about/` | 47KB | inter 47KB |
+> | `/tags/` | 132KB | inter 47KB + noto 84KB |
+> | `/` `/blog/` `/archives/` | 666KB | inter 47KB + noto 618KB |
+> | `/blog/hello-world/` | 668KB | + fira-code 36KB |
+> | `/blog/markdown-vs-mdx/` | 687KB | inter 98KB + fira 36KB + noto 553KB |
+> | `/blog/cjk-typography-test/` | 914KB | inter 98KB + fira 36KB + noto 780KB |
+> | `/blog/article-structure-guide/` | **960KB** | inter 47KB + fira 36KB + noto 877KB |
+>
+> 全部在预算内，但最重的一篇（367 个不同汉字）已到 960KB，**距上限只剩
+> 64KB** —— 内容量继续增长需重新评估。
 
 
 **`text-justify` 取值修正（T003）**：计划里写的 `text-justify: inter-ideograph`

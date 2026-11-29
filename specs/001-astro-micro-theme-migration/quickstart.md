@@ -213,7 +213,8 @@ getComputedStyle(document.documentElement).fontSize
 
 ```bash
 getComputedStyle(document.body).fontFamily
-# 预期以 "Geist" 开头（西文在前 —— 否则中文字体的拉丁字形会吞掉英文）
+# 预期以 "Inter Variable" 开头（西文在前 —— 否则中文字体的拉丁字形会吞掉英文）
+# 且不含 PingFang SC / Microsoft YaHei / Hiragino（已去掉本机 CJK 字体）
 ```
 
 ### 中文字形无缺字
@@ -231,11 +232,37 @@ getComputedStyle(document.body).fontFamily
 
 检查 `<em>` 内的英文：应为真斜体；`<em>` 内的汉字应保持正立（不倾斜）。
 
+**真斜体的判定**：真斜体来自 `@font-face` 的 `font-style: italic` face，
+不受 `font-synthesis-style` 影响；合成斜体则会随之消失。逐个比对宽度：
+
+```bash
+const em = document.querySelector('article em');
+const before = em.getBoundingClientRect().width;
+em.style.fontSynthesisStyle = 'none';
+const after = em.getBoundingClientRect().width;
+// 预期：两者相同（英文真斜体），说明宽度未因关闭合成而改变
+```
+
+**汉字正立的判定**：同法比对含中文的 `<em>`，宽度应保持不变。
+
+**已加载的字体 face**：
+
+```bash
+[...new Set([...document.fonts].filter(f => f.status === 'loaded')
+  .map(f => f.family + '|' + f.style))]
+# 预期包含 "Inter Variable|normal"、"Inter Variable|italic"、
+#          "Noto Sans SC|normal"、"Fira Code Variable|normal"
+# 且不含 "Noto Sans SC|italic"（中文没有斜体 face）
+```
+
 ### 字体体积（SC-006）
 
-中文字体以 webfont 形式下发（Noto Sans SC，400 + 600 两个字重，自托管）。
+中文字体以 webfont 形式下发（Noto Sans SC，**仅 400 一个字重**，自托管）。
 `@fontsource/noto-sans-sc` 把 CJK 拆成约 120 个**按使用频率排序**的分片，
 每个分片带 `unicode-range`，浏览器只下载当前页面真正用到的分片。
+
+> 只发 400 是因为体积：400 + 600 一起发要 1090KB，超出 1MB 预算。
+> 标题的 600 由浏览器合成（`font-synthesis-weight` 保持默认）。
 
 ```bash
 # 产物里共有多少字体文件（分片 × 字重 × 子集）
@@ -252,18 +279,23 @@ pnpm build && pnpm preview --port 4321
 ```
 
 用 headless Chrome 读 `performance.getEntriesByType('resource')`，过滤
-`.woff2` 并按文件名区分 `noto-sans-sc`（中文）与 `geist`（西文）。
+`.woff2` 并按文件名区分 `noto-sans-sc`（中文）、`inter`（西文）、
+`fira-code`（等宽）。
 
 **预期**：
 
-| 类别 | 实测 |
-|---|---|
-| Noto Sans SC（中文） | ≈ 520KB（17 个分片 × 400/600） |
-| Geist（西文） | ≈ 122KB（5 个文件） |
-| 字体合计 | ≈ 642KB，在 1MB 预算内 |
+| 页面 | 字体合计 | 构成 |
+|---|---|---|
+| `/about/` | 47KB | inter 47KB |
+| `/tags/` | 132KB | inter 47KB + noto 84KB |
+| `/` `/blog/` `/archives/` | 666KB | inter 47KB + noto 618KB |
+| `/blog/hello-world/` | 668KB | + fira-code 36KB |
+| `/blog/markdown-vs-mdx/` | 687KB | inter 98KB（含斜体）+ fira 36KB + noto 553KB |
+| `/blog/cjk-typography-test/` | 914KB | inter 98KB + fira 36KB + noto 780KB |
+| `/blog/article-structure-guide/` | **960KB** | inter 47KB + fira 36KB + noto 877KB |
 
-站内目前只用到约 240 个不同汉字，命中 13 个分片。**分片命中数会随内容量增长**
-—— 站内汉字越多，命中越多的分片，下载量线性上升。新增大量中文内容后需复测。
+全部在 1MB 预算内。**最重的一篇（367 个不同汉字）已到 960KB，距上限只剩
+64KB** —— 分片命中数随内容量线性上升，新增大量中文内容后必须复测。
 
 ---
 

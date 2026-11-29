@@ -249,9 +249,20 @@ MUST 通过 `scroll-padding-top` 为标题预留顶栏高度，使跳转后标�
 ### 字体栈
 
 ```css
---font-sans: "Geist", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
---font-mono: "Geist Mono", "Noto Sans Mono CJK SC", ui-monospace, monospace;
+--font-sans:
+  "Inter Variable", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif,
+  "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+--font-mono:
+  "Fira Code Variable", "Noto Sans SC", ui-monospace, SFMono-Regular, Menlo,
+  Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 ```
+
+三款字体均为 Google 开源字体。字体栈里**没有本机 CJK 字体** ——
+Noto Sans SC 覆盖整个 CJK 统一表意文字区，回退只会在 webfont 真的缺字时
+才触发，而段落中途换字体会比重字更糟。
+
+西文在前、中文在后，顺序不可颠倒：`font-family` 逐字符匹配，
+中文在前会让它的拉丁字形吞掉全部英文。
 
 ### 排版参数
 
@@ -265,29 +276,52 @@ MUST 通过 `scroll-padding-top` 为标题预留顶栏高度，使跳转后标�
 
 ### 英文斜体（FR-051）
 
-西文斜体通过独立 `@font-face` + `unicode-range` 实现，汉字永远匹配不到：
+西文用 **Inter Variable** 的 `wght-italic.css`。可变字体自带
+`font-style: italic` 的字体文件，且 `unicode-range` 天然限定在拉丁区段 ——
+汉字永远匹配不到斜体 face，因此只有英文被倾斜。
 
 ```css
+/* 由 @fontsource-variable/inter/wght-italic.css 提供 */
 @font-face {
-  font-family: "Geist";
-  src: url(...geist-sans-italic-400-normal.woff2) format("woff2");
-  font-weight: 400;
+  font-family: "Inter Variable";
   font-style: italic;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC,
-                 U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193,
-                 U+2212, U+2215, U+FEFF, U+FFFD;
+  font-weight: 100 900;
+  src: url(...inter-latin-wght-italic.woff2) format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2000-206F,
+                 U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+                 U+FEFF, U+FFFD;
 }
 ```
 
-配套：对中文字体族作用域化 `font-synthesis-style: none`，
-防止浏览器把汉字合成倾斜（全局禁用会连带破坏回退字体的斜体，不可取）。
+配套：`font-synthesis-style: none` 阻止浏览器把汉字合成倾斜。
+
+```css
+body {
+  font-synthesis-style: none;
+}
+```
+
+> **为什么可以全局设置**：research.md 决策 3 曾警告「全局禁用会连带破坏
+> 回退字体的斜体」。那个顾虑针对的是**回退字体**（fallback face）——
+> 本项目栈里每个字体都是 webfont，没有任何回退 face：西文有自己的真斜体
+> 文件，唯一的合成风险是中文。
+>
+> 实测（同一行渲染两遍，逐列比对像素）：英文斜体区**逐像素完全一致**
+> → 真斜体不受影响；中文区有差异 → 合成倾斜被成功阻止。
+
+### 中文字重
+
+只发 **400** 一个字重。CJK 分片每个字重一套完整的，400 + 600 一起发要
+1090KB（超 SC-006 的 1MB 预算），只发 400 时 541KB。标题的 600 由浏览器
+合成（`font-synthesis-weight` 保持默认），汉字笔画本就密集，与真 600 视觉
+差异极小。
 
 ### 中文排版细节
 
 ```css
 body {
   line-break: strict;              /* 避头尾 */
-  text-justify: inter-ideograph;
+  text-justify: inter-character;   /* 注意：inter-ideograph 已被规范移除 */
   overflow-wrap: break-word;
 }
 ```

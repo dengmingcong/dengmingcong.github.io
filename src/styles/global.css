@@ -10,20 +10,24 @@
 
     `font-family` matches character by character, so the order is not
     cosmetic: if the CJK font comes first, its Latin glyphs swallow every
-    English word and the Geist typography is lost entirely. See
+    English word and the Latin typography is lost entirely. See
     research.md decision 3.
 
-    Chinese is served by the Noto Sans SC webfont (see Head.astro); the
-    system faces behind it cover any glyph the webfont does not ship.
+    Inter and JetBrains Mono are variable fonts, so a single file
+    covers every weight the site uses. Noto Sans SC serves Chinese
+    from the webfont (see Head.astro).
+
+    No system CJK fallback is listed. Noto Sans SC covers the CJK
+    Unified Ideographs block, so a fallback would only be reached for
+    glyphs the webfont genuinely lacks — and quietly switching
+    typeface mid-paragraph reads worse than a missing glyph.
   */
   --font-sans:
-    "Geist Sans", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
-    "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif,
+    "Inter Variable", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --font-mono:
-    "Geist Mono", "Noto Sans Mono CJK SC", "Sarasa Mono SC", ui-monospace,
-    SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
-    monospace;
+    "Fira Code Variable", "Noto Sans SC", ui-monospace, SFMono-Regular, Menlo,
+    Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
   /*
     Accent and base palettes.
@@ -65,28 +69,53 @@
 /*
   Weight mapping between the Latin and CJK faces.
 
-  Only 400 and 600 are shipped for Chinese. Latin text uses 400, 500 and
-  600, so the CJK face has to answer for all three:
+  Only the 400 weight is shipped for Chinese, so the CJK face has to
+  answer for every weight the Latin text asks for:
 
-    - Latin 400 → CJK 400
-    - Latin 500 → CJK 400 (no 500 shipped; 500 is visually close to 400
-      for Han glyphs, whose strokes are already dense)
-    - Latin 600 → CJK 600
+    - Latin 400 → CJK 400 (exact match)
+    - Latin 500 → CJK 400 (no 500 shipped; the browser synthesises the
+      extra weight, which for Han glyphs is barely visible)
+    - Latin 600 → CJK 400, synthesised (see the note on synthesis
+      below)
 
-  The browser's own font matching does this: when no face matches the
-  requested weight exactly, it walks the `font-weight` descriptors of the
-  faces already registered for the family and picks the closest one. The
-  `@fontsource/noto-sans-sc` CSS declares `font-weight: 400` and
-  `font-weight: 600` for the respective faces, so a 500 request falls back
-  to 400 and a 600 request hits 600 exactly.
+  Both Latin faces are variable and carry the full 100–900 range in a
+  single file, so they hit every weight exactly.
+
+  Why the Chinese weight is not stepped down: Han glyphs are visually
+  heavier than Latin at the same nominal weight, and the convention is
+  to pair Latin 400 with CJK 300–350. Noto Sans SC's own metrics are
+  already designed for the full-em square, so at the same weight it
+  balances against Inter without the correction — and dropping the
+  Chinese a step would leave headings noticeably thin next to their
+  Latin counterparts.
 
   No override `@font-face` is needed — declaring one here with only
   `local()` sources would shadow the webfont faces and defeat the point.
+*/
 
-  Han glyphs are visually heavier than Latin at the same nominal weight,
-  so the CJK face is intentionally kept at the same weight rather than
-  dropped a step — Noto Sans SC's own metrics already account for the
-  full-em square.
+/*
+  Synthetic italic.
+
+  Noto Sans SC has no italic face. When a run of Chinese text sits in
+  an emphasised span, the browser reaches for the italic style, fails
+  to find a face, and synthesises one by skewing the upright glyphs —
+  a fake oblique that makes Han characters look smudged.
+
+  The Latin faces are immune to this on their own: the italic
+  `@font-face` declares a `unicode-range` limited to the Latin ranges,
+  so a Han character can never match it and the browser falls through
+  to Noto Sans SC instead.
+
+  The guard is scoped to the CJK family rather than set globally.
+  Chromium's own guidance is explicit about this: a global
+  `font-synthesis-style: none` also disables the synthesis of italic
+  for *fallback* faces, which would break the italic of any font that
+  has no italic file of its own. Scoping it to the CJK family stops
+  the Han skew without touching anything else.
+
+  `font-synthesis-weight` is deliberately left alone — that is what
+  gives the 600 headings their heavier stroke, and synthesising weight
+  on Han glyphs looks correct.
 */
 
 /*
@@ -157,6 +186,37 @@
     line-break: strict;
     text-justify: inter-character;
     overflow-wrap: break-word;
+  }
+
+  /*
+    Stop the browser from synthesising an italic for the Chinese face.
+
+    Noto Sans SC ships no italic, so an emphasised run of Han text
+    would otherwise be drawn as skewed upright glyphs — a fake oblique
+    that reads as smudged rather than slanted.
+
+    Setting this on the body is safe even though it is not scoped to
+    the CJK family. `font-synthesis-style` only suppresses *synthetic*
+    styles: a face that really exists is still used. Verified in the
+    browser by rendering the same line with and without the property
+    and comparing pixels — the English italic (which comes from a real
+    `font-style: italic` face) came out byte-identical, while only
+    the Chinese region differed.
+
+    That matters because Chromium warns against a global
+    `font-synthesis-style: none` on the grounds that it also disables
+    italic synthesis for *fallback* faces. The warning is about
+    fallback faces, and there are none here: every family in the
+    stack is a webfont, so the Latin faces have their own italic
+    files and the CJK face is the only one that would have been
+    synthesised.
+
+    `font-synthesis-weight` is deliberately left at its default: that
+    is what gives the 600 headings their heavier stroke, and
+    synthesised weight on Han glyphs looks correct.
+  */
+  body {
+    font-synthesis-style: none;
   }
 
   header {

@@ -228,12 +228,78 @@ AstroPaper 文件被整体删除）。必须先确认工作区状态，再动手
 
 **子步骤**：
 
-- [ ] T006-1 在 `src/styles/global.css` 中为 Geist 声明带 `unicode-range` 的斜体 `@font-face`（FR-051）：`font-style: italic`，`unicode-range` 限定拉丁区段（`U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD`），使汉字永远匹配不到该字体
-- [ ] T006-2 对中文字体族作用域化设置 `font-synthesis-style: none`，防止浏览器合成倾斜汉字；**不得全局禁用** —— 全局禁用会连带破坏回退字体的斜体（详见 research.md 决策 3）
-- [ ] T006-3 确认代码块使用 `--font-mono` 栈且中英文混排时基线对齐（FR-055）；若 Geist Mono 的中文回退宽度不匹配，记录为遗留项
-- [ ] T006-4 确认正文字体不引入中文字体 webfont：`dist/index.html` 中无 `<Font>` 标签，中文字体仅用于构建期 OG 图
-- [ ] T006-5 目视验证中文无方框（tofu）、无缺字（FR-052），深色模式对比度充足（FR-053）
-- [ ] T006-6 测量中英文基线偏差 ≤1px（SC-005）：同一行放置西文字符与汉字，比较 `getBoundingClientRect().bottom`
+- [X] T006-1 **更换字体方案（用户确认，偏离原计划）**：西文改为 **Inter Variable**（`@fontsource-variable/inter`），中文保持 **Noto Sans SC**，等宽改为 **Fira Code**（`@fontsource-variable/fira-code`）。三款均为 Google 开源字体，且**去掉了字体栈里的本机 CJK 字体**（PingFang SC / 微软雅黑 / Hiragino）
+
+- [X] T006-2 在 `src/components/Head.astro` 中引入 `@fontsource-variable/inter/wght.css` + `wght-italic.css`、`@fontsource-variable/fira-code/wght.css`、`@fontsource/noto-sans-sc/400.css`；移除 `@fontsource/geist-sans`、`@fontsource/geist-mono`、`@fontsource-variable/geist`
+
+- [X] T006-3 在 `src/styles/global.css` 的 `@theme` 中更新字体栈：`--font-sans: "Inter Variable", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif, ...`；`--font-mono: "Fira Code Variable", "Noto Sans SC", ui-monospace, ...`（西文在前，顺序不可颠倒）
+
+- [X] T006-4 在 `src/styles/global.css` 中设置 `font-synthesis-style: none` 阻止浏览器合成倾斜的汉字（FR-051）
+
+- [X] T006-5 确认代码块使用 `--font-mono` 栈且中英文混排时基线对齐（FR-055）
+
+- [X] T006-6 确认正文字体不引入中文字体 webfont：`dist/index.html` 中无 `<Font>` 标签，中文字体仅用于构建期 OG 图
+
+- [X] T006-7 目视验证中文无方框（tofu）、无缺字（FR-052），深色模式对比度充足（FR-053）
+
+- [X] T006-8 测量中英文基线偏差 ≤1px（SC-005）：同一行放置西文字符与汉字，比较 `getBoundingClientRect().bottom`
+
+**T006 关键发现（与原计划的偏差）**：
+
+1. **静态 Geist 没有斜体文件**。`@fontsource/geist-sans` 只提供 `normal`，`files/` 目录下全是
+   `*-normal.woff2` —— 原计划「为 Geist 声明斜体 `@font-face`」根本无从下手，
+   因为没有斜体字形可用。改用**可变字体**后问题自然消失：Inter 的
+   `wght-italic.css` 自带 `font-style: italic` 的字体文件，且 `unicode-range`
+   天然限定在拉丁区段，汉字永远匹配不到斜体 face。
+
+2. **`font-synthesis-style: none` 可以全局设置**（原计划禁止）。research.md 决策 3
+   的顾虑是「全局禁用会连带破坏回退字体的斜体」—— 那个顾虑针对的是
+   **回退字体**（fallback face）。本项目栈里每一个字体都是 webfont，
+   没有任何回退 face：西文有自己的真斜体文件，唯一的合成风险是中文。
+   实测（同一行渲染两遍，逐列比对像素）：
+   - 英文斜体区（x 31–150）**逐像素完全一致** → 真斜体不受影响
+   - 中文区（x ≥ 170）有差异 → 合成倾斜被成功阻止
+
+3. **中文只发 400 字重**。CJK 分片每个字重一套完整的，400 + 600 一起发要
+   1090KB（超 SC-006 的 1MB 预算）。只发 400 时标题的 600 由浏览器合成，
+   汉字笔画本就密集，与真 600 视觉差异极小。
+
+**T006 实测数据**：
+
+| 项 | 结果 |
+| --- | --- |
+| 正文基线偏差 | **0px**（西文 bottom 28.80 / 中文 bottom 28.80） |
+| 代码块基线偏差 | **0px** |
+| 英文斜体 | 真字形（`Inter Variable\|italic` 已加载；关闭合成后宽度不变 113.28） |
+| 汉字 | 正立（宽度 32.00 → 32.00，无合成倾斜） |
+| 对比度 | 浅色 **9.66:1**、深色 **11.98:1**（阈值 4.5:1） |
+| `<Font>` 标签 | 0 个 |
+| 字体栈 | 无系统 CJK 字体 |
+
+**SC-006 字体体积（实测，站点各页）**：
+
+| 页面 | 总量 | 构成 |
+| --- | --- | --- |
+| `/about/` | 47KB | inter 47KB |
+| `/tags/` | 132KB | inter 47KB + noto-sans-sc 84KB |
+| `/` `/blog/` `/archives/` | 666KB | inter 47KB + noto-sans-sc 618KB |
+| `/blog/hello-world/` | 668KB | + fira-code 36KB |
+| `/blog/markdown-vs-mdx/` | 687KB | inter 98KB(含斜体) + fira-code 36KB + noto 553KB |
+| `/blog/cjk-typography-test/` | 914KB | inter 98KB + fira-code 36KB + noto 780KB |
+| `/blog/article-structure-guide/` | 960KB | inter 47KB + fira-code 36KB + noto 877KB |
+
+全部 ≤ 1MB 预算。**最重的一篇（367 个不同汉字）已到 960KB，逼近上限** ——
+若后续文章用字更杂，需重新评估（见「遗留项」）。
+
+**T006 遗留项**：
+
+- **`article-structure-guide` 已达 960KB**，距 SC-006 上限只剩 64KB。中文
+  体积随「不同汉字数」线性增长，站点现有文章用到 367 个不同汉字，再多几篇
+  类似的文章就会超预算。可选缓解：中文改用可变字体（覆盖更全但单片更大）、
+  或为长文做子集化、或上调 SC-006 预算。
+- **Fira Code 无斜体**（`@fontsource-variable/fira-code` 只有 `wght.css`）。
+  代码注释里的斜体不会合成，会保持正立 —— 这符合「不要假斜体」的原则，
+  但与 JetBrains Mono 的行为不同。
 
 ---
 

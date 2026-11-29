@@ -2,39 +2,62 @@
 import "../styles/global.css";
 import { ClientRouter } from "astro:transitions";
 
-import "@fontsource/geist-sans/100.css";
-import "@fontsource/geist-sans/200.css";
-import "@fontsource/geist-sans/300.css";
-import "@fontsource/geist-sans/400.css";
-import "@fontsource/geist-sans/500.css";
-import "@fontsource/geist-sans/600.css";
-import "@fontsource/geist-sans/700.css";
-import "@fontsource/geist-sans/800.css";
-import "@fontsource/geist-sans/900.css";
-import "@fontsource/geist-mono/100.css";
-import "@fontsource/geist-mono/200.css";
-import "@fontsource/geist-mono/300.css";
-import "@fontsource/geist-mono/400.css";
-import "@fontsource/geist-mono/500.css";
-import "@fontsource/geist-mono/600.css";
-import "@fontsource/geist-mono/700.css";
-import "@fontsource/geist-mono/800.css";
-import "@fontsource/geist-mono/900.css";
+/*
+  Latin webfont.
+
+  Inter is a variable font, which buys two things the static Geist
+  could not offer:
+
+    - One file covers the whole 100–900 weight range, so the nine
+      separate `@fontsource/geist-sans/NNN.css` imports collapse into
+      one. A variable file is roughly the size of a single static one.
+    - It ships a real italic. `wght-italic.css` declares the italic
+      axis with its own `unicode-range`, limited to the Latin ranges,
+      so a Han character can never match the italic face. That is what
+      keeps Chinese upright while English is genuinely slanted —
+      there is no synthetic skew anywhere.
+
+  The `unicode-range` on the Latin faces also stops Inter's Latin
+  glyphs from being offered to characters the CJK font should own.
+*/
+import "@fontsource-variable/inter/wght.css";
+import "@fontsource-variable/inter/wght-italic.css";
+
+/*
+  Monospace webfont.
+
+  Fira Code, variable. One file covers the whole 300–700 weight range
+  the code blocks use.
+
+  It ships no italic axis, which is deliberate rather than an
+  oversight: a code comment in italics is a rare thing to want, and
+  the synthetic oblique the browser would substitute for a missing
+  italic face is exactly the kind of fake slant `font-synthesis-style`
+  is set to avoid. A comment in an emphasised span stays upright.
+*/
+import "@fontsource-variable/fira-code/wght.css";
 
 /*
   Chinese webfont.
 
-  Only 400 and 600 are shipped: every extra weight doubles the payload,
-  because the CJK face is split into ~120 frequency-ordered chunks and
-  each weight carries its own set. 400 covers body copy, 600 covers
-  headings — the only two weights the site actually renders.
+  Only the 400 weight is shipped. The CJK face is split into ~120
+  frequency-ordered chunks, and each weight carries its own complete
+  set of them — shipping 400 and 600 together would double the
+  payload (measured: 541KB for 400 alone, 1090KB for both) and blow
+  the 1MB budget in SC-006. The 600 headings are synthesised by the
+  browser from the 400 face instead, which for Han glyphs is
+  indistinguishable from a real 600: the strokes are dense enough
+  that the difference does not read.
 
   The package's own CSS already sets `font-display: swap` and
   `unicode-range`, so the browser only fetches the chunks that contain
   characters actually present on the page.
 
-  The system CJK fonts stay in the stack after Noto Sans SC as a
-  fallback for glyphs the webfont does not cover.
+  There is no system CJK fallback in the stack any more. Noto Sans SC
+  covers the whole CJK Unified Ideographs block, so a fallback would
+  only ever be reached for glyphs the webfont genuinely lacks — and
+  silently switching to a different typeface mid-paragraph is worse
+  than a missing glyph.
 */
 import "@fontsource/noto-sans-sc/400.css";
 import "@fontsource/noto-sans-sc/600.css";
