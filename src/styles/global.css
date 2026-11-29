@@ -197,16 +197,19 @@
   }
 
   /*
-    Narrow the prose measure.
+    The prose measure.
 
     The typography plugin's `65ch` is sized for Latin characters, where a
     `ch` is roughly half a Han glyph — 65ch therefore fits ~130 Han
     characters per line, which is far too wide to read comfortably. CJK
-    bodies want 30–40 characters per line, so the measure is pinned to
-    ~34em (each Han glyph is 1em wide).
+    bodies want 30–40 characters per line.
+
+    The article pages set their own width on the wrapper, so that the
+    text lines up with the navigation above it; the cap here keeps any
+    other `article` element from running full width.
   */
   article {
-    max-width: 34em;
+    max-width: 40em;
   }
 }
 
@@ -239,6 +242,75 @@
   @apply border-accent-600 dark:border-accent-500;
 }
 
+/*
+  The floating table of contents.
+
+  Following AstroPaper's approach, the table of contents does not share
+  a grid with the prose. It starts at the right edge of the centred
+  prose column and floats in the whitespace beside it, so the reading
+  column keeps the same axis as the rest of the site.
+
+  The widths are derived from the space actually available:
+
+    --toc-space  the whitespace beside the centred column
+    --toc-gap    the gap between the prose and the table of contents;
+                 it shrinks as the viewport narrows
+    --toc-edge   the margin left at the right edge of the viewport
+
+  Below 80rem there is not enough room beside a 34em column, so the
+  table of contents moves above the article (see
+  `TableOfContentsCollapsible.astro`).
+*/
+.toc-floating {
+  display: none;
+}
+
+@media (width >= 80rem) {
+  /*
+    The prose column is 34em wide and centred, so the whitespace beside
+    it is half of what is left over. `--toc-gap` and `--toc-edge` shrink
+    as that whitespace narrows, which keeps the table of contents inside
+    the viewport on smaller desktop screens.
+  */
+  .toc-floating {
+    /*
+      The prose column is 40rem (640px) and centred, so the whitespace
+      beside it is half of what is left over. `--toc-gap` and `--toc-edge`
+      shrink as that whitespace narrows, which keeps the table of
+      contents inside the viewport on smaller desktop screens.
+    */
+    --toc-space: calc((100vw - 40rem) / 2);
+    --toc-gap: clamp(0.75rem, calc(var(--toc-space) - 14.5rem), 2.5rem);
+    --toc-edge: clamp(0.75rem, calc(var(--toc-space) - 15.5rem), 1.5rem);
+    --toc-width: min(
+      16rem,
+      calc(var(--toc-space) - var(--toc-gap) - var(--toc-edge))
+    );
+
+    display: block;
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 100%;
+    margin-inline-start: var(--toc-gap);
+    width: var(--toc-width);
+  }
+
+  .toc-floating > * {
+    position: sticky;
+    top: 6rem;
+    max-height: calc(100dvh - 9rem);
+  }
+
+  /*
+    The list scrolls independently of the page so that a long table of
+    contents does not push the sticky container past the viewport. The
+    collapsible version has no such cap — it expands with the page.
+  */
+  .toc-floating [data-toc-list] {
+    max-height: calc(100dvh - 12rem);
+    overflow-y: auto;
+  }
+}
 .animate {
   @apply -translate-y-3 opacity-0;
   @apply transition-all duration-300 ease-out;

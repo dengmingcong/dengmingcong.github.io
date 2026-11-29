@@ -72,10 +72,7 @@ const toc = buildToc(headings);
       class="text-sm leading-relaxed"
     >
       <p class="mb-3 font-semibold text-black dark:text-white">On this page</p>
-      <ul
-        data-toc-list
-        class="max-h-[calc(100dvh-12rem)] overflow-y-auto overscroll-contain pb-2"
-      >
+      <ul data-toc-list class="overscroll-contain pb-2">
         {toc.map(heading => (
           <TableOfContentsHeading heading={heading} />
         ))}

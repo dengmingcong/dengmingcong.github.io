@@ -94,8 +94,8 @@ const { Content, headings } = await render(post);
     <Fragment slot="aside">
       {
         headings.length > 0 && (
-          <aside class="hidden lg:block">
-            <div class="sticky top-24">
+          <aside class="toc-floating">
+            <div>
               <TableOfContents headings={headings} />
             </div>
           </aside>

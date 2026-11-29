@@ -12,33 +12,48 @@ import Container from "@components/Container.astro";
 
   The title and description live on the outer `Layout`, so this
   component only handles the body arrangement.
+
+  Layout follows AstroPaper's approach: the prose column is centred in
+  the viewport and the table of contents floats in the whitespace to its
+  right, rather than the two sharing a grid. That keeps the reading
+  column on the same axis as the rest of the site.
+
+  The prose column uses the same container as the header, so the text
+  lines up with the navigation above it.
 */
 ---
 
-<Container wide flex>
+<Container>
   {
     /*
-    The prose column is pinned to 34em (roughly 34 Han characters per
-    line) and the table of contents takes the remainder. `1fr` for the
-    article would let the grid shrink it below that on narrow viewports,
-    so the article column is explicit.
+    The collapsible table of contents for narrow viewports. It sits above
+    the article and takes no room on wide screens, where the floating
+    version takes over.
+
+    The floating version appears at 80rem (1280px), so the collapsible
+    one has to stay visible right up to that width — otherwise there
+    would be a band between 64rem and 80rem with no table of contents at
+    all.
   */
   }
-
-  {
-    /*
-    The collapsible table of contents for narrow viewports.
-
-    It is a flex child of the container so it can be ordered ahead of
-    the article grid on small screens while still occupying no space at
-    `lg` and above, where the sidebar version takes over.
-  */
-  }
-  <div class="order-first mb-8 lg:order-none lg:mb-0 lg:hidden">
+  <div class="mb-8 min-[80rem]:hidden">
     <slot name="toc-collapsible" />
   </div>
 
-  <div class="grid gap-8 lg:grid-cols-[minmax(0,34em)_minmax(0,16rem)]">
+  {
+    /*
+    The prose column is centred. The table of contents is positioned
+    relative to this column and starts at its right edge; see
+    `global.css` for the widths and the breakpoint at which it appears.
+
+    The wrapper carries the same width as the article so that the table
+    of contents is anchored to the edge of the text column rather than
+    to the edge of the viewport. The article stays a direct child of the
+    wrapper so the `prose` typography does not leak into the table of
+    contents.
+  */
+  }
+  <div class="relative mx-auto max-w-(--breakpoint-sm)">
     <article class="animate min-w-0">
       <slot />
     </article>
