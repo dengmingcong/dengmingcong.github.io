@@ -312,11 +312,35 @@ AstroPaper 文件被整体删除）。必须先确认工作区状态，再动手
 
 **子步骤**：
 
-- [ ] T007-1 改造 `src/components/Footer.astro` 的图标区（FR-040、FR-043）：从 flo-bit 的 `Footer.astro` 取 GitHub、Email、RSS 三个内联 SVG path，尺寸 `h-6 w-6`，颜色 `text-base-600 dark:text-base-400`，悬停 `hover:text-base-800 dark:hover:text-base-200`，图标组 `gap-1.5`
-- [ ] T007-2 在 `src/consts.ts` 的 `SOCIALS` 中配置实际链接（FR-044）：GitHub `https://github.com/dengmingcong`、Email `mailto:mc.deng@outlook.com`、RSS `/rss.xml`；`Footer.astro` 按平台名映射到 SVG，**仅渲染已配置的链接**，不出现空占位（FR-041）
-- [ ] T007-3 为每个图标链接添加 `sr-only` 文本标签，SVG 本身加 `aria-hidden="true"`（FR-042）
-- [ ] T007-4 保留 Micro 的页脚布局：版权文字在左（`md:order-1`），图标组居中（`md:order-2`），主题按钮组在右
-- [ ] T007-5 验证浅色与深色模式下图标均清晰可见、悬停有颜色反馈（FR-043）
+- [X] T007-1 新建 `src/components/SocialIcon.astro`，从 flo-bit 的 `Footer.astro` 取 GitHub、Email、RSS 三个内联 SVG path，按平台名选择渲染；尺寸 `h-6 w-6`，`fill="currentColor"`，图标本身加 `aria-hidden="true"`（FR-040、FR-043）
+
+- [X] T007-2 改造 `src/components/Footer.astro` 的图标区（FR-040、FR-043）：颜色 `text-base-600 dark:text-base-400`，悬停 `hover:text-base-800 dark:hover:text-base-200`，图标组 `gap-1.5`，链接带 `target="_blank" rel="noopener noreferrer"`
+
+- [X] T007-3 在 `src/consts.ts` 的 `SOCIALS` 中配置实际链接（FR-044）：GitHub `https://github.com/dengmingcong`、Email `mailto:mc.deng@outlook.com`、RSS `/rss.xml`（T001 已配置，本步确认无需改动）
+
+- [X] T007-4 `Footer.astro` 按平台名映射到 SVG，**仅渲染已配置的链接**，不出现空占位（FR-041）：`ICON_NAMES` 白名单过滤掉没有造型的条目
+
+- [X] T007-5 为每个图标链接添加 `sr-only` 文本标签（`GitHub` / `Email` / `RSS`）（FR-042）
+
+- [X] T007-6 保留 Micro 的页脚布局（FR-040）：版权文字在左（`md:order-1`），图标组居中（`md:order-2`），主题按钮组在右（`md:order-3`）
+
+- [X] T007-7 验证浅色与深色模式下图标均清晰可见、悬停有颜色反馈（FR-043）
+
+**T007 实测**：
+
+| 项 | 结果 |
+| --- | --- |
+| 图标链接数 | 3（GitHub / Email / RSS） |
+| 链接地址 | 全部正确，`/rss.xml` 实测 200 且 RSS 内容正确 |
+| 新标签页 | 三个均 `target="_blank"` + `rel="noopener noreferrer"` |
+| 无障碍 | 三个均有 `sr-only` 文本；三个 SVG 均有 `aria-hidden="true"` |
+| 尺寸 | 三个均 `h-6 w-6` |
+| 颜色 | 浅色 `oklch(0.439)`（base-600）、深色 `oklch(0.708)`（base-400） |
+| 悬停 | `hover:text-base-800` + `dark:hover:text-base-200` 都在 |
+| 布局顺序 | `md:order-1 / 2 / 3` 三个子块顺序正确 |
+| 主题按钮 | 3 个保留 |
+| 版权文字 | `© 2026 • dengmingcong` 保留 |
+| 响应式 | 375 / 768 / 1024 / 1440px 均无横向滚动，3 个图标均可见 |
 
 ---
 

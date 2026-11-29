@@ -97,17 +97,26 @@ Mobile 的实现方式（横向滚动条 / 折叠菜单 / 换行）由 tasks 阶
 
 ```text
 <footer>
-  <p>© 2026 dengmingcong</p>
-  <div>            ← 图标组，gap-1.5
-    <a href="..."> [GitHub 图标] <span class="sr-only">GitHub</span> </a>
-    <a href="..."> [邮件图标]   <span class="sr-only">Email</span> </a>
-    <a href="..."> [RSS 图标]   <span class="sr-only">RSS feed</span> </a>
+  <div class="md:order-1">© 2026 • dengmingcong</div>
+  <div class="flex items-center gap-1.5 md:order-2">    ← 图标组
+    <a href="..." target="_blank" rel="noopener noreferrer">
+      [GitHub 图标]<span class="sr-only">GitHub</span>
+    </a>
+    <a href="..." target="_blank" rel="noopener noreferrer">
+      [邮件图标]  <span class="sr-only">Email</span>
+    </a>
+    <a href="..." target="_blank" rel="noopener noreferrer">
+      [RSS 图标]  <span class="sr-only">RSS</span>
+    </a>
   </div>
-  <div>            ← 主题切换按钮组
+  <div class="md:order-3">            ← 主题切换按钮组
     [浅色] [深色] [跟随系统]
   </div>
 </footer>
 ```
+
+图标的 SVG 全部抽在 `src/components/SocialIcon.astro` 里，按平台名选择。
+`Footer.astro` 只负责排列与链接。
 
 ### 图标来源
 
@@ -123,6 +132,8 @@ Mobile 的实现方式（横向滚动条 / 折叠菜单 / 换行）由 tasks 阶
 | Instagram / Facebook / LinkedIn / Substack / YouTube | 各自 path | 否 |
 
 **原则**：只渲染已配置链接对应的图标，不出现空占位（FR-041）。
+`SocialIcon.astro` 里没有对应造型的平台会被 `Footer.astro` 过滤掉 ——
+加一个没有造型的 `SOCIALS` 条目不会留下一个空方块。
 本项目实际配置：GitHub（`https://github.com/dengmingcong`）、
 邮件（`mailto:mc.deng@outlook.com`）、RSS（`/rss.xml`）。
 
@@ -130,16 +141,17 @@ Mobile 的实现方式（横向滚动条 / 折叠菜单 / 换行）由 tasks 阶
 
 | 属性 | 取值 |
 |---|---|
-| 尺寸 | `h-6 w-6`（24px），YouTube 类可用 `h-7 w-7` |
+| 尺寸 | `h-6 w-6`（24px） |
 | 颜色 | `text-base-600 dark:text-base-400` |
 | 悬停 | `hover:text-base-800 dark:hover:text-base-200` |
 | 图标组间距 | `gap-1.5`（6px） |
-| 排列 | 居中（`md:order-2`），版权文字在左（`md:order-1`） |
+| 排列 | 版权在左（`md:order-1`）、图标组居中（`md:order-2`）、主题按钮在右（`md:order-3`） |
 
 ### 可访问性（FR-042、FR-043）
 
-- 每个图标链接内 MUST 有 `sr-only` 文本说明
+- 每个图标链接内 MUST 有 `sr-only` 文本说明（`GitHub` / `Email` / `RSS`）
 - 图标本身 `aria-hidden="true"`
+- 链接用 `target="_blank"` 时 MUST 带 `rel="noopener noreferrer"`
 - 浅色与深色模式下均清晰可见，悬停有颜色变化
 
 ---
