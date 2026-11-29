@@ -22,16 +22,13 @@ const tags = entry.data.tags ?? [];
 
   Styled after flo-bit/blog-template's `BlogEntry.astro`: no border, no
   trailing arrow, and the title is not bold. On hover a soft rounded
-  panel fades in behind the text.
+  panel fades in behind the text, covering the whole entry.
 
-  The card is one link target: the overlay spans the whole card, so
-  clicking the date row or the summary opens the post too. The tags keep
-  their own links — a nested <a> is invalid HTML and would break
-  keyboard navigation. They sit above the overlay via the z-10 on `Tag`.
-
-  The title itself is the link that assistive technology announces. The
-  overlay is a duplicate of it, so it is taken out of the tab order and
-  hidden from screen readers.
+  The title link carries an absolutely positioned overlay that spans the
+  card, so clicking the date row or the summary opens the post too. The
+  tags keep their own links — a nested <a> is invalid HTML and would
+  break keyboard navigation. They sit above the overlay via the z-10 on
+  `Tag`.
 */}
 <div class="not-prose group relative isolate flex flex-col gap-8 md:flex-row">
   <div class="max-w-xl">
@@ -40,7 +37,7 @@ const tags = entry.data.tags ?? [];
         <div class="flex items-center gap-x-4 text-xs">
           <time
             datetime={entry.data.date.toISOString()}
-            class="shrink-0 text-black/50 dark:text-white/50"
+            class="shrink-0 text-base-500"
           >
             <FormattedDate date={entry.data.date} />
           </time>
@@ -54,34 +51,25 @@ const tags = entry.data.tags ?? [];
         </div>
       )
     }
-    <div class="relative mt-3 text-lg leading-6 text-black dark:text-white">
-      <a href={`/${entry.collection}/${entry.id}/`}>{entry.data.title}</a>
+    <div class="mt-3 text-lg leading-6 text-base-900 dark:text-base-50">
+      <a href={`/${entry.collection}/${entry.id}/`}>
+        <span class="absolute inset-0"></span>
+        {entry.data.title}
 
-      {/*
-        The hover panel sits behind the text (-z-10) and is inset beyond
-        the link's own box, the way flo-bit does it. The title box is the
-        positioning context, so the panel covers the title line only —
-        not the date row or the summary below it.
-      */}
-      <div
-        class="pointer-events-none absolute -inset-2 md:-inset-4 rounded-2xl opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100 bg-black/5 dark:bg-white/5 -z-10 transition-all duration-150"
-      >
-      </div>
+        {/*
+          The hover panel sits behind the text (-z-10) and is inset
+          beyond the link's own box, the way flo-bit does it. The card
+          root is the positioning context, so the panel covers the
+          whole entry.
+        */}
+        <div
+          class="pointer-events-none absolute -inset-2 md:-inset-4 rounded-2xl opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100 bg-base-200/30 dark:bg-base-800/30 -z-10 transition-all duration-150"
+        >
+        </div>
+      </a>
     </div>
-    <p class="mt-5 text-sm leading-6 text-black/60 dark:text-white/60">
+    <p class="mt-5 text-sm leading-6 text-base-600 dark:text-base-400">
       {entry.data.description}
     </p>
   </div>
-
-  {/*
-    The click target: an overlay spanning the whole card, behind the
-    tags but above the rest of the card.
-  */}
-  <a
-    href={`/${entry.collection}/${entry.id}/`}
-    class="absolute inset-0 z-[5]"
-    tabindex="-1"
-    aria-hidden="true"
-  >
-  </a>
 </div>
