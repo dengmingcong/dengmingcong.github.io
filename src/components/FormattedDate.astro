@@ -1,12 +1,31 @@
 ---
 interface Props {
   date: Date;
+  /** Extra classes for the `<time>` element. */
+  class?: string;
 }
 
-const { date } = Astro.props;
+const { date, class: className } = Astro.props;
 ---
 
-<time datetime={date.toISOString()}>
+{
+  /*
+  The date is a mixed-script run: the digits come from Inter, the
+  年 / 月 / 日 from Noto Sans SC. The two faces do not agree on side
+  bearings — the digits are narrow and tight, the Han characters fill
+  their em box — so the digits end up jammed against the characters
+  next to them ("2026年" reads as one blob).
+
+  A little tracking evens the run out. `0.06em` is enough to open the
+  digit-to-Han boundaries without loosening the digits to each other
+  too much; a hair space only on the digit side would be worse, since
+  the gap would then be asymmetric.
+*/
+}
+<time
+  datetime={date.toISOString()}
+  class:list={["tracking-[0.06em] whitespace-nowrap", className]}
+>
   {
     date.toLocaleDateString("zh-CN", {
       year: "numeric",

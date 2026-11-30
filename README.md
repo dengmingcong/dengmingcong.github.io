@@ -70,7 +70,7 @@ src/
 
 ```ts
 export const SITE: Site = {
-  TITLE: "dengmingcong",
+  TITLE: "邓明聪",
   DESCRIPTION: "关于 Python、自动化测试与工程实践的技术笔记。",
   EMAIL: "mc.deng@outlook.com",
   NUM_POSTS_ON_HOMEPAGE: 5,

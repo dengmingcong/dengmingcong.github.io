@@ -37,12 +37,14 @@ const tags = entry.data.tags ?? [];
     {
       showMeta && (
         <div class="flex items-center gap-x-4 text-xs">
-          <time
-            datetime={entry.data.date.toISOString()}
+          {/*
+            `FormattedDate` renders the `<time>` element itself — nesting
+            one `<time>` inside another is invalid HTML.
+          */}
+          <FormattedDate
+            date={entry.data.date}
             class="shrink-0 text-black/45 dark:text-white/45"
-          >
-            <FormattedDate date={entry.data.date} />
-          </time>
+          />
           {tags.length > 0 && (
             <div class="flex flex-wrap gap-2">
               {tags.map(tag => (

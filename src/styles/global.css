@@ -182,8 +182,8 @@
     /*
       Reserve room for the fixed header when jumping to an anchor.
 
-      The header is `py-6` plus one line of text, which measures 78.75px
-      (5.25rem) at this root size.
+      The header is `py-6` plus one line of text, which measures 82.5px
+      (5.5rem) at this root size.
       `scroll-padding-top` is applied on the root so it applies to every
       scroll-into-view — anchor links, `focus()` calls and `scrollTo` —
       rather than only to elements that opt in with `scroll-margin-top`.
@@ -551,7 +551,7 @@
   .toc-floating > * {
     position: sticky;
     /*
-      The fixed header measures 78.75px, so the panel has to start below
+      The fixed header measures 82.5px, so the panel has to start below
       that or the header would sit on top of it. 6rem (90px) leaves a
       small gap under the header.
     */

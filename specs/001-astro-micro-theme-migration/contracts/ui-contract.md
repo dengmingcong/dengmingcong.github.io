@@ -71,7 +71,7 @@
 
 | 属性 | 取值 |
 |---|---|
-| 字号 | `text-sm`（14px） |
+| 字号 | `text-base`（15px），与正文同号 |
 | 字重 | `font-semibold`（600） |
 | 激活色 | 浅色 `text-accent-700` / 深色 `text-accent-500` |
 | 常态色 | 浅色 `text-base-900` / 深色 `text-base-50` |
@@ -79,6 +79,13 @@
 | 间距 | `sm:gap-x-5`（18.75px），窄屏折叠为 `gap-x-2.5`（9.375px） |
 | 过渡 | `transition-colors duration-300 ease-in-out` |
 | 下划线 | 文字项 `underline underline-offset-[3px]`，装饰色 `black/30` → `black/50` |
+
+**字号比 flo-bit 大一档**：flo-bit 的模板用 `text-sm`（它的根字号是 16px，
+所以是 14px）。本站根字号是 15px，`text-sm` 只有 13.125px —— 比正文还小，
+读起来像附注。改成 `text-base`（15px，与正文同号），站点标题相应提到
+`text-lg`（16.875px），保住「标题 > 导航」的层级。顶栏高度随之从
+78.75px 变成 82.5px，仍在 `scroll-padding-top`（90px）与 sticky 目录面板的
+`top: 6rem`（90px）之下。
 
 **间距比 flo-bit 更紧**：flo-bit 的模板用 `gap-x-10`（40px）分隔文字项。
 本站改为 `sm:gap-x-5`（18.75px），因为文字导航从三项变成四项（加上了
@@ -141,7 +148,7 @@ x=11–128，文字导航 x=135–269，图标组 x=300–349，无横向滚动�
 
 ```text
 <footer>
-  <div class="md:order-1">© 2026 • dengmingcong</div>
+  <div class="md:order-1">© 2026 • 邓明聪</div>
   <div class="flex items-center gap-1.5 md:order-2">    ← 图标组，靠右
     <a href="..." target="_blank" rel="noopener noreferrer">
       [GitHub 图标]<span class="sr-only">GitHub</span>

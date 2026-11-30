@@ -23,6 +23,20 @@ All notable changes to this project will be documented in this file. See [standa
 
 ### Change
 
+- **站点标题从 `dengmingcong` 改为 `邓明聪`**。页脚版权、`<title>`、RSS 频道名
+  跟着变；GitHub 用户名与域名不变。
+
+- **导航文字放大一档**：`text-sm`（13.125px）→ `text-base`（15px），与正文同号。
+  flo-bit 的模板用 `text-sm`，但那是按 16px 根字号量的，本站根字号是 15px，
+  `text-sm` 只有 13.125px —— 比正文还小，读起来像附注。站点标题相应提到
+  `text-lg`（16.875px），保住「标题 > 导航」的层级。顶栏高度从 78.75px 变成
+  82.5px，仍在 `scroll-padding-top`（90px）与 sticky 目录面板的 `top: 6rem`
+  （90px）之下，实测锚点落点 90px、顶栏底 83px，标题不被遮挡。
+
+- **日期加 `tracking-[0.06em]`**。日期是混排：数字走 Inter（窄、字距紧），年月日走
+  Noto Sans SC（全角），数字紧贴全角字，「2026年」糊成一团。字距把数字与汉字
+  之间的缝匀开；只加在数字一侧的细空格更糟 —— 缝会变成不对称的。
+
 - **界面整体汉化**。顶栏（博客 / 标签 / 关于 / 归档 + 主题 / 搜索）、目录、搜索弹窗、
   页脚、列表页标题、返回按钮、404 页全部改成中文，`src/content/info/` 下的
   `intro.mdx` 与 `about.mdx` 整篇翻译。没有引入 i18n 层 —— 文案直接写在各个
@@ -76,6 +90,10 @@ All notable changes to this project will be documented in this file. See [standa
 - `hello-world` 一文里写的「内容写在 `src/content/posts/` 下」实际是 `src/content/blog/`，「主题切换跟随系统，也支持手动选择」也过时了（现在是顶栏一个按钮手动切换）。两处一并改对。
 
 - `cjk-typography-test` 一文说代码块用 JetBrains Mono，实际早就换成了 Fira Code。
+
+- `ArrowCard` 用 `<time>` 包了 `FormattedDate`，而后者自己也渲染 `<time>` ——
+  `<time>` 不能嵌套 `<time>`，是无效 HTML。改成 `FormattedDate` 接收 `class`、
+  自己渲染 `<time>`。
 
 ## v7.2.1 (2026-11-21)
 
