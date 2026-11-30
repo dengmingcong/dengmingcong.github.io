@@ -88,14 +88,12 @@
 /*
   Weight mapping between the Latin and CJK faces.
 
-  Only the 400 weight is shipped for Chinese, so the CJK face has to
-  answer for every weight the Latin text asks for:
+  Chinese ships 400 and 600, so:
 
     - Latin 400 → CJK 400 (exact match)
     - Latin 500 → CJK 400 (no 500 shipped; the browser synthesises the
       extra weight, which for Han glyphs is barely visible)
-    - Latin 600 → CJK 400, synthesised (see the note on synthesis
-      below)
+    - Latin 600 → CJK 600 (exact match)
 
   Both Latin faces are variable and carry the full 100–900 range in a
   single file, so they hit every weight exactly.
@@ -107,6 +105,11 @@
   balances against Inter without the correction — and dropping the
   Chinese a step would leave headings noticeably thin next to their
   Latin counterparts.
+
+  CJK bold has a size floor of its own. At 15px and below, Noto Sans
+  SC's 600 fills in its own thin horizontal strokes and the glyphs turn
+  to grey blobs, so the navigation stays at 400 and only the larger
+  headings are bold. See `Header.astro`.
 
   No override `@font-face` is needed — declaring one here with only
   `local()` sources would shadow the webfont faces and defeat the point.

@@ -23,6 +23,19 @@ All notable changes to this project will be documented in this file. See [standa
 
 ### Change
 
+- **顶栏导航的字重从 600 降到 400**。flo-bit 的 `font-semibold` 是给拉丁文设计的
+  —— Inter 有真的 600 字重。换成中文后，Noto Sans SC 的 600 在 15px 下笔画撑
+  不开：汉字本来就密，粗体的细横笔画被填死，「档」的彐与「关」的横糊成灰块。
+  中文粗体要 18px 以上才好看，而导航放大到 18.75px 就会比站点标题还大。
+
+  层级不再靠字号差（16.875px vs 15px，一像素之差肉眼难辨），而是靠**字重差**
+  —— 站点标题粗、导航细，一眼可辨。激活态仍由颜色区分，与 flo-bit 一致
+  （它的激活项与常态项字重相同）。
+
+  顺带修正三处过期的注释：`Head.astro` 与 `global.css` 都说中文「只发 400、
+  600 由浏览器合成」，实际 400 与 600 都发了（产物里有 114 个 600 的
+  `@font-face`），合成的是 500。
+
 - **站点标题从 `dengmingcong` 改为 `邓明聪`**。页脚版权、`<title>`、RSS 频道名
   跟着变；GitHub 用户名与域名不变。
 

@@ -40,14 +40,22 @@ import "@fontsource-variable/fira-code/wght.css";
 /*
   Chinese webfont.
 
-  Only the 400 weight is shipped. The CJK face is split into ~120
+  Both 400 and 600 are shipped. The CJK face is split into ~120
   frequency-ordered chunks, and each weight carries its own complete
-  set of them — shipping 400 and 600 together would double the
-  payload (measured: 541KB for 400 alone, 1090KB for both) and blow
-  the 1MB budget in SC-006. The 600 headings are synthesised by the
-  browser from the 400 face instead, which for Han glyphs is
-  indistinguishable from a real 600: the strokes are dense enough
-  that the difference does not read.
+  set of them, so the two weights together are twice the files — but the
+  `unicode-range` on each chunk means the browser only downloads the
+  ones holding characters actually present on the page. Measured worst
+  case (the longest article): 960KB of fonts, inside the 1MB budget in
+  SC-006.
+
+  Shipping the real 600 matters more for Chinese than it does for
+  Latin. The browser can fake a bold Latin weight by smearing the
+  outline, which reads as bold. A smeared Han glyph instead fills in
+  its thin horizontal strokes and turns grey — so a synthesised 600
+  looks *worse* than a real one, not indistinguishable from it. At
+  15px even the real 600 is too dense (see `Header.astro`), which is
+  why the navigation uses regular weight and only the larger headings
+  are bold.
 
   The package's own CSS already sets `font-display: swap` and
   `unicode-range`, so the browser only fetches the chunks that contain

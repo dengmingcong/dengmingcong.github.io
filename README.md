@@ -148,11 +148,11 @@ draft: false # true 则不进入生产构建
 
 ## 字体
 
-| 用途     | 字体               | 来源                                          |
-| -------- | ------------------ | --------------------------------------------- |
-| 西文正文 | Inter Variable     | webfont（`@fontsource-variable/inter`）       |
-| 代码     | Fira Code Variable | webfont（`@fontsource-variable/fira-code`）   |
-| 中文正文 | Noto Sans SC       | webfont（`@fontsource/noto-sans-sc`），仅 400 |
+| 用途     | 字体               | 来源                                             |
+| -------- | ------------------ | ------------------------------------------------ |
+| 西文正文 | Inter Variable     | webfont（`@fontsource-variable/inter`）          |
+| 代码     | Fira Code Variable | webfont（`@fontsource-variable/fira-code`）      |
+| 中文正文 | Noto Sans SC       | webfont（`@fontsource/noto-sans-sc`），400 + 600 |
 
 三款都是 Google 开源字体，**全部自托管**，不走第三方 CDN。
 
@@ -185,27 +185,40 @@ body {
 `@fontsource/noto-sans-sc` 把中文拆成约 120 个**按使用频率排序**的分片，
 每个分片带 `unicode-range`，浏览器只下载当前页面真正用到的分片。
 
-实测首屏下载（headless Chrome 的 `performance.getEntriesByType('resource')`）：
+实测首屏下载（headless Chrome 的 `performance.getEntriesByType('resource')`，
+每次清缓存）：
 
-| 页面                             | 字体合计 |
-| -------------------------------- | -------- |
-| `/about/`                        | 47KB     |
-| `/tags/`                         | 132KB    |
-| `/` `/blog/` `/archives/`        | 666KB    |
-| `/blog/hello-world/`             | 668KB    |
-| `/blog/markdown-vs-mdx/`         | 687KB    |
-| `/blog/cjk-typography-test/`     | 914KB    |
-| `/blog/article-structure-guide/` | 960KB    |
+| 页面                             | 字体合计 | 其中中文 400 / 600 |
+| -------------------------------- | -------- | ------------------ |
+| `/tags/`                         | 403KB    | 242KB / 114KB      |
+| `/about/`                        | 475KB    | 274KB / 154KB      |
+| `/blog/`                         | 501KB    | 368KB / 86KB       |
+| `/`                              | 529KB    | 368KB / 114KB      |
+| `/archives/`                     | 534KB    | 368KB / 119KB      |
+| `/blog/hello-world/`             | 695KB    | 336KB / 277KB      |
+| `/blog/markdown-vs-mdx/`         | 715KB    | 304KB / 277KB      |
+| `/blog/cjk-typography-test/`     | 906KB    | 528KB / 244KB      |
+| `/blog/article-structure-guide/` | 951KB    | 528KB / 340KB      |
 
 > 下载量**随站内汉字数量线性增长**（最重的一篇用到 367 个不同汉字，
-> 距 1MB 上限只剩 64KB）。内容大幅增加后需复测。
+> 距 1MB 上限只剩 49KB）。内容大幅增加后需复测。
 > 验收命令见 `specs/.../quickstart.md` 第七关。
+>
+> 这张表是**界面汉化之后**重测的。改之前 `/about/` 只有 47KB —— 那时它还是
+> 英文，汉字几乎为零。
 
 ### 字重
 
-站点只用到 400 / 500 / 600 三种字重。中文只发 **400**（每个字重是一整套独立
-分片，400 + 600 一起发要 1090KB，会超出 1MB 预算），600 由浏览器合成
-（`font-synthesis-weight` 保持默认），500 就近匹配到 400。
+站点只用到 400 / 500 / 600 三种字重。中文发 **400 与 600 两档**，500 就近匹配到
+400（`font-synthesis-weight` 保持默认，500 的合成加粗对汉字几乎看不出）。
+
+每个字重是一整套独立的分片，文件数翻倍，但分片带 `unicode-range`，浏览器只下载
+当前页面真正用到的那几个 —— 实测最重的一篇是 960KB，仍在 1MB 预算内。
+
+> **中文粗体有字号下限**：Noto Sans SC 的 600 在 15px 及以下会把自身的细横笔画
+> 填死，汉字糊成灰块（「档」的彐、「关」的横最明显）。所以顶栏导航用常规字重，
+> 只有大一些的标题才用粗体。500 由浏览器合成 —— 对拉丁文只是加粗，对汉字却是把
+> 细横填死，比真的 600 更糟，所以宁可少用。
 
 ### 中文排版
 

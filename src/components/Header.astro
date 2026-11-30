@@ -47,6 +47,21 @@ const { active } = Astro.props;
       an afterthought. The site title is `text-lg` (16.875px) to keep the
       hierarchy the size bump would otherwise flatten.
 
+      Weight: the nav links are `font-normal`, not flo-bit's
+      `font-semibold`. Han characters are dense, and Noto Sans SC's Bold
+      needs roughly 18px before its strokes have room to separate — at
+      15px the thin horizontal strokes fill in and the glyphs turn into
+      grey blobs (「档」's 彐 and 「关」's horizontals are the worst
+      offenders). Regular weight keeps every stroke a pixel wide at this
+      size.
+
+      The hierarchy does not suffer: flo-bit kept both the title and the
+      nav at semibold and relied on a one-pixel size difference to tell
+      them apart, which is hard to see. Here the title is bold and the
+      nav is light, so the two read apart at a glance. The active nav
+      entry is distinguished by colour, not by weight — flo-bit's
+      behaviour too.
+
       Narrow viewports get a second row. The title, four text links and
       two icons do not fit on one line at 375px, so the icons wrap below
       and are pushed to the right edge — `ml-auto` on the icon group.
@@ -85,7 +100,7 @@ const { active } = Astro.props;
           href="/blog/"
           active={active === "blog"}
           aria-current={active === "blog" ? "page" : undefined}
-          class="text-base leading-[1.5714] font-semibold"
+          class="text-base leading-[1.5714] font-normal"
         >
           博客
         </HeaderLink>
@@ -93,7 +108,7 @@ const { active } = Astro.props;
           href="/tags/"
           active={active === "tags"}
           aria-current={active === "tags" ? "page" : undefined}
-          class="text-base leading-[1.5714] font-semibold"
+          class="text-base leading-[1.5714] font-normal"
         >
           标签
         </HeaderLink>
@@ -101,7 +116,7 @@ const { active } = Astro.props;
           href="/about/"
           active={active === "about"}
           aria-current={active === "about" ? "page" : undefined}
-          class="text-base leading-[1.5714] font-semibold"
+          class="text-base leading-[1.5714] font-normal"
         >
           关于
         </HeaderLink>
@@ -109,7 +124,7 @@ const { active } = Astro.props;
           href="/archives/"
           active={active === "archive"}
           aria-current={active === "archive" ? "page" : undefined}
-          class="text-base leading-[1.5714] font-semibold"
+          class="text-base leading-[1.5714] font-normal"
         >
           归档
         </HeaderLink>
