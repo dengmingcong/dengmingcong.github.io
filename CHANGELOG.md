@@ -23,6 +23,8 @@ All notable changes to this project will be documented in this file. See [standa
 
 ### Change
 
+- 主色从 Tailwind 的 `cyan` 改为自建的青松绿 `#0f766e`。整套色阶以品牌色为 700 档：50–600 混白、800–950 混黑。品牌色在深色底只有 3.3:1，所以深色模式用 500 档（5.8:1），浅色模式用 700 档（5.0:1），hover 用 600 档（4.6:1）。
+
 - 正文根字号从 16px 改为 **15px**（FR-056）。16px 会覆盖读者自己的浏览器字号偏好，正文渲染得比 SegmentFault 等中文站点偏大；15px 下正文为 15px / 26.25px，与 SegmentFault 一致。全站尺寸都是 rem，标题、间距、目录位置同步缩放。
 
 - 字体方案全部更换为 Google 开源字体，字体栈里**去掉了本机 CJK 字体**：

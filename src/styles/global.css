@@ -33,25 +33,44 @@
     Accent and base palettes.
 
     The navigation follows flo-bit/blog-template, which aliases Tailwind's
-    `cyan` as `accent` and `neutral` as `base` (see its
-    `tailwind.config.mjs`). Without these aliases the `text-accent-700` /
-    `text-base-900` classes resolve to nothing and the active nav item
-    renders in the same colour as the inactive ones.
+    colour scales as `accent` and `base` (see its `tailwind.config.mjs`).
+    Without these aliases the `text-accent-700` / `text-base-900` classes
+    resolve to nothing and the active nav item renders in the same colour
+    as the inactive ones.
 
-    Values reference the underlying scale rather than repeating hex codes,
-    so switching the accent to another Tailwind colour is a one-line edit.
+    The accent is a custom teal built around the brand colour
+    `#0f766e`; the base is Tailwind's `neutral`. The steps are the
+    brand colour mixed with white (50–600) and with black (800–950).
+
+    This is the classic teal-700, not Tailwind v4's `teal-700` — v4
+    regenerated its palette in oklch and that step is now `#00786f`,
+    a few degrees bluer than the colour asked for.
+
+    The brand colour sits at 700, which is the step the light mode
+    uses for the active nav item (5:1 on the light background). The
+    dark mode needs a lighter step: 500 gives 5.8:1 there, while the
+    brand colour itself would only reach 3.3:1 on the dark background.
+
+    Hover states use 600, which is *lighter* than the active 700 —
+    that is the flo-bit convention. This brand colour is dark enough
+    that the hover step has almost no room: it can only be 5% lighter
+    before it drops under the 4.5:1 WCAG AA threshold, which puts the
+    hover colour at 4.6:1 but only a shade away from the active one.
+    Step 800 (6.4:1) is the alternative when the hover needs to be
+    visibly different — at the cost of being darker than the active
+    state.
   */
-  --color-accent-50: var(--color-cyan-50);
-  --color-accent-100: var(--color-cyan-100);
-  --color-accent-200: var(--color-cyan-200);
-  --color-accent-300: var(--color-cyan-300);
-  --color-accent-400: var(--color-cyan-400);
-  --color-accent-500: var(--color-cyan-500);
-  --color-accent-600: var(--color-cyan-600);
-  --color-accent-700: var(--color-cyan-700);
-  --color-accent-800: var(--color-cyan-800);
-  --color-accent-900: var(--color-cyan-900);
-  --color-accent-950: var(--color-cyan-950);
+  --color-accent-50: #f3f8f8;
+  --color-accent-100: #e7f1f1;
+  --color-accent-200: #cfe4e2;
+  --color-accent-300: #abcfcc;
+  --color-accent-400: #87bbb7;
+  --color-accent-500: #579f9a;
+  --color-accent-600: #1b7d75;
+  --color-accent-700: #0f766e;
+  --color-accent-800: #0d645e;
+  --color-accent-900: #0b534d;
+  --color-accent-950: #08413d;
 
   --color-base-50: var(--color-neutral-50);
   --color-base-100: var(--color-neutral-100);
