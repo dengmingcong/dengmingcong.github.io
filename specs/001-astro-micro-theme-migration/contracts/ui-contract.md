@@ -24,14 +24,14 @@
     </nav>
     <nav aria-label="Utilities">                 ← ③ 图标导航
       <a href="/archives/">[归档图标]</a>
-      <button id="magnifying-glass">[搜索图标]</button>
       <button id="theme-toggle">[主题图标]</button>
+      <button id="magnifying-glass">[搜索图标]</button>
     </nav>
   </div>
 </header>
 ```
 
-**顺序固定**：Blog → Tags → About → 归档图标 → 搜索图标 → 主题图标。
+**顺序固定**：Blog → Tags → About → 归档图标 → 主题图标 → 搜索图标。
 **无 Projects 项**（FR-027）。
 
 **三组分组**：`justify-between` 把站点标题、文字导航、图标导航分成左中右
@@ -98,6 +98,13 @@
 | 键盘可达 | 使用原生 `<a>`，Tab 顺序即视觉顺序 |
 | 可见聚焦环 | `focus-visible:` 态样式，与 flo-bit 一致 |
 | 当前状态可编程识别 | `aria-current="page"` |
+| 可点击的鼠标指针 | 全局 `button:not(:disabled) { cursor: pointer }` |
+
+**指针（cursor）**：链接带 `href` 时浏览器默认就是手型指针，但 `<button>`
+继承的是 `cursor: auto`，渲染成普通箭头。顶栏的主题切换与搜索都是纯图标
+按钮，没有别的文字提示，鼠标停在上面不换形态就成了「看不出能不能点」。
+规则写在 `global.css` 的 base 层而不是逐个按钮加类，是为了连运行时创建的
+按钮（复制代码、回到顶部）一起覆盖。
 
 ### 响应式（FR-026）
 

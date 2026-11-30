@@ -153,6 +153,26 @@
   ::file-selector-button {
     border-color: var(--color-gray-200, currentColor);
   }
+
+  /*
+    Buttons have to say they are clickable.
+
+    A link with an `href` gets the pointer cursor from the browser's
+    default stylesheet, but a `<button>` inherits `cursor: auto`, which
+    renders as the plain arrow. The theme toggle and the search button
+    are icon-only, so without a pointer the reader has no hint at all
+    that clicking them does something.
+
+    The rule lives in the base layer rather than on each button, so it
+    also covers the buttons that are created at runtime — the copy-code
+    button and the back-to-top button.
+
+    `:not(:disabled)` keeps a disabled button inert; the layer order
+    means an explicit `cursor-*` utility on an element still wins.
+  */
+  button:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
 @layer utilities {

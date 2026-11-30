@@ -44,6 +44,10 @@ All notable changes to this project will be documented in this file. See [standa
 - 依赖升级到 Astro 7（`astro check` 纳入构建流程），Markdown 处理器改用 Astro 7 默认的 Sätteri 管线。
 - 中文字体按使用频率分片下发，浏览器只下载当前页面用到的分片。实测首屏字体体积 47KB（`/about/`）至 960KB（最长的文章），均在 1MB 预算内。
 
+### Fix
+
+- 顶栏的主题切换与搜索按钮在鼠标悬浮时不换指针。链接带 `href` 时浏览器默认给手型指针，`<button>` 继承的却是 `cursor: auto`（普通箭头），纯图标按钮因此看不出能不能点。现在全局 `button:not(:disabled) { cursor: pointer }`，复制代码、回到顶部等运行时创建的按钮也一并覆盖。
+
 ## v7.2.1 (2026-11-21)
 
 ### Fix
