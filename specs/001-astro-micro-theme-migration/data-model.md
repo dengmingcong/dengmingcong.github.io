@@ -186,7 +186,8 @@ SOCIALS: Array<{ NAME: string; HREF: string }>
 | 内联脚本 | 在首次渲染前应用，避免 FOUC |
 
 Micro 的 `Footer.astro` 提供 light / dark / system 三个按钮；
-AstroPaper 是顶栏一个切换按钮。替换后沿用 Micro 的三按钮形态。
+AstroPaper 是顶栏一个切换按钮。本站沿用 Micro 的三态，但收进顶栏的
+**单个**按钮里：点击在浅色 / 深色 / 跟随系统之间循环，图标表示当前状态。
 
 ---
 

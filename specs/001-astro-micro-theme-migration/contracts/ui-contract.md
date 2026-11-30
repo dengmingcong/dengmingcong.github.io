@@ -13,22 +13,37 @@
 
 ```text
 <header>
-  <a href="/">站点标题</a>              ← 左
-  <nav>
-    <a href="/blog/">Blog</a>           ← 文字项
-    <a href="/tags/">Tags</a>
-    <a href="/about/">About</a>
-    <a href="/archives/">[归档图标]</a>  ← 图标项
-    <button>[搜索图标]</button>          ← 按钮，弹开搜索框
-  </nav>
+  <div class="flex flex-wrap items-center justify-between gap-x-2 sm:gap-x-6">
+    <div>                                        ← ① 站点标题
+      <a href="/">[站点标题]</a>
+    </div>
+    <nav aria-label="Main">                      ← ② 文字导航
+      <a href="/blog/">Blog</a>
+      <a href="/tags/">Tags</a>
+      <a href="/about/">About</a>
+    </nav>
+    <nav aria-label="Utilities">                 ← ③ 图标导航
+      <a href="/archives/">[归档图标]</a>
+      <button id="magnifying-glass">[搜索图标]</button>
+      <button id="theme-toggle">[主题图标]</button>
+    </nav>
+  </div>
 </header>
 ```
 
-**顺序固定**：Blog → Tags → About → 归档图标 → 搜索图标（FR-020）。
+**顺序固定**：Blog → Tags → About → 归档图标 → 搜索图标 → 主题图标。
 **无 Projects 项**（FR-027）。
+
+**三组分组**：`justify-between` 把站点标题、文字导航、图标导航分成左中右
+三组。文字与图标分开成组，是为了把三个图标收在右端，而不是让它们夹在
+文字链接中间。
 
 **搜索图标是按钮不是链接**（用户确认）：搜索不设独立页面，弹窗是唯一的
 搜索入口。因此没有「搜索页选中态」。
+
+**主题切换是单个按钮**：`#theme-toggle`，点击在浅色 / 深色 / 跟随系统
+三态之间循环，图标（太阳 / 月亮 / 显示器）表示当前状态。flo-bit 的模板
+是两个状态的切换按钮，本站保留第三态 —— 「跟随系统」一旦丢掉就无法找回。
 
 ### 视觉规格
 
@@ -98,7 +113,7 @@ Mobile 的实现方式（横向滚动条 / 折叠菜单 / 换行）由 tasks 阶
 ```text
 <footer>
   <div class="md:order-1">© 2026 • dengmingcong</div>
-  <div class="flex items-center gap-1.5 md:order-2">    ← 图标组
+  <div class="flex items-center gap-1.5 md:order-2">    ← 图标组，靠右
     <a href="..." target="_blank" rel="noopener noreferrer">
       [GitHub 图标]<span class="sr-only">GitHub</span>
     </a>
@@ -109,11 +124,11 @@ Mobile 的实现方式（横向滚动条 / 折叠菜单 / 换行）由 tasks 阶
       [RSS 图标]  <span class="sr-only">RSS</span>
     </a>
   </div>
-  <div class="md:order-3">            ← 主题切换按钮组
-    [浅色] [深色] [跟随系统]
-  </div>
 </footer>
 ```
+
+版权在左、联系图标在右，与 flo-bit 的页脚布局一致。主题切换按钮已移至顶栏
+（见契约 1），页脚不再有第三组。
 
 图标的 SVG 全部抽在 `src/components/SocialIcon.astro` 里，按平台名选择。
 `Footer.astro` 只负责排列与链接。

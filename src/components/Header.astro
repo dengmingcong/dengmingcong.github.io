@@ -21,29 +21,45 @@ const { active } = Astro.props;
   <Container>
     {
       /*
-      Spacing follows flo-bit/blog-template: a 40px gap between the nav
+      Three groups, spread apart by `justify-between`:
+
+        ① the site title        ② the text links        ③ the icon links
+
+      The split follows flo-bit/blog-template, which puts the title on
+      the left and the navigation on the right. Here the text links and
+      the icon links are separate groups, so the icons (archive, theme,
+      search) sit together at the far right instead of being mixed in
+      with the text.
+
+      The spacing follows flo-bit as well: a 40px gap between the text
       items on desktop, collapsing to 4px on narrow viewports.
     */
     }
-    <div class="flex flex-wrap items-center justify-between gap-y-2">
-      <a
-        href="/"
-        class="group flex items-center gap-x-2 p-1.5 text-3xl"
-        aria-current={active === "home" ? "page" : undefined}
-      >
-        <span class="sr-only">Go to home page</span>
-        <span
-          class:list={[
-            "text-base font-semibold transition-colors duration-300 ease-in-out",
-            active === "home"
-              ? "text-accent-700 dark:text-accent-500"
-              : "text-black/88 dark:text-white/85",
-          ]}>{SITE.TITLE}</span
+    <div
+      class="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 sm:gap-x-6"
+    >
+      {/* ① The site title, which doubles as the "Home" entry. */}
+      <div class="flex items-center">
+        <a
+          href="/"
+          class="group flex items-center gap-x-2 px-1 py-1.5 text-3xl sm:px-1.5"
+          aria-current={active === "home" ? "page" : undefined}
         >
-      </a>
+          <span class="sr-only">Go to home page</span>
+          <span
+            class:list={[
+              "text-base font-semibold transition-colors duration-300 ease-in-out",
+              active === "home"
+                ? "text-accent-700 dark:text-accent-500"
+                : "text-black/88 dark:text-white/85",
+            ]}>{SITE.TITLE}</span
+          >
+        </a>
+      </div>
 
+      {/* ② The text links — the sections of the site. */}
       <nav
-        class="flex items-center gap-x-4 gap-y-2 sm:gap-x-10"
+        class="flex items-center gap-x-3 gap-y-2 sm:gap-x-8"
         aria-label="Main"
       >
         <HeaderLink
@@ -70,8 +86,13 @@ const { active } = Astro.props;
         >
           About
         </HeaderLink>
+      </nav>
 
-        {/* Archive — icon link */}
+      {/* ③ The icon links — archive, theme, search. */}
+      <nav
+        class="flex items-center gap-x-1 gap-y-2 sm:gap-x-3"
+        aria-label="Utilities"
+      >
         <HeaderLink
           href="/archives/"
           active={active === "archive"}
@@ -124,6 +145,85 @@ const { active } = Astro.props;
               d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
             >
             </path>
+          </svg>
+        </button>
+
+        {
+          /*
+          The theme toggle. It used to sit in the footer; flo-bit's
+          template puts it in the header next to the other icon links,
+          which is where the eye expects it once the icons are grouped.
+
+          One button, like flo-bit's. flo-bit's version flips between
+          two states; this one cycles through three — light, dark and
+          follow the system — because "follow the system" is the one
+          state that cannot be recovered once it is gone. The icon
+          shows which state is in effect, and `updateThemeToggle()`
+          swaps the icons as the state changes.
+
+          The button is icon-only, like the other links in this group.
+        */
+        }
+        <button
+          id="theme-toggle"
+          type="button"
+          class="flex items-center text-black/88 transition-colors duration-300 ease-in-out hover:text-black/65 dark:text-white/85 dark:hover:text-white/65"
+        >
+          <span class="sr-only" id="theme-toggle-label">Theme</span>
+
+          <svg
+            id="theme-icon-light"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="size-6"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+
+          <svg
+            id="theme-icon-dark"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="hidden size-6"
+            aria-hidden="true"
+          >
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+
+          <svg
+            id="theme-icon-system"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="hidden size-6"
+            aria-hidden="true"
+          >
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
           </svg>
         </button>
       </nav>

@@ -110,7 +110,7 @@ AstroPaper 文件被整体删除）。必须先确认工作区状态，再动手
 - [X] T003-3 在 `src/styles/global.css` 中设定正文根字号 `15px`（FR-056），中文正文 `line-height: 1.75`、标题 `1.3`、代码块 `1.6`
 - [X] T003-4 收紧正文宽度至约 30–40 个汉字/行（Micro 默认的 `65ch` 对汉字偏宽），并为正文标题添加 `scroll-margin-top` 预留固定顶栏高度
 - [X] T003-5 在 `src/styles/global.css` 中添加中文排版细节：`body { line-break: strict; text-justify: inter-ideograph; overflow-wrap: break-word; }`
-- [X] T003-6 在 `src/components/Footer.astro` 中实现三态主题按钮（浅色 / 深色 / 跟随系统），沿用 Micro 的 `toggleTheme()` / `preloadTheme()` / `updateThemeButtons()` 逻辑与 `localStorage.theme` 键值
+- [X] T003-6 实现三态主题切换（浅色 / 深色 / 跟随系统），沿用 Micro 的 `toggleTheme()` / `preloadTheme()` 逻辑与 `localStorage.theme` 键值。按钮最初放在 `Footer.astro`（三个按钮），后按 flo-bit 的布局移到顶栏，收成一个循环切换的按钮
 - [X] T003-7 确认 `dist/index.html` 中**无** `<Font>` 标签 —— 中文字体只用于构建期 OG 图，不得下发给浏览器
 - [X] T003-8 验证：淡入动画的 `.animate` → `show` class 依次添加，且 `<noscript>` 兜底样式使无 JS 时内容可见
 - [X] T003-9 验证：切换到深色后刷新，`<html>` 在首次绘制前已带 `dark` class（无 FOUC）
@@ -322,7 +322,7 @@ AstroPaper 文件被整体删除）。必须先确认工作区状态，再动手
 
 - [X] T007-5 为每个图标链接添加 `sr-only` 文本标签（`GitHub` / `Email` / `RSS`）（FR-042）
 
-- [X] T007-6 保留 Micro 的页脚布局（FR-040）：版权文字在左（`md:order-1`），图标组居中（`md:order-2`），主题按钮组在右（`md:order-3`）
+- [X] T007-6 保留 Micro 的页脚布局（FR-040）：版权文字在左（`md:order-1`），图标组靠右（`md:order-2`）—— 与 flo-bit 的页脚一致。主题按钮组已移到顶栏，页脚不再有第三组
 
 - [X] T007-7 验证浅色与深色模式下图标均清晰可见、悬停有颜色反馈（FR-043）
 
