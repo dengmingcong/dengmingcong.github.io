@@ -23,6 +23,25 @@ All notable changes to this project will be documented in this file. See [standa
 
 ### Change
 
+- **界面整体汉化**。顶栏（博客 / 标签 / 关于 / 归档 + 主题 / 搜索）、目录、搜索弹窗、
+  页脚、列表页标题、返回按钮、404 页全部改成中文，`src/content/info/` 下的
+  `intro.mdx` 与 `about.mdx` 整篇翻译。没有引入 i18n 层 —— 文案直接写在各个
+  `.astro` 文件里。约定：
+
+  - 专有名词保留英文：GitHub、RSS、Astro、Python、Markdown 等
+  - URL 路径不变：`/blog/` `/tags/` `/about/` `/archives/`
+  - `<html lang="zh-CN">`、RSS 的 `<language>zh-cn</language>`、Giscus 的
+    `data-lang="zh-CN"`
+  - 搜索弹窗的 30 条 Pagefind 文案全部翻译；搜索词用「」包住，中文与西文都读得通
+
+- 日期格式从 `Nov 23, 2026` / `2026/11/23` 改为 **`2026年11月23日`**，时区固定为
+  `Asia/Shanghai`。frontmatter 的时间戳是午夜 UTC，不锁时区的话，在格林尼治以西
+  的构建机上会被显示成前一天 —— 同一个仓库换个地方构建就差一天。
+
+- 阅读时长改为按**汉字数**估算（约 400 字/分钟），英文按词数算（约 200 词/分钟），
+  文案从 `N min read` 改为 `阅读约 N 分钟`。原来的按空格分词对中文无效 ——
+  汉字之间没有空格，每篇文章都算成 1 分钟。
+
 - 顶栏导航改为**三组**布局：站点标题（左）、文字导航（Blog / Tags / About / Archives，中）、图标导航（主题 / 搜索，右），参照 flo-bit/blog-template 的分组方式。
 
 - **归档从图标改为文字**，从右侧图标列挪到中间的文字导航里，顶栏现在是 Blog → Tags → About → Archives 四个文字项 + 主题 / 搜索两个图标。文字比图标读得快，「Archives」也比一个收纳盒图形更直接。
@@ -53,6 +72,10 @@ All notable changes to this project will be documented in this file. See [standa
 ### Fix
 
 - 顶栏的主题切换与搜索按钮在鼠标悬浮时不换指针。链接带 `href` 时浏览器默认给手型指针，`<button>` 继承的却是 `cursor: auto`（普通箭头），纯图标按钮因此看不出能不能点。现在全局 `button:not(:disabled) { cursor: pointer }`，复制代码、回到顶部等运行时创建的按钮也一并覆盖。
+
+- `hello-world` 一文里写的「内容写在 `src/content/posts/` 下」实际是 `src/content/blog/`，「主题切换跟随系统，也支持手动选择」也过时了（现在是顶栏一个按钮手动切换）。两处一并改对。
+
+- `cjk-typography-test` 一文说代码块用 JetBrains Mono，实际早就换成了 Fira Code。
 
 ## v7.2.1 (2026-11-21)
 

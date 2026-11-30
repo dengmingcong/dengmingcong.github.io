@@ -13,7 +13,7 @@
     English word and the Latin typography is lost entirely. See
     research.md decision 3.
 
-    Inter and JetBrains Mono are variable fonts, so a single file
+    Inter and Fira Code are variable fonts, so a single file
     covers every weight the site uses. Noto Sans SC serves Chinese
     from the webfont (see Head.astro).
 

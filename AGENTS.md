@@ -14,9 +14,10 @@ Personal blog built with [Astro Micro](https://github.com/trevortylerlee/astro-m
 Site config lives in `src/consts.ts` — read it before changing site metadata,
 social links or page descriptions.
 
-The interface is in English; article content under `src/content/blog/` is written
-in Chinese and should stay that way. Article URLs are `/blog/<slug>/`, matching
-the content directory.
+The interface is in Chinese, as is the article content under `src/content/blog/`.
+Both should stay that way. Proper nouns — GitHub, RSS, Astro, Python, Markdown
+and the like — keep their English spelling. Article URLs are `/blog/<slug>/`,
+matching the content directory.
 
 ## Project layout
 

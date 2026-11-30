@@ -17,13 +17,13 @@
     <div>                                        ← ① 站点标题
       <a href="/">[站点标题]</a>
     </div>
-    <nav aria-label="Main">                      ← ② 文字导航
-      <a href="/blog/">Blog</a>
-      <a href="/tags/">Tags</a>
-      <a href="/about/">About</a>
-      <a href="/archives/">Archives</a>
+    <nav aria-label="主导航">                    ← ② 文字导航
+      <a href="/blog/">博客</a>
+      <a href="/tags/">标签</a>
+      <a href="/about/">关于</a>
+      <a href="/archives/">归档</a>
     </nav>
-    <nav aria-label="Utilities">                 ← ③ 图标导航
+    <nav aria-label="工具导航">                  ← ③ 图标导航
       <button id="theme-toggle">[主题图标]</button>
       <button id="magnifying-glass">[搜索图标]</button>
     </nav>
@@ -31,15 +31,20 @@
 </header>
 ```
 
-**顺序固定**：Blog → Tags → About → Archives → 主题图标 → 搜索图标。
+**顺序固定**：博客 → 标签 → 关于 → 归档 → 主题图标 → 搜索图标。
 **无 Projects 项**（FR-027）。
+
+**界面语言**：整站界面是中文，没有 i18n 层 —— 文案直接写在各个 `.astro` 文件里。
+专有名词（GitHub、RSS、Astro、Python、Markdown）保留英文，URL 路径也保留
+英文（`/blog/` `/tags/` `/about/` `/archives/`）。下文的结构块与视觉规格描述
+的是**中文渲染后的样子**。
 
 **三组分组**：`justify-between` 把站点标题、文字导航、图标导航分成左中右
 三组。文字与图标分开成组，是为了把图标收在右端，而不是让它们夹在
 文字链接中间。
 
 **归档是文字链接**，不是图标：原先的归档图标移到文字导航里，图标列
-因此只剩主题与搜索两个。文字比图标读得快，「Archives」也比一个
+因此只剩主题与搜索两个。文字比图标读得快，「归档」也比一个
 收纳盒图形更直接。
 
 **搜索图标是按钮不是链接**（用户确认）：搜索不设独立页面，弹窗是唯一的
@@ -89,10 +94,10 @@ Archives），再按 40px 铺开会把整行撑得太散，也挤掉了站点标
 | 规则 | 说明 |
 |---|---|
 | 匹配方式 | **路径前缀**匹配，非精确相等 |
-| 文章详情页 | `/blog/hello-world/` → Blog 高亮（FR-023） |
-| 标签页 | `/tags/astro/` → Tags 高亮 |
-| 图标选中态 | `/archives/` → 归档图标呈激活色 |
-| 无匹配 | 首页 `/` 时所有导航项均为常态色（不强行高亮 Blog） |
+| 文章详情页 | `/blog/hello-world/` → 博客高亮（FR-023） |
+| 标签页 | `/tags/astro/` → 标签高亮 |
+| 图标选中态 | `/archives/` → 归档呈激活色 |
+| 无匹配 | 首页 `/` 时所有导航项均为常态色（不强行高亮博客） |
 
 **实现约定**：导航组件接收一个「当前激活的栏目标识」作为 prop，
 由各页面传入，而非在组件内自行判断路径。这样 `/blog/` 与 `/blog/<slug>/`
@@ -102,7 +107,7 @@ Archives），再按 40px 铺开会把整行撑得太散，也挤掉了站点标
 
 | 要求 | 实现 |
 |---|---|
-| 图标按钮必须有文本标签 | `<span class="sr-only">Archives</span>` |
+| 图标按钮必须有文本标签 | `<span class="sr-only">切换主题</span>` / `<span class="sr-only">搜索</span>` |
 | 键盘可达 | 使用原生 `<a>`，Tab 顺序即视觉顺序 |
 | 可见聚焦环 | `focus-visible:` 态样式，与 flo-bit 一致 |
 | 当前状态可编程识别 | `aria-current="page"` |
@@ -120,9 +125,12 @@ Archives），再按 40px 铺开会把整行撑得太散，也挤掉了站点标
 Mobile 的实现方式（横向滚动条 / 折叠菜单 / 换行）由 tasks 阶段决定，
 但 MUST 满足上述验收条件。
 
-375px 下站点标题、四项文字导航与两个图标放不下同一行，图标组换到
-第二行。图标组带 `ml-auto`（窄屏生效，`sm:ml-0` 取消），所以换行后
-靠右对齐而不是掉到左边标题下面 —— 掉在左边看起来像布局出错。
+375px 下站点标题、四项文字导航与两个图标**仍能排在同一行**（实测：标题
+x=11–128，文字导航 x=135–269，图标组 x=300–349，无横向滚动）—— 中文
+两字宽于一个英文字母的宽度差，四个文字项比英文版窄得多。
+
+图标组带 `ml-auto`（窄屏生效，`sm:ml-0` 取消）：一旦以后再加一项导致换行，
+图标会靠右对齐而不是掉到左边标题下面 —— 掉在左边看起来像布局出错。
 换行不改变 DOM 顺序，键盘焦点顺序仍与视觉顺序一致。
 
 ---
@@ -139,7 +147,7 @@ Mobile 的实现方式（横向滚动条 / 折叠菜单 / 换行）由 tasks 阶
       [GitHub 图标]<span class="sr-only">GitHub</span>
     </a>
     <a href="..." target="_blank" rel="noopener noreferrer">
-      [邮件图标]  <span class="sr-only">Email</span>
+      [邮件图标]  <span class="sr-only">邮件</span>
     </a>
     <a href="..." target="_blank" rel="noopener noreferrer">
       [RSS 图标]  <span class="sr-only">RSS</span>
@@ -185,10 +193,14 @@ Mobile 的实现方式（横向滚动条 / 折叠菜单 / 换行）由 tasks 阶
 
 ### 可访问性（FR-042、FR-043）
 
-- 每个图标链接内 MUST 有 `sr-only` 文本说明（`GitHub` / `Email` / `RSS`）
+- 每个图标链接内 MUST 有 `sr-only` 文本说明（`GitHub` / `邮件` / `RSS`）
 - 图标本身 `aria-hidden="true"`
 - 链接用 `target="_blank"` 时 MUST 带 `rel="noopener noreferrer"`
 - 浅色与深色模式下均清晰可见，悬停有颜色变化
+
+**机器键与可访问名分开**：`SOCIALS` 的 `NAME` 是机器键（决定用哪个 SVG），
+`LABEL` 是给读者看的可访问名，缺省时回落到 `NAME`。GitHub 与 RSS 是专有名词，
+保持英文；`Email` → `邮件`。
 
 ---
 

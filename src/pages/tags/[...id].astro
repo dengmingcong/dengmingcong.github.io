@@ -26,16 +26,16 @@ const sortedPosts = posts.sort(
 ---
 
 <Layout
-  title={`Tag: ${id}`}
-  description={`Posts tagged with "${id}".`}
+  title={`标签：${id}`}
+  description={`标签为「${id}」的文章。`}
   active="tags"
 >
   <Container>
     <aside data-pagefind-ignore>
       <div class="space-y-10">
-        <BackToPrevious href="/tags/">All tags</BackToPrevious>
+        <BackToPrevious href="/tags/">所有标签</BackToPrevious>
         <h1 class="animate font-semibold text-black/88 dark:text-white/85">
-          Posts tagged with "{id}"
+          标签为「{id}」的文章
         </h1>
         <ul class="animate flex flex-col gap-8">
           {

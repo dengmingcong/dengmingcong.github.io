@@ -2,22 +2,29 @@ import type { Metadata, Site, Socials } from "@types";
 
 export const SITE: Site = {
   TITLE: "dengmingcong",
-  DESCRIPTION: "Notes on Python, automated testing, and engineering practice.",
+  DESCRIPTION: "关于 Python、自动化测试与工程实践的技术笔记。",
   EMAIL: "mc.deng@outlook.com",
   NUM_POSTS_ON_HOMEPAGE: 5,
   NUM_PROJECTS_ON_HOMEPAGE: 3,
 };
 
 export const HOME: Metadata = {
-  TITLE: "Home",
-  DESCRIPTION: "Notes on Python, automated testing, and engineering practice.",
+  TITLE: "首页",
+  DESCRIPTION: "关于 Python、自动化测试与工程实践的技术笔记。",
 };
 
 export const BLOG: Metadata = {
-  TITLE: "Blog",
-  DESCRIPTION: "A collection of articles on topics I am passionate about.",
+  TITLE: "博客",
+  DESCRIPTION: "收集我感兴趣的主题下的文章。",
 };
 
+/*
+  `NAME` is the machine key — it picks the icon in `SocialIcon` and the
+  filter in `Footer`, so it stays English and stable. `LABEL` is what the
+  reader sees and hears: the accessible name of the link. It is only
+  needed where the English name is not the word we want to say, which
+  for now is just "Email" → "邮件".
+*/
 export const SOCIALS: Socials = [
   {
     NAME: "GitHub",
@@ -25,6 +32,7 @@ export const SOCIALS: Socials = [
   },
   {
     NAME: "Email",
+    LABEL: "邮件",
     HREF: "mailto:mc.deng@outlook.com",
   },
   {

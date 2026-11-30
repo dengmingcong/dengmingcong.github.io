@@ -39,7 +39,7 @@ Latin and 中文 baseline 应当对齐。
 
 ## 代码块
 
-代码块用等宽字体，JetBrains Mono。代码注释里也可能有中文：
+代码块用等宽字体，Fira Code。代码注释里也可能有中文：
 
 ```python
 def greet(name: str) -> str:

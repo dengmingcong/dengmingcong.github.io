@@ -17,14 +17,14 @@ tags:
 
 这个站点用 [Astro](https://astro.build/) 构建，部署在 GitHub Pages 上：
 
-- 内容用 Markdown（偶尔用 MDX）写在 `src/content/posts/` 下
+- 内容用 Markdown（偶尔用 MDX）写在 `src/content/blog/` 下
 - 通过 Content Collections 做 frontmatter 校验
 - 搜索用 [Pagefind](https://pagefind.app/)，构建时生成静态索引
 - 评论用 [Giscus](https://giscus.app/)，基于 GitHub Discussions
-- 主题切换跟随系统，也支持手动选择
+- 主题默认跟随系统，点顶栏的按钮可以手动切换
 
 整体是纯静态的，没有服务端，加载很快。
 
 ## 接下来
 
-先写几篇真正想写的东西，把 `src/content/posts/` 下的示例文章替换掉就行了。
+先写几篇真正想写的东西，把 `src/content/blog/` 下的示例文章替换掉就行了。

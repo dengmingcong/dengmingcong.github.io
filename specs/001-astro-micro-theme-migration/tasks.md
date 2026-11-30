@@ -80,7 +80,7 @@ AstroPaper 文件被整体删除）。必须先确认工作区状态，再动手
 - [X] T002-4 创建 `src/pages/tags/index.astro` 与 `src/pages/tags/[...id].astro`：提取唯一标签，详情页筛选含该标签的文章并按 `date` 倒序
 - [X] T002-5 创建 `src/pages/archives/index.astro` 归档页：按年份分组，文章集合与 `/blog/` 一致（**新写功能，非移植 AstroPaper**，见 research.md 决策 7）
 - [X] T002-6 创建 `src/pages/about.astro`（读取 `src/content/info/about.mdx`）、`src/pages/404.astro`、`src/pages/robots.txt.ts`
-- [X] T002-7 创建 `src/pages/rss.xml.js`：`items` 来自 `blog` 集合且排除草稿，`<language>en</language>`
+- [X] T002-7 创建 `src/pages/rss.xml.js`：`items` 来自 `blog` 集合且排除草稿，`<language>zh-cn</language>`（界面汉化后由 `en` 改为 `zh-cn`）
 - [X] T002-8 创建 `src/pages/search.astro`：引入 `@pagefind/default-ui/css/ui.css`，用 `PagefindUI` 初始化，保留现有英文 `translations` 键集与 `focusOnSlash: true`
 - [X] T002-9 创建 `src/components/Head.astro`：从 `/tmp/astro-micro` 复制后改造 —— 保留 `ClientRouter`、主题预加载、动画、复制按钮脚本与 Pagefind CSS/JS 引用；`og:image` 默认值改为 `/og-default.jpg`；favicon 用项目现有的 `favicon.svg` / `favicon.ico`
 - [X] T002-10 创建 `src/components/Giscus.astro`：从 `/tmp/astro-micro` 复制，凭据从 `import.meta.env` 的 `PUBLIC_GISCUS_REPO` / `PUBLIC_GISCUS_REPO_ID` / `PUBLIC_GISCUS_CATEGORY` / `PUBLIC_GISCUS_CATEGORY_ID` 读取，四项任一为空则不渲染评论区
@@ -120,7 +120,7 @@ AstroPaper 文件被整体删除）。必须先确认工作区状态，再动手
 
 ## T004 [US2] 改造顶栏导航：六个入口、flo-bit 样式、激活态高亮
 
-**目标**：顶栏呈现 Blog、Tags、About、Archives 四个文字链接 + Theme、Search 两个图标按钮，
+**目标**：顶栏呈现 博客、标签、关于、归档 四个文字链接 + 主题、搜索 两个图标按钮，
 样式与 flo-bit/blog-template 一致，当前栏目高亮。
 
 **独立验收**：点击每个导航项跳转正确；逐个栏目页确认对应项高亮；375px 下
@@ -129,12 +129,12 @@ AstroPaper 文件被整体删除）。必须先确认工作区状态，再动手
 **子步骤**：
 
 - [X] T004-1 创建 `src/components/HeaderLink.astro`（FR-021）：接受 `href`、`active`、可选 `icon` prop，按 flo-bit 的 class 规则渲染 —— 激活态 `text-accent-700 hover:text-accent-600 dark:text-accent-500 dark:hover:text-accent-400`，常态 `text-base-900 dark:text-base-50`，基础类含 `text-sm font-semibold leading-6` 与 `transition-colors duration-300 ease-in-out`
-- [X] T004-2 创建 `src/components/Header.astro` 顶栏（FR-020、FR-022）：左侧站点标题链接，右侧导航组 `flex items-center gap-1 text-sm`，依次渲染 Blog → Tags → About → Archives → 主题图标 → 搜索图标；**不得包含 Projects 项**（FR-027）
+- [X] T004-2 创建 `src/components/Header.astro` 顶栏（FR-020、FR-022）：左侧站点标题链接，右侧导航组 `flex items-center gap-1 text-sm`，依次渲染 博客 → 标签 → 关于 → 归档 → 主题图标 → 搜索图标；**不得包含 Projects 项**（FR-027）
 - [X] T004-3 为图标按钮实现 flo-bit 的圆角边框形态（FR-021、FR-028）：`rounded-sm border border-black/15 bg-neutral-100 px-2 py-1 text-xs`，深色 `border-white/20 bg-neutral-900`，悬停 `hover:bg-black/5`；搜索图标用 flo-bit 的 16×16 放大镜 SVG path，主题图标用太阳 / 月亮两个 SVG
 - [X] T004-4 实现激活态判定（FR-022、FR-024）：每个页面显式传入当前栏目标识（`blog` / `tags` / `about` / `archive` / `search`），文章详情页传 `blog`（FR-023），首页不传
 - [X] T004-5 为激活项添加 `aria-current="page"`，为两个图标按钮添加 `sr-only` 文本标签（FR-025）
 - [X] T004-6 验证 375px 视口下六个入口全部可达、无横向滚动条、无裁切（FR-026）
-- [X] T004-7 逐页验证激活态：`/blog/` → Blog；`/blog/hello-world/` → Blog；`/tags/` → Tags；`/tags/<tag>/` → Tags；`/about/` → About；`/archives/` → Archives；首页不激活任何项
+- [X] T004-7 逐页验证激活态：`/blog/` → 博客；`/blog/hello-world/` → 博客；`/tags/` → 标签；`/tags/<tag>/` → 标签；`/about/` → 关于；`/archives/` → 归档；首页不激活任何项
 
 ---
 
@@ -191,11 +191,12 @@ AstroPaper 文件被整体删除）。必须先确认工作区状态，再动手
 
 **T005 界面细节修正**：
 
-- 目录标题 `On this page` → `Table of Contents`。
+- 目录标题 `On this page` → `Table of Contents` →（界面汉化后）`目录`。
 - 去掉界面元素（标签胶囊、返回按钮、上下篇卡片）的下划线 —— `article a` 的
   下划线是给正文散文链接用的，这些界面元素本就有边框。新增
   `article a.no-underline` 规则，散文链接不受影响。
-- `Back to blog` → `Back to Blog`，与顶栏的 Blog tab 一致。
+- `Back to blog` → `Back to Blog`，与顶栏的 Blog tab 一致 →（界面汉化后）
+  `返回博客`。
 - 目录高亮样式由「强调色 + 左侧 2px 竖条」改为**仅文字用主题色高亮**
   （不加粗、无背景）。
 - 浮动的目录整体改为**贴右侧的实心面板**（`neutral-100/900`，无边框）。
@@ -357,9 +358,9 @@ AstroPaper 文件被整体删除）。必须先确认工作区状态，再动手
 
 - [X] T008-2 复核 sitemap：不含 `/posts/` 路径，含 `/blog/`、`/tags/`、`/archives/`、`/about/`
 
-- [X] T008-3 复核 RSS：`<language>en</language>`、条目来自 `blog` 集合、URL 为 `/blog/<slug>/`、不含草稿
+- [X] T008-3 复核 RSS：`<language>zh-cn</language>`、条目来自 `blog` 集合、URL 为 `/blog/<slug>/`、不含草稿
 
-- [X] T008-4 复核搜索：`pnpm build` 后点击顶栏放大镜（或按 `/` / `Cmd+K`）能搜到中文文章标题，Pagefind `translations` 为英文
+- [X] T008-4 复核搜索：`pnpm build` 后点击顶栏放大镜（或按 `/` / `Cmd+K`）能搜到中文文章标题，Pagefind `translations` 为中文
 
 - [X] T008-5 复核 robots.txt 与 sitemap 的 `site` 域名为 `https://dengmingcong.github.io/`
 
@@ -442,6 +443,39 @@ quickstart.md 的「验收记录（T008）」小节。逐条摘要：
 
 ---
 
+## T010 [Polish] 界面整体汉化
+
+**目标**：把界面从英文改成中文。没有 i18n 层 —— 文案直接写在各个 `.astro`
+文件里。专有名词（GitHub、RSS、Astro、Python、Markdown 等）保留英文，
+URL 路径不变。
+
+**独立验收**：构建产物的可见文本里不再有英文界面文案（代码示例、专有名词、
+排版测试文章里的刻意混排除外）。
+
+**子步骤**：
+
+- [X] T010-1 顶栏：四个文字项（博客 / 标签 / 关于 / 归档）、两个图标按钮的
+  `aria-label` 与 `sr-only`（切换主题 / 搜索）、两个 `<nav>` 的 `aria-label`
+  （主导航 / 工具导航）
+- [X] T010-2 搜索弹窗：关闭提示 + Pagefind 的 30 条 `translations`；搜索词用
+  「」包住，中文与西文都读得通
+- [X] T010-3 文章页与目录：目录标题、返回按钮、回到顶部
+- [X] T010-4 列表页：最近文章 / 标签 / 归档 / 关于 / 404 的标题与计数文案
+  （中文没有单复数，「N 篇文章」「共 N 个标签」不再需要条件分支）
+- [X] T010-5 站点元数据：`consts.ts` 的描述与标题、`SOCIALS` 的 `LABEL`、
+  `<html lang="zh-CN">`、RSS 的 `<language>zh-cn</language>`、Giscus 的
+  `data-lang="zh-CN"`
+- [X] T010-6 `src/content/info/intro.mdx` 与 `about.mdx` 整篇翻译
+- [X] T010-7 日期格式改为 `2026年11月23日`，时区固定 `Asia/Shanghai` ——
+  frontmatter 的午夜 UTC 在格林尼治以西的构建机会被显示成前一天
+- [X] T010-8 阅读时长改为按汉字数估算（约 400 字/分钟），英文按词数算，
+  文案改为「阅读约 N 分钟」
+- [X] T010-9 顺手修正文章里的过时文案：`hello-world` 写的 `src/content/posts/`
+  实际是 `src/content/blog/`；`cjk-typography-test` 说代码块用 JetBrains Mono，
+  实际早已换成 Fira Code
+
+---
+
 ## Dependencies & Execution Order
 
 ### 任务依赖
@@ -457,6 +491,7 @@ quickstart.md 的「验收记录（T008）」小节。逐条摘要：
 | T007 | T003 | 依赖 `Footer.astro` 基线 |
 | T008 | T004–T007 | 全面验证需要全部故事完成 |
 | T009 | T008 | 部署前必须验证通过 |
+| T010 | T008 | 汉化是界面层改动，不依赖新的功能；可与 T009 并行 |
 
 ### 并行机会
 

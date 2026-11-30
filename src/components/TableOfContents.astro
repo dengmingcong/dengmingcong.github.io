@@ -66,14 +66,8 @@ const toc = buildToc(headings);
 
 {
   toc.length > 0 && (
-    <nav
-      aria-label="Table of contents"
-      data-toc-nav
-      class="text-sm leading-relaxed"
-    >
-      <p class="mb-3 font-semibold text-black/88 dark:text-white/85">
-        Table of Contents
-      </p>
+    <nav aria-label="目录" data-toc-nav class="text-sm leading-relaxed">
+      <p class="mb-3 font-semibold text-black/88 dark:text-white/85">目录</p>
       <ul data-toc-list class="overscroll-contain pb-2">
         {toc.map(heading => (
           <TableOfContentsHeading heading={heading} />

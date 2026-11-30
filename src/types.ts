@@ -12,6 +12,9 @@ export type Metadata = {
 };
 
 export type Socials = {
+  /** Machine key. Picks the icon; never shown to the reader. */
   NAME: string;
+  /** The accessible name of the link. Falls back to `NAME`. */
+  LABEL?: string;
   HREF: string;
 }[];

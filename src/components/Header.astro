@@ -57,7 +57,7 @@ const { active } = Astro.props;
           class="group flex items-center gap-x-2 px-1 py-1.5 text-3xl sm:px-1.5"
           aria-current={active === "home" ? "page" : undefined}
         >
-          <span class="sr-only">Go to home page</span>
+          <span class="sr-only">回到首页</span>
           <span
             class:list={[
               "text-base font-semibold transition-colors duration-300 ease-in-out",
@@ -72,7 +72,7 @@ const { active } = Astro.props;
       {/* ② The text links — the sections of the site. */}
       <nav
         class="flex items-center gap-x-2.5 gap-y-2 sm:gap-x-5"
-        aria-label="Main"
+        aria-label="主导航"
       >
         <HeaderLink
           href="/blog/"
@@ -80,7 +80,7 @@ const { active } = Astro.props;
           aria-current={active === "blog" ? "page" : undefined}
           class="text-sm leading-[1.5714] font-semibold"
         >
-          Blog
+          博客
         </HeaderLink>
         <HeaderLink
           href="/tags/"
@@ -88,7 +88,7 @@ const { active } = Astro.props;
           aria-current={active === "tags" ? "page" : undefined}
           class="text-sm leading-[1.5714] font-semibold"
         >
-          Tags
+          标签
         </HeaderLink>
         <HeaderLink
           href="/about/"
@@ -96,7 +96,7 @@ const { active } = Astro.props;
           aria-current={active === "about" ? "page" : undefined}
           class="text-sm leading-[1.5714] font-semibold"
         >
-          About
+          关于
         </HeaderLink>
         <HeaderLink
           href="/archives/"
@@ -104,14 +104,14 @@ const { active } = Astro.props;
           aria-current={active === "archive" ? "page" : undefined}
           class="text-sm leading-[1.5714] font-semibold"
         >
-          Archives
+          归档
         </HeaderLink>
       </nav>
 
       {/* ③ The icon links — theme, search. */}
       <nav
         class="ml-auto flex items-center gap-x-1 gap-y-2 sm:ml-0 sm:gap-x-3"
-        aria-label="Utilities"
+        aria-label="工具导航"
       >
         {
           /*
@@ -136,10 +136,10 @@ const { active } = Astro.props;
         <button
           id="theme-toggle"
           type="button"
-          aria-label="Toggle theme"
+          aria-label="切换主题"
           class="flex items-center text-black/88 transition-colors duration-300 ease-in-out hover:text-black/65 dark:text-white/85 dark:hover:text-white/65"
         >
-          <span class="sr-only">Toggle theme</span>
+          <span class="sr-only">切换主题</span>
 
           <svg
             id="theme-icon-light"
@@ -189,10 +189,10 @@ const { active } = Astro.props;
         <button
           id="magnifying-glass"
           type="button"
-          aria-label="Search"
+          aria-label="搜索"
           class="flex items-center text-black/88 transition-colors duration-300 ease-in-out hover:text-black/65 dark:text-white/85 dark:hover:text-white/65"
         >
-          <span class="sr-only">Search</span>
+          <span class="sr-only">搜索</span>
           <svg
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 24 24"

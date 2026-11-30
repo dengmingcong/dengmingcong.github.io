@@ -9,22 +9,21 @@ const posts = await getCollection("blog", ({ data }) => !data.draft);
 const tags = [...new Set(posts.flatMap(post => post.data.tags ?? []))].sort();
 ---
 
-<Layout title="Tags" description="All tags used across the blog." active="tags">
+<Layout title="标签" description="全站使用过的所有标签。" active="tags">
   <Container>
     <aside data-pagefind-ignore>
       <div class="space-y-10">
         <div>
-          <BackToPrevious href="/blog/">Back to Blog</BackToPrevious>
+          <BackToPrevious href="/blog/">返回博客</BackToPrevious>
         </div>
         <h1 class="animate font-semibold text-black/88 dark:text-white/85">
-          Tags
+          标签
         </h1>
         <div class="animate">
           <TagCloud />
         </div>
         <p class="animate text-sm text-black/65 dark:text-white/65">
-          {tags.length}
-          {tags.length === 1 ? "tag" : "tags"} in total
+          共 {tags.length} 个标签
         </p>
       </div>
     </aside>

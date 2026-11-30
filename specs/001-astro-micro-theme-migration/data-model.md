@@ -108,12 +108,17 @@ SOCIALS: Array<{ NAME: string; HREF: string }>
 
 | 标识 | 文案 | 路径 | 形式 | 高亮条件 |
 |---|---|---|---|---|
-| `blog` | Blog | `/blog/` | 文字 | 当前路径以 `/blog` 开头（含文章详情页） |
-| `tags` | Tags | `/tags/` | 文字 | 当前路径以 `/tags` 开头 |
-| `about` | About | `/about/` | 文字 | 当前路径以 `/about` 开头 |
-| `archive` | —（图标） | `/archives/` | 图标 | 当前路径以 `/archives` 开头 |
+| `blog` | 博客 | `/blog/` | 文字 | 当前路径以 `/blog` 开头（含文章详情页） |
+| `tags` | 标签 | `/tags/` | 文字 | 当前路径以 `/tags` 开头 |
+| `about` | 关于 | `/about/` | 文字 | 当前路径以 `/about` 开头 |
+| `archive` | 归档 | `/archives/` | 文字 | 当前路径以 `/archives` 开头 |
 
 搜索为弹窗触发器（无独立页面），故不存在 `search` 栏目标识。
+主题切换是顶栏的一个按钮（`#theme-toggle`），也不是栏目。
+
+> 界面已汉化，上表的「文案」列是**实际渲染出来的中文**。标识（`blog` /
+> `tags` / `about` / `archive`）与路径保持英文不变 —— 它们是代码里的键，
+> 不是给读者看的。
 
 **高亮规则**：每个栏目定义一个「路径前缀」。文章详情页 `/blog/<slug>/`
 必须让 `blog` 高亮（FR-023），故匹配用前缀而非精确相等。

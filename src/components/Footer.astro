@@ -45,8 +45,10 @@ const socials = SOCIALS.filter(social => ICON_NAMES.includes(social.NAME));
                 {/*
                   The icon is decorative — the link's accessible name comes
                   from the text below it, which only screen readers see.
+                  `LABEL` is the Chinese name where there is one; `NAME`
+                  is the fallback for GitHub and RSS, which stay in English.
                 */}
-                <span class="sr-only">{social.NAME}</span>
+                <span class="sr-only">{social.LABEL ?? social.NAME}</span>
                 <SocialIcon name={social.NAME} />
               </a>
             ))}

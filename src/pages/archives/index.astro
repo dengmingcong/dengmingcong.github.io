@@ -25,17 +25,13 @@ const byYear = posts.reduce((acc: Acc, post) => {
 const years = Object.keys(byYear).sort((a, b) => parseInt(b) - parseInt(a));
 ---
 
-<Layout
-  title="Archives"
-  description="All archived posts, grouped by year."
-  active="archive"
->
+<Layout title="归档" description="所有文章，按年份分组。" active="archive">
   <Container>
     <aside data-pagefind-ignore>
       <div class="space-y-10">
-        <BackToPrevious href="/blog/">Back to Blog</BackToPrevious>
+        <BackToPrevious href="/blog/">返回博客</BackToPrevious>
         <h1 class="animate font-semibold text-black/88 dark:text-white/85">
-          Archives
+          归档
         </h1>
         {
           years.map(year => (
@@ -43,8 +39,7 @@ const years = Object.keys(byYear).sort((a, b) => parseInt(b) - parseInt(a));
               <div class="font-semibold text-black/88 dark:text-white/85">
                 {year}
                 <span class="ml-2 text-sm font-normal text-black/65 dark:text-white/65">
-                  {byYear[year].length}{" "}
-                  {byYear[year].length === 1 ? "post" : "posts"}
+                  {byYear[year].length} 篇文章
                 </span>
               </div>
               <ul class="not-prose flex flex-col gap-8">
