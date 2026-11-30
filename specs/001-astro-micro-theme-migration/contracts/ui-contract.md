@@ -21,9 +21,9 @@
       <a href="/blog/">Blog</a>
       <a href="/tags/">Tags</a>
       <a href="/about/">About</a>
+      <a href="/archives/">Archives</a>
     </nav>
     <nav aria-label="Utilities">                 ← ③ 图标导航
-      <a href="/archives/">[归档图标]</a>
       <button id="theme-toggle">[主题图标]</button>
       <button id="magnifying-glass">[搜索图标]</button>
     </nav>
@@ -31,12 +31,16 @@
 </header>
 ```
 
-**顺序固定**：Blog → Tags → About → 归档图标 → 主题图标 → 搜索图标。
+**顺序固定**：Blog → Tags → About → Archives → 主题图标 → 搜索图标。
 **无 Projects 项**（FR-027）。
 
 **三组分组**：`justify-between` 把站点标题、文字导航、图标导航分成左中右
-三组。文字与图标分开成组，是为了把三个图标收在右端，而不是让它们夹在
+三组。文字与图标分开成组，是为了把图标收在右端，而不是让它们夹在
 文字链接中间。
+
+**归档是文字链接**，不是图标：原先的归档图标移到文字导航里，图标列
+因此只剩主题与搜索两个。文字比图标读得快，「Archives」也比一个
+收纳盒图形更直接。
 
 **搜索图标是按钮不是链接**（用户确认）：搜索不设独立页面，弹窗是唯一的
 搜索入口。因此没有「搜索页选中态」。
@@ -67,11 +71,15 @@
 | 激活色 | 浅色 `text-accent-700` / 深色 `text-accent-500` |
 | 常态色 | 浅色 `text-base-900` / 深色 `text-base-50` |
 | 悬停 | 激活态 `hover:text-accent-600` / `dark:hover:text-accent-400` |
-| 间距 | `gap-x-10`（40px），折叠为 `gap-1`（4px） |
+| 间距 | `sm:gap-x-5`（18.75px），窄屏折叠为 `gap-x-2.5`（9.375px） |
 | 过渡 | `transition-colors duration-300 ease-in-out` |
 | 下划线 | 文字项 `underline underline-offset-[3px]`，装饰色 `black/30` → `black/50` |
 
-**图标项**（归档、搜索）：沿用 flo-bit 的「圆角边框按钮」形态 ——
+**间距比 flo-bit 更紧**：flo-bit 的模板用 `gap-x-10`（40px）分隔文字项。
+本站改为 `sm:gap-x-5`（18.75px），因为文字导航从三项变成四项（加上了
+Archives），再按 40px 铺开会把整行撑得太散，也挤掉了站点标题的位置。
+
+**图标项**（主题、搜索）：沿用 flo-bit 的「圆角边框按钮」形态 ——
 `rounded-sm border border-black/15 bg-neutral-100 px-2 py-1 text-xs`，
 深色模式 `border-white/20 bg-neutral-900`，悬停 `hover:bg-black/5`。
 尺寸 `h-4 w-4`（16px）。搜索图标使用 flo-bit 的放大镜 SVG path。
@@ -108,9 +116,14 @@
 
 ### 响应式（FR-026）
 
-视口 < 768px 时五个入口**全部可达**，无横向滚动条，无裁切。
+视口 < 768px 时六个入口**全部可达**，无横向滚动条，无裁切。
 Mobile 的实现方式（横向滚动条 / 折叠菜单 / 换行）由 tasks 阶段决定，
 但 MUST 满足上述验收条件。
+
+375px 下站点标题、四项文字导航与两个图标放不下同一行，图标组换到
+第二行。图标组带 `ml-auto`（窄屏生效，`sm:ml-0` 取消），所以换行后
+靠右对齐而不是掉到左边标题下面 —— 掉在左边看起来像布局出错。
+换行不改变 DOM 顺序，键盘焦点顺序仍与视觉顺序一致。
 
 ---
 

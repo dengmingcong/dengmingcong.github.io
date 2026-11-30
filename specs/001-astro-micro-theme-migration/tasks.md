@@ -118,23 +118,23 @@ AstroPaper 文件被整体删除）。必须先确认工作区状态，再动手
 
 ---
 
-## T004 [US2] 改造顶栏导航：五个入口、flo-bit 样式、激活态高亮
+## T004 [US2] 改造顶栏导航：六个入口、flo-bit 样式、激活态高亮
 
-**目标**：顶栏呈现 Blog、Tags、About 三个文字链接 + Archive、Search 两个图标按钮，
+**目标**：顶栏呈现 Blog、Tags、About、Archives 四个文字链接 + Theme、Search 两个图标按钮，
 样式与 flo-bit/blog-template 一致，当前栏目高亮。
 
 **独立验收**：点击每个导航项跳转正确；逐个栏目页确认对应项高亮；375px 下
-五个入口全部可达且无横向滚动条。
+六个入口全部可达且无横向滚动条。
 
 **子步骤**：
 
 - [X] T004-1 创建 `src/components/HeaderLink.astro`（FR-021）：接受 `href`、`active`、可选 `icon` prop，按 flo-bit 的 class 规则渲染 —— 激活态 `text-accent-700 hover:text-accent-600 dark:text-accent-500 dark:hover:text-accent-400`，常态 `text-base-900 dark:text-base-50`，基础类含 `text-sm font-semibold leading-6` 与 `transition-colors duration-300 ease-in-out`
-- [X] T004-2 创建 `src/components/Header.astro` 顶栏（FR-020、FR-022）：左侧站点标题链接，右侧导航组 `flex items-center gap-1 text-sm`，依次渲染 Blog → Tags → About → 归档图标 → 搜索图标；**不得包含 Projects 项**（FR-027）
-- [X] T004-3 为图标按钮实现 flo-bit 的圆角边框形态（FR-021、FR-028）：`rounded-sm border border-black/15 bg-neutral-100 px-2 py-1 text-xs`，深色 `border-white/20 bg-neutral-900`，悬停 `hover:bg-black/5`；搜索图标用 flo-bit 的 16×16 放大镜 SVG path，归档图标用等价造型
+- [X] T004-2 创建 `src/components/Header.astro` 顶栏（FR-020、FR-022）：左侧站点标题链接，右侧导航组 `flex items-center gap-1 text-sm`，依次渲染 Blog → Tags → About → Archives → 主题图标 → 搜索图标；**不得包含 Projects 项**（FR-027）
+- [X] T004-3 为图标按钮实现 flo-bit 的圆角边框形态（FR-021、FR-028）：`rounded-sm border border-black/15 bg-neutral-100 px-2 py-1 text-xs`，深色 `border-white/20 bg-neutral-900`，悬停 `hover:bg-black/5`；搜索图标用 flo-bit 的 16×16 放大镜 SVG path，主题图标用太阳 / 月亮两个 SVG
 - [X] T004-4 实现激活态判定（FR-022、FR-024）：每个页面显式传入当前栏目标识（`blog` / `tags` / `about` / `archive` / `search`），文章详情页传 `blog`（FR-023），首页不传
 - [X] T004-5 为激活项添加 `aria-current="page"`，为两个图标按钮添加 `sr-only` 文本标签（FR-025）
-- [X] T004-6 验证 375px 视口下五个入口全部可达、无横向滚动条、无裁切（FR-026）
-- [X] T004-7 逐页验证激活态：`/blog/` → Blog；`/blog/hello-world/` → Blog；`/tags/` → Tags；`/tags/<tag>/` → Tags；`/about/` → About；`/archives/` → 归档图标；首页不激活任何项
+- [X] T004-6 验证 375px 视口下六个入口全部可达、无横向滚动条、无裁切（FR-026）
+- [X] T004-7 逐页验证激活态：`/blog/` → Blog；`/blog/hello-world/` → Blog；`/tags/` → Tags；`/tags/<tag>/` → Tags；`/about/` → About；`/archives/` → Archives；首页不激活任何项
 
 ---
 
@@ -379,7 +379,7 @@ quickstart.md 的「验收记录（T008）」小节。逐条摘要：
 | 编号 | 实测 |
 |---|---|
 | SC-001 | 六页浅色／深色截图逐页目视通过；结构标记一致 |
-| SC-002 | 5 项导航顺序正确；7 个页面的 `aria-current="page"` 全部正确 |
+| SC-002 | 6 项导航顺序正确；7 个页面的 `aria-current="page"` 全部正确 |
 | SC-003 | 滚动高亮准确率 **100%**（121/121） |
 | SC-004 | 锚点跳转 14/14，标题落点 96px（顶栏底 84px） |
 | SC-005 | 基线偏差 **0px**；对比度 9.66:1 / 12.09:1 |
@@ -387,15 +387,15 @@ quickstart.md 的「验收记录（T008）」小节。逐条摘要：
 | SC-007 | 三篇文章正文与原版**逐字相同**，U+FFFD = 0 |
 | SC-008 | 列表／标签／归档／搜索／RSS／站点地图／代码高亮／主题切换全部正常 |
 | SC-009 | 375–1440px 无横向滚动 |
-| SC-010 | `<nav>` 5 项可聚焦，焦点环可见，搜索弹窗焦点管理正确 |
+| SC-010 | `<nav>` 6 项可聚焦，焦点环可见，搜索弹窗焦点管理正确 |
 | SC-011 | 根字号 15px |
 | SC-012 | AstroPaper 残留 **0**（仅剩 3 处解释性注释） |
 | SC-013 | 两次干净构建的 437 个产物 SHA-256 **逐个一致** |
 
 **T008 复核中确认的非缺陷**（验证脚本判据过窄，非实现问题）：
 
-- 归档图标链接用 `<span class="sr-only">Archives</span>` 提供可访问名，
-  与搜索按钮的 `aria-label` 两种写法都合法
+- Archives 现在是文字链接，可访问名来自链接文字本身；搜索按钮用
+  `aria-label`，两种写法都合法
 - 目录层级由嵌套 `<ul>` 表达（10 个一级 + 4 个二级），不是 `data-depth` 属性
 - sticky 挂在 `.toc-floating > *`（面板本身）上，实测滚动 2000px 后仍停在 96px
 - 375px 下可见的是正文**上方**的折叠版目录，侧栏版已隐藏

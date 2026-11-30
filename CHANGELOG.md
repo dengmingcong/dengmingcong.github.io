@@ -14,7 +14,7 @@ All notable changes to this project will be documented in this file. See [standa
 
 ### Feat
 
-- 顶栏导航改造：Blog、Tags、About 三个文字项 + 归档、搜索两个图标项，样式取自 flo-bit/blog-template，各栏目页自动高亮当前项。
+- 顶栏导航改造：Blog、Tags、About、Archives 四个文字项 + 主题、搜索两个图标项，样式取自 flo-bit/blog-template，各栏目页自动高亮当前项。
 - 文章目录（TOC）从正文上方的折叠块改为**浮在正文右侧**，随滚动高亮当前章节，窄屏时回退为折叠块。
 - 页脚联系入口改用 flo-bit 造型的 GitHub / 邮件 / RSS 图标。
 - 新增 `/archives/` 归档页，按年份分组。
@@ -23,7 +23,13 @@ All notable changes to this project will be documented in this file. See [standa
 
 ### Change
 
-- 顶栏导航改为**三组**布局：站点标题（左）、文字导航（Blog / Tags / About，中）、图标导航（归档 / 搜索 / 主题，右），参照 flo-bit/blog-template 的分组方式。375px 下三组仍在一行内，无横向滚动。
+- 顶栏导航改为**三组**布局：站点标题（左）、文字导航（Blog / Tags / About / Archives，中）、图标导航（主题 / 搜索，右），参照 flo-bit/blog-template 的分组方式。
+
+- **归档从图标改为文字**，从右侧图标列挪到中间的文字导航里，顶栏现在是 Blog → Tags → About → Archives 四个文字项 + 主题 / 搜索两个图标。文字比图标读得快，「Archives」也比一个收纳盒图形更直接。
+
+- 文字导航的间距收紧：`sm:gap-x-8`（30px）→ `sm:gap-x-5`（18.75px），窄屏 `gap-x-3`（11.25px）→ `gap-x-2.5`（9.375px）。flo-bit 的模板用 40px，多一项之后那样太散。
+
+- 375px 下标题、四项文字导航与两个图标放不下同一行，图标换到第二行并靠右对齐（`ml-auto`）。换行不改 DOM 顺序，键盘焦点顺序仍与视觉顺序一致。
 
 - 主题切换从页脚移到顶栏，收成**单个按钮**：点击在浅色 / 深色之间切换，图标是太阳 / 月亮两个，由 CSS 按 `dark` 类决定显示哪一个 —— 与 flo-bit 一致。读者手动选择之前跟随系统偏好。页脚的联系图标改为靠右排列（版权在左），同样对齐 flo-bit 的页脚。
 
