@@ -160,7 +160,7 @@ src/
 │   ├── rss.xml.js
 │   └── robots.txt.ts
 ├── styles/
-│   └── global.css       # Tailwind 4 + @theme 字体变量 + 三态主题
+│   └── global.css       # Tailwind 4 + @theme 字体变量 + 主题切换
 └── types.ts             # Site / Metadata / Socials 类型
 
 public/

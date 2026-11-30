@@ -119,7 +119,6 @@ const { title, description, image = "/og-default.jpg" } = Astro.props;
     preloadTheme();
     onScroll();
     animate();
-    updateThemeToggle();
     addCopyCodeButtons();
     setGiscusTheme();
 
@@ -134,65 +133,35 @@ const { title, description, image = "/og-default.jpg" } = Astro.props;
       client-side navigations — the same DOM node survives, so binding
       the listener on every navigation would stack them up. The flag on
       the element keeps the binding to a single listener.
+
+      The button flips between the light and the dark theme, flo-bit's
+      behaviour. The icons are swapped by CSS (`dark:hidden` /
+      `dark:block`), so this handler only has to flip the theme.
     */
     const themeToggle = document.getElementById("theme-toggle");
     if (themeToggle && !themeToggle.dataset.themeBound) {
       themeToggle.dataset.themeBound = "true";
       themeToggle.addEventListener("click", () => {
-        const order = ["light", "dark", "system"];
-        const current = localStorage.getItem("theme");
-        const next = order[(order.indexOf(current) + 1) % order.length];
-
-        localStorage.setItem("theme", next);
-        toggleTheme(
-          next === "dark" ||
-            (next === "system" &&
-              window.matchMedia("(prefers-color-scheme: dark)").matches)
-        );
-        updateThemeToggle();
+        const isDark = document.documentElement.classList.contains("dark");
+        localStorage.setItem("theme", isDark ? "light" : "dark");
+        toggleTheme(!isDark);
       });
     }
 
     window
       .matchMedia("(prefers-color-scheme: dark)")
       .addEventListener("change", event => {
-        if (localStorage.theme === "system") {
+        /*
+          Follow the system until the reader picks a theme themselves —
+          there is no "follow the system" button, so an unset value is
+          what "following the system" looks like.
+        */
+        if (!localStorage.theme) {
           toggleTheme(event.matches);
         }
       });
 
     document.addEventListener("scroll", onScroll);
-  }
-
-  /*
-    The theme toggle is a single button that cycles through the three
-    states, so the icon is what tells the reader which one is in
-    effect: a sun for light, a moon for dark, a monitor for "follow the
-    system". The accessible name carries the same information.
-  */
-  const THEME_STATES = [
-    { id: "light", label: "Light theme" },
-    { id: "dark", label: "Dark theme" },
-    { id: "system", label: "System theme" },
-  ];
-
-  function updateThemeToggle() {
-    const stored = localStorage.getItem("theme");
-    const state = THEME_STATES.find(s => s.id === stored) ?? THEME_STATES[2];
-
-    for (const { id } of THEME_STATES) {
-      document
-        .getElementById(`theme-icon-${id}`)
-        ?.classList.toggle("hidden", id !== state.id);
-    }
-
-    const label = document.getElementById("theme-toggle-label");
-    if (label) {
-      label.textContent = `Theme: ${state.label.toLowerCase()}`;
-    }
-
-    const button = document.getElementById("theme-toggle");
-    button?.setAttribute("aria-label", `Theme: ${state.label.toLowerCase()}`);
   }
 
   function animate() {
@@ -256,9 +225,19 @@ const { title, description, image = "/og-default.jpg" } = Astro.props;
 
     if (userTheme === "light" || userTheme === "dark") {
       toggleTheme(userTheme === "dark");
-    } else {
-      toggleTheme(window.matchMedia("(prefers-color-scheme: dark)").matches);
+      return;
     }
+
+    /*
+      No stored choice — the site follows the system preference, and
+      keeps following it until the reader picks a theme themselves.
+
+      A "system" value is left over from the three-state toggle, which
+      is gone; it is dropped here so the media query listener below
+      keeps working.
+    */
+    localStorage.removeItem("theme");
+    toggleTheme(window.matchMedia("(prefers-color-scheme: dark)").matches);
   }
 
   function addCopyCodeButtons() {

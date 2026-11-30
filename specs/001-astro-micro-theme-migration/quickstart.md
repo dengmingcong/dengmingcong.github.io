@@ -310,7 +310,7 @@ pnpm build && pnpm preview --port 4321
 | RSS | `/rss.xml` 含文章条目，`<language>` 为 `en` |
 | 站点地图 | `/sitemap-index.xml` 存在，URL 不含 `/posts/` |
 | 代码高亮 | 文章中的代码块有语法着色 |
-| 三态主题 | 浅色 / 深色 / 跟随系统三个按钮均生效，刷新后保持 |
+| 主题切换 | 顶栏单个按钮在浅色 / 深色之间切换，刷新后保持；未手动选择前跟随系统 |
 | 评论 | 无 Giscus 凭据时不渲染评论区（当前预期） |
 
 **sitemap 验证**：
@@ -369,7 +369,7 @@ const results = await cdp.evaluate(`JSON.stringify({
 - [x] 页脚 3 个图标，标签完整，靠右排列
 - [x] 根字号 15px，中文无缺字，基线对齐
 - [x] `<head>` 中无 `<Font>` 标签
-- [x] 三态主题切换生效（顶栏单按钮循环），无 FOUC
+- [x] 主题切换生效（顶栏单按钮，太阳 / 月亮两图标），无 FOUC
 - [x] AstroPaper 专有文件残留数为 0
 
 ---
@@ -399,7 +399,7 @@ const results = await cdp.evaluate(`JSON.stringify({
 | SC-005 | 中文无方框缺字；中英文基线偏差 ≤ 1px | 正文 **0px**、代码块 **0px**；对比度浅色 9.66:1、深色 12.09:1 |
 | SC-006 | 首屏中文字体资源 ≤ 1MB | 47KB（`/about/`）～ **960KB**（`/blog/article-structure-guide/`），全部达标 |
 | SC-007 | 既有中文文章无回归 | 三篇文章的正文与原 AstroPaper 版本**逐字相同**；frontmatter 等价（`pubDatetime` → `date`）；源码与产物中 U+FFFD 均为 0；日期解析正确、按时间倒序 |
-| SC-008 | 原生功能完整 | 列表／标签（3 个，筛选正确）／归档（与列表文章集合一致）／搜索／RSS／站点地图（12 条 URL）／代码高亮（Shiki 42 个着色 span）／三态主题 全部正常；无 Giscus 凭据时不渲染评论区 |
+| SC-008 | 原生功能完整 | 列表／标签（3 个，筛选正确）／归档（与列表文章集合一致）／搜索／RSS／站点地图（12 条 URL）／代码高亮（Shiki 42 个着色 span）／主题切换 全部正常；无 Giscus 凭据时不渲染评论区 |
 | SC-009 | 窄屏可达 | 375 / 768 / 1024 / 1440px 均无横向滚动；375px 下 5 个导航入口全部可见；目录回退为正文上方的折叠块 |
 | SC-010 | 键盘可达 | `<nav>` 内 5 项全部可聚焦；焦点环可见（`outline: auto 1px`）；Tab 可移动焦点；搜索弹窗打开后焦点落在输入框；目录 14 项与正文链接均可聚焦 |
 | SC-011 | 根字号 15px | `getComputedStyle(document.documentElement).fontSize === "15px"` |

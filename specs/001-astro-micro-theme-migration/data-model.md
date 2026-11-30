@@ -176,18 +176,19 @@ SOCIALS: Array<{ NAME: string; HREF: string }>
 
 ## 主题状态
 
-三态：`light` / `dark` / `system`。
+两态：`light` / `dark`。
 
 | 机制 | 说明 |
 |---|---|
 | `<html class="dark">` | Dark 变体的匹配锚点（Tailwind 4 `@custom-variant dark (&:is(.dark *))`） |
 | `localStorage` | 持久化用户选择 |
-| `matchMedia('(prefers-color-scheme: dark)')` | `system` 态下跟随系统 |
+| `matchMedia('(prefers-color-scheme: dark)')` | 读者尚未手动选择前跟随系统 |
 | 内联脚本 | 在首次渲染前应用，避免 FOUC |
 
 Micro 的 `Footer.astro` 提供 light / dark / system 三个按钮；
-AstroPaper 是顶栏一个切换按钮。本站沿用 Micro 的三态，但收进顶栏的
-**单个**按钮里：点击在浅色 / 深色 / 跟随系统之间循环，图标表示当前状态。
+AstroPaper 是顶栏一个切换按钮。本站按 flo-bit 的做法收成顶栏的
+**单个**按钮：点击在浅色 / 深色之间切换，太阳 / 月亮两个图标由 CSS 按
+`dark` 类决定显示哪一个。读者手动选择之前跟随系统偏好。
 
 ---
 

@@ -119,6 +119,73 @@ const { active } = Astro.props;
 
         {
           /*
+          The theme toggle. It used to sit in the footer; flo-bit's
+          template puts it in the header next to the other icon links,
+          which is where the eye expects it once the icons are grouped.
+          flo-bit also puts the toggle before the search button, and so
+          does this.
+
+          One button, like flo-bit's: clicking flips between the light
+          and the dark theme. Before the first click the site follows
+          the system preference, flo-bit's behaviour; after that the
+          reader's choice sticks.
+
+          The two icons are swapped by CSS — the `dark:` variant of the
+          `hidden` and `block` utilities — not by JavaScript. The markup
+          is flo-bit's, and because the stylesheet decides which icon
+          shows, the button can never show both at once, however fast
+          the theme changes.
+        */
+        }
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="Toggle theme"
+          class="flex items-center text-black/88 transition-colors duration-300 ease-in-out hover:text-black/65 dark:text-white/85 dark:hover:text-white/65"
+        >
+          <span class="sr-only">Toggle theme</span>
+
+          <svg
+            id="theme-icon-light"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="block size-6 dark:hidden"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+
+          <svg
+            id="theme-icon-dark"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="hidden size-6 dark:block"
+            aria-hidden="true"
+          >
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        {
+          /*
           Search — opens the Pagefind modal. Not a link: there is no
           separate search page, the modal is the only search surface.
         */
@@ -145,85 +212,6 @@ const { active } = Astro.props;
               d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
             >
             </path>
-          </svg>
-        </button>
-
-        {
-          /*
-          The theme toggle. It used to sit in the footer; flo-bit's
-          template puts it in the header next to the other icon links,
-          which is where the eye expects it once the icons are grouped.
-
-          One button, like flo-bit's. flo-bit's version flips between
-          two states; this one cycles through three — light, dark and
-          follow the system — because "follow the system" is the one
-          state that cannot be recovered once it is gone. The icon
-          shows which state is in effect, and `updateThemeToggle()`
-          swaps the icons as the state changes.
-
-          The button is icon-only, like the other links in this group.
-        */
-        }
-        <button
-          id="theme-toggle"
-          type="button"
-          class="flex items-center text-black/88 transition-colors duration-300 ease-in-out hover:text-black/65 dark:text-white/85 dark:hover:text-white/65"
-        >
-          <span class="sr-only" id="theme-toggle-label">Theme</span>
-
-          <svg
-            id="theme-icon-light"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="size-6"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="5"></circle>
-            <line x1="12" y1="1" x2="12" y2="3"></line>
-            <line x1="12" y1="21" x2="12" y2="23"></line>
-            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-            <line x1="1" y1="12" x2="3" y2="12"></line>
-            <line x1="21" y1="12" x2="23" y2="12"></line>
-            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-          </svg>
-
-          <svg
-            id="theme-icon-dark"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="hidden size-6"
-            aria-hidden="true"
-          >
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-
-          <svg
-            id="theme-icon-system"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="hidden size-6"
-            aria-hidden="true"
-          >
-            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-            <line x1="8" y1="21" x2="16" y2="21"></line>
-            <line x1="12" y1="17" x2="12" y2="21"></line>
           </svg>
         </button>
       </nav>
