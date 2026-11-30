@@ -101,20 +101,20 @@ AstroPaper 文件被整体删除）。必须先确认工作区状态，再动手
 完整视觉语言。US2–US5 全部依赖这里的样式基线。
 
 **独立验收**：目视与 Astro Micro 一致；三态主题切换生效、刷新后保持、无 FOUC；
-根字号 16px；中文段落无缺字。
+根字号 15px；中文段落无缺字。
 
 **子步骤**：
 
 - [X] T003-1 在 `src/styles/global.css` 的 `@theme` 中设定字体变量（FR-050、FR-054）：`--font-sans: "Geist", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif`、`--font-mono: "Geist Mono", "Noto Sans Mono CJK SC", ui-monospace, monospace`（西文在前，顺序不可颠倒 —— 详见 research.md 决策 3）
 - [X] T003-2 在 `src/components/Head.astro` 中引入 Geist 字体：`@fontsource/geist-sans/100.css`~`900.css` 与 `@fontsource/geist-mono/100.css`~`900.css`
-- [X] T003-3 在 `src/styles/global.css` 中设定正文根字号 `16px`（FR-056），中文正文 `line-height: 1.8`、标题 `1.3`、代码块 `1.6`
+- [X] T003-3 在 `src/styles/global.css` 中设定正文根字号 `15px`（FR-056），中文正文 `line-height: 1.75`、标题 `1.3`、代码块 `1.6`
 - [X] T003-4 收紧正文宽度至约 30–40 个汉字/行（Micro 默认的 `65ch` 对汉字偏宽），并为正文标题添加 `scroll-margin-top` 预留固定顶栏高度
 - [X] T003-5 在 `src/styles/global.css` 中添加中文排版细节：`body { line-break: strict; text-justify: inter-ideograph; overflow-wrap: break-word; }`
 - [X] T003-6 在 `src/components/Footer.astro` 中实现三态主题按钮（浅色 / 深色 / 跟随系统），沿用 Micro 的 `toggleTheme()` / `preloadTheme()` / `updateThemeButtons()` 逻辑与 `localStorage.theme` 键值
 - [X] T003-7 确认 `dist/index.html` 中**无** `<Font>` 标签 —— 中文字体只用于构建期 OG 图，不得下发给浏览器
 - [X] T003-8 验证：淡入动画的 `.animate` → `show` class 依次添加，且 `<noscript>` 兜底样式使无 JS 时内容可见
 - [X] T003-9 验证：切换到深色后刷新，`<html>` 在首次绘制前已带 `dark` class（无 FOUC）
-- [X] T003-10 验证：根字号实测 16px、中文段落无方框、深色模式对比度充足
+- [X] T003-10 验证：根字号实测 15px、中文段落无方框、深色模式对比度充足
 
 ---
 
@@ -388,7 +388,7 @@ quickstart.md 的「验收记录（T008）」小节。逐条摘要：
 | SC-008 | 列表／标签／归档／搜索／RSS／站点地图／代码高亮／三态主题全部正常 |
 | SC-009 | 375–1440px 无横向滚动 |
 | SC-010 | `<nav>` 5 项可聚焦，焦点环可见，搜索弹窗焦点管理正确 |
-| SC-011 | 根字号 16px |
+| SC-011 | 根字号 15px |
 | SC-012 | AstroPaper 残留 **0**（仅剩 3 处解释性注释） |
 | SC-013 | 两次干净构建的 437 个产物 SHA-256 **逐个一致** |
 

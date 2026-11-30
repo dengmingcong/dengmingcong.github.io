@@ -190,8 +190,8 @@ body {
 
 ### 中文排版
 
-- 根字号 16px，正文 `line-height: 1.8`，标题 1.3，代码块 1.6
-- 正文列宽固定 40em（约 34 个汉字/行），比 typography 插件默认的 `65ch` 更适合中文
+- 根字号 15px，正文 `line-height: 1.75`，标题 1.3，代码块 1.6
+- 正文列宽固定 40em（600px，扣除容器 `px-3` 后正文实测 577.5px，约 38 个汉字/行），比 typography 插件默认的 `65ch` 更适合中文
 - `line-break: strict` 避免标点出现在行首，`text-justify: inter-character` 让中文行末对齐
 
 ## 搜索

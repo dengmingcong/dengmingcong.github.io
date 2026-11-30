@@ -23,6 +23,8 @@ All notable changes to this project will be documented in this file. See [standa
 
 ### Change
 
+- 正文根字号从 16px 改为 **15px**（FR-056）。16px 会覆盖读者自己的浏览器字号偏好，正文渲染得比 SegmentFault 等中文站点偏大；15px 下正文为 15px / 26.25px，与 SegmentFault 一致。全站尺寸都是 rem，标题、间距、目录位置同步缩放。
+
 - 字体方案全部更换为 Google 开源字体，字体栈里**去掉了本机 CJK 字体**：
 
   | 用途 | 原 | 现 |

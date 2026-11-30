@@ -56,7 +56,7 @@ AstroPaper 残留、Micro 自带 projects 集合）。
 - 阅读次数功能整体取消（原 FR-030 ~ FR-036、User Story 4、SC-005、SC-006 已移除）
 - 导航栏去掉 Projects 项（原 FR-017 反转为负向需求）
 - Archive 图标确认为跳转归档页
-- 正文根字号确认为 16px（原 FR-056 新增）
+- 正文根字号确认为 15px（原 FR-056 新增，后由 16px 下调对齐 SegmentFault 的观感）
 
 复核结果：全部 16 项仍通过，无需改动任何勾选状态。
 

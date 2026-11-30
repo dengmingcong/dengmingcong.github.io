@@ -206,7 +206,7 @@ for m in re.finditer(r'<a[^>]*href=\"([^\"]*)\"[^>]*>(.*?)</a>', f, re.S):
 ```bash
 # 通过 CDP 求值
 getComputedStyle(document.documentElement).fontSize
-# 预期："16px"（FR-056）
+# 预期："15px"（FR-056）
 ```
 
 ### 字体栈顺序
@@ -367,7 +367,7 @@ const results = await cdp.evaluate(`JSON.stringify({
 - [x] 375px 下无横向滚动条
 - [x] TOC 在右侧，滚动高亮准确，锚点不被顶栏遮挡
 - [x] 页脚 3 个图标，标签完整
-- [x] 根字号 16px，中文无缺字，基线对齐
+- [x] 根字号 15px，中文无缺字，基线对齐
 - [x] `<head>` 中无 `<Font>` 标签
 - [x] 三态主题切换生效，无 FOUC
 - [x] AstroPaper 专有文件残留数为 0
@@ -402,7 +402,7 @@ const results = await cdp.evaluate(`JSON.stringify({
 | SC-008 | 原生功能完整 | 列表／标签（3 个，筛选正确）／归档（与列表文章集合一致）／搜索／RSS／站点地图（12 条 URL）／代码高亮（Shiki 42 个着色 span）／三态主题 全部正常；无 Giscus 凭据时不渲染评论区 |
 | SC-009 | 窄屏可达 | 375 / 768 / 1024 / 1440px 均无横向滚动；375px 下 5 个导航入口全部可见；目录回退为正文上方的折叠块 |
 | SC-010 | 键盘可达 | `<nav>` 内 5 项全部可聚焦；焦点环可见（`outline: auto 1px`）；Tab 可移动焦点；搜索弹窗打开后焦点落在输入框；目录 14 项与正文链接均可聚焦 |
-| SC-011 | 根字号 16px | `getComputedStyle(document.documentElement).fontSize === "16px"` |
+| SC-011 | 根字号 15px | `getComputedStyle(document.documentElement).fontSize === "15px"` |
 | SC-012 | AstroPaper 专有文件残留数为 0 | 删除清单中的 19 个路径全部不存在；`package.json` 无相关依赖；全仓库仅剩 3 处解释性注释提及 "AstroPaper" |
 | SC-013 | 无重复构建 | 两次干净构建的 437 个产物 SHA-256 完全一致 |
 

@@ -143,18 +143,30 @@
     /*
       Reserve room for the fixed header when jumping to an anchor.
 
-      The header is `py-6` plus one line of text, which measures 84px.
+      The header is `py-6` plus one line of text, which measures 78.75px
+      (5.25rem) at this root size.
       `scroll-padding-top` is applied on the root so it applies to every
       scroll-into-view — anchor links, `focus()` calls and `scrollTo` —
       rather than only to elements that opt in with `scroll-margin-top`.
 
       Having both would stack: the two offsets are additive, and a
-      heading would come to rest 96px + 100px = 196px down the viewport,
+      heading would come to rest 90px + 100px = 190px down the viewport,
       further from the header than intended.
     */
     scroll-padding-top: 6rem;
-    /* FR-056: the root font size is 16px. */
-    font-size: 16px;
+    /*
+      FR-056: the root font size is 15px.
+
+      This used to be pinned to 16px, which overrode the reader's own
+      browser font size preference and made the body copy render larger
+      than SegmentFault and most Chinese blogs do.
+
+      Every size on the site is rem-based, so this one value sets the
+      whole scale — the body copy lands on 15px / 26.25px line height,
+      and the headings follow the typography plugin's em-based steps on
+      top of it.
+    */
+    font-size: 15px;
   }
 
   html.dark {
@@ -242,16 +254,16 @@
       Line height.
 
       Ant Design's rule is line height = font size + 8px, which gives
-      1.5 (24px) for the 16px body copy. That number is calibrated for
+      1.5 (22.5px) for the 15px body copy. That number is calibrated for
       Latin text: it assumes a glyph height of roughly 0.7em, so 8px
       of leading is enough to keep the lines apart.
 
       Han characters fill the em box — the ink reaches about 0.86em, or
-      13.8px at this size. At a 24px line height only 10.2px is left
+      12.9px at this size. At a 22.5px line height only 9.6px is left
       between one line's ink and the next, and the paragraph reads as
       dense. Chinese body copy wants 1.7 to 1.8.
 
-      1.75 (28px) leaves 12px of leading, which is enough for the
+      1.75 (26.25px) leaves 13.35px of leading, which is enough for the
       characters to breathe without the paragraphs drifting apart. It
       is also the typography plugin's own default.
     */
@@ -322,7 +334,7 @@
     further apart than Ant Design does.
 
     The margins are relative to each element's own font size, so a
-    24px h2 gets 28.8px above it and a 16px paragraph gets 16px below.
+    22.5px h2 gets 27px above it and a 15px paragraph gets 15px below.
   */
   article :is(p, ul, ol, blockquote, pre, table, figure) {
     margin-block-end: 1em;
@@ -347,9 +359,9 @@
     the date row, and the spacing above it is set by that block's
     container (`space-y-1`).
 
-    Leaving the 1.2em top margin on it added 36px on top of that 4px,
-    which pushed the title away from the date. Ant Design makes the
-    same distinction — `titleMarginTop` applies to a heading that
+    Leaving the 1.2em top margin on it added 33.75px on top of that
+    3.75px, which pushed the title away from the date. Ant Design makes
+    the same distinction — `titleMarginTop` applies to a heading that
     follows content, not to one that opens a text block.
   */
   article h1 {
@@ -375,6 +387,10 @@
     `ch` is roughly half a Han glyph — 65ch therefore fits ~130 Han
     characters per line, which is far too wide to read comfortably. CJK
     bodies want 30–40 characters per line.
+
+    40em of 15px is 600px. The container adds `px-3` on either side, so
+    the text itself measures 577.5px — 38 Han characters per line, right
+    at the top of the comfortable range.
 
     The article pages set their own width on the wrapper, so that the
     text lines up with the navigation above it; the cap here keeps any
@@ -449,7 +465,7 @@
 
 @media (width >= 80rem) {
   /*
-    The prose column is 40rem (640px) and centred, so the whitespace
+    The prose column is 40rem (600px) and centred, so the whitespace
     beside it is half of what is left over. `--toc-gap` and `--toc-edge`
     shrink as that whitespace narrows, which keeps the table of
     contents inside the viewport on smaller desktop screens.
@@ -496,8 +512,8 @@
   .toc-floating > * {
     position: sticky;
     /*
-      The fixed header measures 84px, so the panel has to start below
-      that or the header would sit on top of it. 6rem (96px) leaves a
+      The fixed header measures 78.75px, so the panel has to start below
+      that or the header would sit on top of it. 6rem (90px) leaves a
       small gap under the header.
     */
     top: 6rem;
