@@ -76,7 +76,7 @@ const { active } = Astro.props;
           href="/archives/"
           active={active === "archive"}
           aria-current={active === "archive" ? "page" : undefined}
-          class="hover:text-black/65 dark:hover:text-white/65 flex items-center transition-colors duration-300 ease-in-out"
+          class="flex items-center transition-colors duration-300 ease-in-out hover:text-black/65 dark:hover:text-white/65"
         >
           <span class="sr-only">Archives</span>
           <svg
@@ -106,7 +106,7 @@ const { active } = Astro.props;
           id="magnifying-glass"
           type="button"
           aria-label="Search"
-          class="text-black/88 hover:text-black/65 dark:text-white/85 dark:hover:text-white/65 flex items-center transition-colors duration-300 ease-in-out"
+          class="flex items-center text-black/88 transition-colors duration-300 ease-in-out hover:text-black/65 dark:text-white/85 dark:hover:text-white/65"
         >
           <span class="sr-only">Search</span>
           <svg
@@ -188,7 +188,9 @@ const { active } = Astro.props;
       `<nav>`, so it needs its own inactive classes — the nav links use
       the base-900/50 palette, the title uses base-950/50.
     */
-    const title = document.querySelector<HTMLElement>("header a[href='/'] span:not(.sr-only)");
+    const title = document.querySelector<HTMLElement>(
+      "header a[href='/'] span:not(.sr-only)"
+    );
     if (title) {
       for (const cls of TITLE_ACTIVE_CLASSES) {
         title.classList.toggle(cls, isHome);

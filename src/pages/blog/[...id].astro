@@ -55,14 +55,14 @@ const { Content, headings } = await render(post);
     </div>
     <div class="my-10 space-y-3">
       <div
-        class="animate flex items-center gap-4 flex-col md:flex-row md:items-center text-xs"
+        class="animate flex flex-col items-center gap-4 text-xs md:flex-row md:items-center"
       >
-        <div class="shrink-0 font-base">
+        <div class="font-base shrink-0">
           <FormattedDate date={post.data.date} />
         </div>
         {
           post.body && (
-            <div class="flex shrink-0 items-center gap-4 font-base">
+            <div class="font-base flex shrink-0 items-center gap-4">
               <span class="leading-4 max-[47.99rem]:hidden">&bull;</span>
               <span>{readingTime(post.body)}</span>
             </div>
@@ -70,7 +70,7 @@ const { Content, headings } = await render(post);
         }
         {
           post.data.tags && post.data.tags.length > 0 && (
-            <div class="flex gap-2 flex-wrap">
+            <div class="flex flex-wrap gap-2">
               {post.data.tags.map(tag => (
                 <Tag tag={tag} />
               ))}
@@ -78,7 +78,9 @@ const { Content, headings } = await render(post);
           )
         }
       </div>
-      <h1 class="animate text-3xl font-semibold text-black/88 dark:text-white/85">
+      <h1
+        class="animate text-3xl font-semibold text-black/88 dark:text-white/85"
+      >
         {post.data.title}
       </h1>
     </div>

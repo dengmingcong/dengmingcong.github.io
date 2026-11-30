@@ -16,7 +16,9 @@ const tags = [...new Set(posts.flatMap(post => post.data.tags ?? []))].sort();
         <div>
           <BackToPrevious href="/blog/">Back to Blog</BackToPrevious>
         </div>
-        <h1 class="animate font-semibold text-black/88 dark:text-white/85">Tags</h1>
+        <h1 class="animate font-semibold text-black/88 dark:text-white/85">
+          Tags
+        </h1>
         <div class="animate">
           <TagCloud />
         </div>

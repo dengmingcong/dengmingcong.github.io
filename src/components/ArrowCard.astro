@@ -17,7 +17,8 @@ const { entry, showMeta = true } = Astro.props as {
 const tags = entry.data.tags ?? [];
 ---
 
-{/*
+{
+  /*
   A list entry for one post.
 
   Styled after flo-bit/blog-template's `BlogEntry.astro`: no border, no
@@ -29,7 +30,8 @@ const tags = entry.data.tags ?? [];
   tags keep their own links — a nested <a> is invalid HTML and would
   break keyboard navigation. They sit above the overlay via the z-10 on
   `Tag`.
-*/}
+*/
+}
 <div class="not-prose group relative isolate flex flex-col gap-8 md:flex-row">
   <div class="max-w-xl">
     {
@@ -42,7 +44,7 @@ const tags = entry.data.tags ?? [];
             <FormattedDate date={entry.data.date} />
           </time>
           {tags.length > 0 && (
-            <div class="flex gap-2 flex-wrap">
+            <div class="flex flex-wrap gap-2">
               {tags.map(tag => (
                 <Tag tag={tag} />
               ))}
@@ -56,14 +58,16 @@ const tags = entry.data.tags ?? [];
         <span class="absolute inset-0"></span>
         {entry.data.title}
 
-        {/*
+        {
+          /*
           The hover panel sits behind the text (-z-10) and is inset
           beyond the link's own box, the way flo-bit does it. The card
           root is the positioning context, so the panel covers the
           whole entry.
-        */}
+        */
+        }
         <div
-          class="pointer-events-none absolute -inset-2 md:-inset-4 rounded-2xl opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100 bg-base-200/30 dark:bg-base-800/30 -z-10 transition-all duration-150"
+          class="bg-base-200/30 dark:bg-base-800/30 pointer-events-none absolute -inset-2 -z-10 scale-95 rounded-2xl opacity-0 transition-all duration-150 group-hover:scale-100 group-hover:opacity-100 md:-inset-4"
         >
         </div>
       </a>
