@@ -116,6 +116,22 @@ import "@pagefind/default-ui/css/ui.css";
       resetStyles: false,
       focusOnSlash: false,
       /*
+        The site is served at extensionless URLs — `/blog/hello-world` —
+        but PageFind derives a result URL from the file it indexed, so
+        it hands back `blog/hello-world.html`. The extension comes off
+        here, so a search result points at the same URL as the
+        canonical tag and the site's own links. The root already comes
+        back as `/`, and `index.html` is not part of it.
+      */
+      processResult: result => ({
+        ...result,
+        url: result.url.replace(/\.html$/, ""),
+        sub_results: result.sub_results.map(sub => ({
+          ...sub,
+          url: sub.url.replace(/\.html$/, ""),
+        })),
+      }),
+      /*
         The search term is injected as plain text, so the bracket marks
         it instead of a CSS highlight. 「」 is the Chinese convention for
         quoting a term and reads correctly whether the term is Chinese

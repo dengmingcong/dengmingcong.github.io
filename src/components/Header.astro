@@ -5,8 +5,8 @@ import { SITE } from "@consts";
 
 /*
   Which navigation entry is the current one. Passed in by each page
-  explicitly rather than derived from the path, so `/blog/` and
-  `/blog/<slug>/` both report `blog` without prefix-matching ambiguity.
+  explicitly rather than derived from the path, so `/blog` and
+  `/blog/<slug>` both report `blog` without prefix-matching ambiguity.
 */
 type Active = "home" | "blog" | "tags" | "about" | "archive" | undefined;
 
@@ -124,7 +124,7 @@ const { active } = Astro.props;
         aria-label="主导航"
       >
         <HeaderLink
-          href="/blog/"
+          href="/blog"
           active={active === "blog"}
           aria-current={active === "blog" ? "page" : undefined}
           class="text-base leading-[1.5714] font-normal"
@@ -132,7 +132,7 @@ const { active } = Astro.props;
           博客
         </HeaderLink>
         <HeaderLink
-          href="/tags/"
+          href="/tags"
           active={active === "tags"}
           aria-current={active === "tags" ? "page" : undefined}
           class="text-base leading-[1.5714] font-normal"
@@ -140,7 +140,7 @@ const { active } = Astro.props;
           标签
         </HeaderLink>
         <HeaderLink
-          href="/about/"
+          href="/about"
           active={active === "about"}
           aria-current={active === "about" ? "page" : undefined}
           class="text-base leading-[1.5714] font-normal"
@@ -148,7 +148,7 @@ const { active } = Astro.props;
           关于
         </HeaderLink>
         <HeaderLink
-          href="/archives/"
+          href="/archives"
           active={active === "archive"}
           aria-current={active === "archive" ? "page" : undefined}
           class="text-base leading-[1.5714] font-normal"
@@ -267,14 +267,14 @@ const { active } = Astro.props;
 
     The mapping mirrors the `active` prop each page passes:
       /blog/…  → blog       /tags/… → tags
-      /about/  → about     /archives/ → archive
+      /about/… → about     /archives/… → archive
       /        → home      (the site title, left of the nav)
   */
   const SECTION_BY_PATH: [string, string][] = [
-    ["/blog/", "/blog/"],
-    ["/tags/", "/tags/"],
-    ["/about/", "/about/"],
-    ["/archives/", "/archives/"],
+    ["/blog", "/blog"],
+    ["/tags", "/tags"],
+    ["/about", "/about"],
+    ["/archives", "/archives"],
   ];
 
   const ACTIVE_CLASSES = ["text-accent-700", "dark:text-accent-500"];

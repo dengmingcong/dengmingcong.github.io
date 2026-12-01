@@ -16,8 +16,11 @@ social links or page descriptions.
 
 The interface is in Chinese, as is the article content under `src/content/blog/`.
 Both should stay that way. Proper nouns — GitHub, RSS, Astro, Python, Markdown
-and the like — keep their English spelling. Article URLs are `/blog/<slug>/`,
-matching the article's file name.
+and the like — keep their English spelling. Article URLs are `/blog/<slug>`,
+matching the article's file name. They carry no trailing slash — Astro Micro
+upstream writes its links that way, and `astro.config.ts` sets
+`trailingSlash: "never"` with `build.format: "file"` so GitHub Pages serves
+them without a redirect.
 
 ## Project layout
 

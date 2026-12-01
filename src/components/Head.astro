@@ -80,7 +80,19 @@ interface Props {
   image?: string;
 }
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+/*
+  The canonical URL.
+
+  `build.format: "file"` writes every page as `<path>.html`, so Astro's
+  URL carries the extension — `/blog/hello-world.html` — while the URL
+  the site is actually served at does not. Canonical and social metadata
+  have to name the URL a reader can visit, so the extension comes off
+  here. `/index.html` is the site root.
+*/
+const canonicalURL = new URL(
+  Astro.url.pathname.replace(/\.html$/, "").replace(/^\/index$/, "/"),
+  Astro.site
+);
 
 const { title, description, image = "/og-default.jpg" } = Astro.props;
 ---
@@ -102,17 +114,17 @@ const { title, description, image = "/og-default.jpg" } = Astro.props;
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website" />
-<meta property="og:url" content={Astro.url} />
+<meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={new URL(image, Astro.url)} />
+<meta property="og:image" content={new URL(image, canonicalURL)} />
 
 <!-- Twitter -->
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url} />
+<meta property="twitter:url" content={canonicalURL} />
 <meta property="twitter:title" content={title} />
 <meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={new URL(image, Astro.url)} />
+<meta property="twitter:image" content={new URL(image, canonicalURL)} />
 
 <!--
   PageFind.

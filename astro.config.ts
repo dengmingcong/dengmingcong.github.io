@@ -29,6 +29,25 @@ const CALLOUT_TITLES = {
 
 export default defineConfig({
   site: "https://dengmingcong.github.io/",
+
+  /*
+    URLs carry no trailing slash — `/blog/hello-world`, not
+    `/blog/hello-world/`. Astro Micro upstream writes its links this
+    way, and the two are different URLs by RFC 3986 (the slashed form
+    ends in an empty path segment), so one of them has to be picked and
+    the other redirected away.
+
+    `build.format: "file"` is what makes this work on GitHub Pages.
+    The default `"directory"` writes `blog/hello-world/index.html`,
+    and Pages serves that as `/blog/hello-world/` — it redirects the
+    extensionless form to the slashed one, which is the opposite of
+    what we want. With `"file"` the page is written as
+    `blog/hello-world.html`, and Pages serves it at `/blog/hello-world`
+    directly, no redirect.
+  */
+  trailingSlash: "never",
+  build: { format: "file" },
+
   integrations: [mdx(), sitemap()],
   vite: {
     plugins: [tailwindcss()],
