@@ -20,9 +20,14 @@ const { Content } = await render(about);
     <aside data-pagefind-ignore>
       <div class="space-y-10">
         <BackToPrevious href="/">返回首页</BackToPrevious>
-        <h1 class="animate font-semibold text-black/88 dark:text-white/85">
-          关于
-        </h1>
+        {
+          /*
+        Hidden for the same reason as the blog index: the navigation bar
+        above already says 「关于」, so a visible heading would repeat the
+        word right under it.
+        */
+        }
+        <h1 class="sr-only">关于</h1>
         <Intro />
         <article class="animate">
           <Content />

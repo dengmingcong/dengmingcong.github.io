@@ -21,9 +21,19 @@ const posts = (await getCollection("blog"))
   <Container>
     <aside data-pagefind-ignore>
       <div class="space-y-10">
-        <h1 class="animate font-semibold text-black/88 dark:text-white/85">
-          {BLOG.TITLE}
-        </h1>
+        {
+          /*
+        The page title is kept for screen readers and search engines, but
+        not shown: the navigation bar directly above already says
+        「博客」, and the active item in it is highlighted. Printing the
+        word twice, a few pixels apart, reads as a mistake rather than as
+        a heading.
+
+        `sr-only` clips the heading to a 1px square instead of removing
+        it, so the page still has an `<h1>` for the accessibility tree.
+        */
+        }
+        <h1 class="sr-only">{BLOG.TITLE}</h1>
         <ul class="not-prose animate flex flex-col gap-8">
           {
             posts.map(post => (

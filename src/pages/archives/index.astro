@@ -30,9 +30,14 @@ const years = Object.keys(byYear).sort((a, b) => parseInt(b) - parseInt(a));
     <aside data-pagefind-ignore>
       <div class="space-y-10">
         <BackToPrevious href="/blog/">返回博客</BackToPrevious>
-        <h1 class="animate font-semibold text-black/88 dark:text-white/85">
-          归档
-        </h1>
+        {
+          /*
+        Hidden for the same reason as the blog index: the navigation bar
+        above already says 「归档」, so a visible heading would repeat the
+        word right under it.
+        */
+        }
+        <h1 class="sr-only">归档</h1>
         {
           years.map(year => (
             <section class="animate space-y-4">
