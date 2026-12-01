@@ -269,6 +269,23 @@
     color-scheme: dark;
   }
 
+  /*
+    On narrow viewports there are two fixed bars stacked at the top of
+    the viewport: the site header and the article's table of contents.
+    A heading jumped to has to clear both of them, so the scroll
+    padding is larger there.
+
+    The offset is measured by the script in `TableOfContentsMobile.astro`
+    and published as `--toc-mobile-offset`. The fallback is the taller
+    of the two known cases, so that a jump made before the script has
+    run still clears the bars.
+  */
+  @media (width < 80rem) {
+    html {
+      scroll-padding-top: var(--toc-mobile-offset, 10rem);
+    }
+  }
+
   html,
   body {
     @apply size-full;
@@ -335,6 +352,27 @@
 
   main {
     @apply flex-1 py-32;
+  }
+
+  /*
+    On narrow viewports the table of contents is a second fixed bar,
+    under the site header. The article has to start below it, or the
+    back link and the title would be hidden behind it.
+
+    The bar is a sibling of the article rather than a child of it, so
+    the article cannot select it with `:has()`. The column that holds
+    both does, and the article is its child.
+
+    The offset is measured by the script in `TableOfContentsMobile.astro`
+    and published as `--toc-mobile-offset`, because the header's height
+    depends on the viewport and the bar's own height depends on its
+    contents. The fallback is the tallest case, so that the article is
+    never behind the bar before the script has run.
+  */
+  @media (width < 80rem) {
+    div:has([data-toc-mobile]) > article {
+      padding-top: var(--toc-mobile-offset, 10rem);
+    }
   }
 
   footer {
@@ -996,6 +1034,202 @@
 }
 
 /*
+  The table of contents on narrow viewports.
+
+  Below 80rem there is no room beside a 40rem column for a table of
+  contents, so it becomes a bar of its own, fixed to the top of the
+  viewport under the site header. It follows Starlight's mobile table
+  of contents (`withastro/starlight`, `MobileTableOfContents.astro`),
+  which is fixed in the same way.
+
+  The bar is fixed rather than in the flow because the reader needs it
+  at any point in the article: it is where the current section's title
+  is, and a bar that had scrolled away with the article's header would
+  say nothing once the reader was a screen down. A bar in the flow
+  would also leave a hole in the article where it used to be.
+
+  The bar is a `<details>` disclosure. Its summary carries two things:
+  the word 目录, and the title of the section the reader is currently
+  in. The second one is the point — a bar that says only 目录 tells
+  the reader nothing about where they are in the article, and on a
+  phone the reader cannot see the sidebar that would.
+
+  The panel that drops down is capped in height and scrolls on its
+  own, with `overscroll-behavior: contain` so that scrolling it at
+  the end does not scroll the page behind it — the fix Starlight
+  applied for the same problem in issue #976.
+*/
+.toc-mobile {
+  /*
+    The bar sits directly under the fixed site header.
+
+    The header's height is not a constant: its layout wraps to a
+    second row on a narrow screen, so it measures 113.6px at 390px
+    wide and 82.5px at 640px. The bar's own top is therefore set from
+    a custom property that the script measures and publishes on the
+    root.
+
+    The property is deliberately NOT declared on the bar itself: a
+    value set on an element always wins over one inherited from the
+    root, so a fallback declared here would shadow the measurement
+    and the bar would sit at a fixed offset that does not match the
+    header. The fallback lives in the `top` declaration instead, where
+    it only applies when the script has not run yet.
+
+    The bar is below the header in the stacking order — `z-index: 45`
+    against the header's 50 — so that the header's blurred background
+    covers the top edge of the bar where the two meet.
+  */
+  position: fixed;
+  top: var(--toc-mobile-header-bottom, 7.1rem);
+  inset-inline: 0;
+  z-index: 45;
+
+  /*
+    The bar is full-bleed, but its content is aligned with the
+    article's own column, so that the toggle lines up with the text
+    below it rather than with the edge of the screen.
+  */
+  padding-inline: 0.75rem;
+  border-bottom: 1px solid var(--color-neutral-200);
+  background-color: var(--color-neutral-100);
+}
+
+.dark .toc-mobile {
+  border-bottom-color: var(--color-neutral-700);
+  background-color: var(--color-neutral-900);
+}
+
+.toc-mobile__summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  cursor: pointer;
+  list-style: none;
+  /* The whole summary is the target, not just the text in it. */
+  min-height: 2.75rem;
+}
+
+.toc-mobile__summary::-webkit-details-marker {
+  display: none;
+}
+
+/*
+  The toggle.
+
+  It is a bordered pill, so that it reads as the control that opens
+  the panel — the rest of the summary is the current section's title,
+  which is information rather than a control.
+*/
+.toc-mobile__toggle {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.625rem;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  transition:
+    color 0.2s ease-out,
+    border-color 0.2s ease-out;
+}
+
+.dark .toc-mobile__toggle {
+  border-color: var(--color-neutral-600);
+}
+
+.toc-mobile__label {
+  color: rgb(0 0 0 / 0.88);
+}
+
+.dark .toc-mobile__label {
+  color: rgb(255 255 255 / 0.85);
+}
+
+.toc-mobile[open] .toc-mobile__toggle {
+  color: var(--color-accent-700);
+  border-color: var(--color-accent-700);
+}
+
+.dark .toc-mobile[open] .toc-mobile__toggle {
+  color: var(--color-accent-400);
+  border-color: var(--color-accent-400);
+}
+
+/*
+  The caret.
+
+  It points right when the panel is closed and down when it is open,
+  which is the convention for a disclosure.
+*/
+.toc-mobile__caret {
+  display: flex;
+  transition: transform 0.2s ease-out;
+}
+
+.toc-mobile[open] .toc-mobile__caret {
+  transform: rotate(90deg);
+}
+
+/*
+  The current section's title.
+
+  It takes the space that is left over, so that a long title is
+  truncated rather than pushing the toggle off the bar.
+*/
+.toc-mobile__current {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  color: rgb(0 0 0 / 0.6);
+}
+
+.dark .toc-mobile__current {
+  color: rgb(255 255 255 / 0.6);
+}
+
+/*
+  The panel.
+
+  It drops down from the bar, over the article. It is capped in
+  height and scrolls on its own — `overscroll-behavior: contain`
+  keeps the scroll that runs out of the panel from carrying on into
+  the page behind it.
+
+  It is positioned absolutely rather than left in the flow, because
+  the bar is fixed: a panel in the flow would push the rest of the
+  fixed bar's contents around when it opened, and the bar's height
+  would change under the reader's finger.
+*/
+.toc-mobile__dropdown {
+  position: absolute;
+  top: 100%;
+  inset-inline: 0;
+  z-index: 1;
+
+  max-height: 60dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem 0.75rem 0.75rem;
+  border-bottom: 1px solid var(--color-neutral-200);
+  background-color: var(--color-neutral-100);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
+}
+
+.dark .toc-mobile__dropdown {
+  border-bottom-color: var(--color-neutral-700);
+  background-color: var(--color-neutral-900);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+}
+
+/*
   The floating table of contents.
 
   Following AstroPaper's approach, the table of contents does not share
@@ -1012,7 +1246,7 @@
 
   Below 80rem there is not enough room beside a 40rem column, so the
   table of contents moves into the article's flow, below the article's
-  own header (see `TableOfContentsCollapsible.astro`).
+  own header (see `TableOfContentsMobile.astro`).
 */
 .toc-floating {
   display: none;

@@ -15,7 +15,7 @@ import BackToTop from "./BackToTop.astro";
   currently active link.
 
   This component is rendered twice on an article page: once as the
-  desktop sidebar and once inside the collapsible block used on narrow
+  desktop sidebar and once inside the panel of the bar used on narrow
   viewports. Both instances carry the same `data-toc-nav` marker and the
   script initialises every one of them.
 */
@@ -145,14 +145,60 @@ const toc = buildToc(headings);
     headings that are currently in view, and the active entry is
     recomputed from that set on every change.
   */
-  const READING_LINE = 132;
+  /*
+    The reading line.
+
+    A heading counts as "current" once its top edge has come to rest
+    below this line, which is where it lands when the reader clicks a
+    table-of-contents entry. Clicking an entry and scrolling to that
+    spot therefore agree on which heading is active.
+
+    The line is measured rather than declared, because the number of
+    fixed bars above the article depends on the viewport: the site
+    header is always there, and on narrow viewports the article's own
+    table-of-contents bar is stacked under it.
+
+    It is measured once at setup and again on resize, since the bars
+    change height when the viewport does — the site header's own
+    layout wraps to a second row on a narrow screen.
+  */
+  function measureReadingLine(): number {
+    /*
+      The site header, which is a direct child of the body. The
+      selector is specific rather than a bare `header`, because the
+      Astro dev toolbar renders headers of its own.
+    */
+    const header = document.querySelector<HTMLElement>("body > header");
+    const headerHeight = header?.getBoundingClientRect().height ?? 0;
+
+    const bar = document.querySelector<HTMLElement>("[data-toc-mobile]");
+    /*
+      The bar is fixed, so it is measured even when it is off screen
+      — `getBoundingClientRect` gives its height either way. It is
+      only counted when it is actually shown, which is the case below
+      80rem.
+    */
+    const barHeight =
+      bar && window.matchMedia("(width < 80rem)").matches
+        ? bar.getBoundingClientRect().height
+        : 0;
+
+    /*
+      A little further down than the bars themselves, so that a
+      heading which has just cleared them still counts as the one
+      being read.
+    */
+    return headerHeight + barHeight + 12;
+  }
+
+  let readingLine = 0;
 
   let cleanups: (() => void)[] = [];
 
   /**
    * Wire up one table of contents. The page has two — a desktop
-   * sidebar and a collapsible block for narrow viewports — and each
-   * needs its own observer and scroll listener.
+   * sidebar and the panel in the narrow-viewport bar — and each needs
+   * its own observer and scroll listener.
    */
   function initToc(nav: HTMLElement) {
     const links = Array.from(
@@ -199,7 +245,7 @@ const toc = buildToc(headings);
       // section the reader is in.
       let current: string | null = null;
       for (const { id, heading } of headings) {
-        if (heading.getBoundingClientRect().top > READING_LINE) break;
+        if (heading.getBoundingClientRect().top > readingLine) break;
         current = id;
       }
 
@@ -263,7 +309,7 @@ const toc = buildToc(headings);
       {
         // A band that starts just below the fixed header and runs to the
         // bottom of the viewport.
-        rootMargin: `-${READING_LINE}px 0px -70% 0px`,
+        rootMargin: `-${readingLine}px 0px -70% 0px`,
         threshold: 0,
       }
     );
@@ -282,12 +328,35 @@ const toc = buildToc(headings);
     };
 
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+
+    /*
+      The reading line is measured again when the viewport changes,
+      because the site header's height depends on it — the header's
+      layout wraps to a second row on a narrow screen.
+
+      The observer's `rootMargin` is fixed at the time it is created,
+      so a change to the reading line means the observer has to be
+      rebuilt. That is done by tearing the whole table of contents
+      down and setting it up again, which `initAllTocs` does.
+    */
+    let resizeTimer = 0;
+    const onResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        const next = measureReadingLine();
+        if (next === readingLine) return;
+        readingLine = next;
+        initAllTocs();
+      }, 200);
+    };
+
+    window.addEventListener("resize", onResize);
     update();
 
     cleanups.push(() => {
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", onResize);
+      window.clearTimeout(resizeTimer);
       cancelAnimationFrame(frame);
       observer.disconnect();
     });
@@ -296,6 +365,13 @@ const toc = buildToc(headings);
   function initAllTocs() {
     for (const cleanup of cleanups) cleanup();
     cleanups = [];
+
+    /*
+      The reading line is measured before any observer is created,
+      because the observer's `rootMargin` is fixed at the time it is
+      built.
+    */
+    readingLine = measureReadingLine();
 
     for (const nav of document.querySelectorAll<HTMLElement>(
       "[data-toc-nav]"

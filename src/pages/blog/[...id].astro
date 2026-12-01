@@ -8,7 +8,7 @@ import { readingTime } from "@lib/utils";
 import BackToPrevious from "@components/BackToPrevious.astro";
 import PostNavigation from "@components/PostNavigation.astro";
 import TableOfContents from "@components/TableOfContents.astro";
-import TableOfContentsCollapsible from "@components/TableOfContentsCollapsible.astro";
+import TableOfContentsMobile from "@components/TableOfContentsMobile.astro";
 import Giscus from "@components/Giscus.astro";
 
 export async function getStaticPaths() {
@@ -107,8 +107,8 @@ const { Content, headings } = await render(post);
       }
     </Fragment>
 
-    <Fragment slot="toc-collapsible">
-      <TableOfContentsCollapsible headings={headings} />
+    <Fragment slot="toc-mobile">
+      <TableOfContentsMobile headings={headings} />
     </Fragment>
   </PostLayout>
 </Layout>

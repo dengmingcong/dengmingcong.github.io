@@ -38,29 +38,34 @@ import Container from "@components/Container.astro";
   */
   }
   <div class="relative mx-auto max-w-(--breakpoint-sm)">
+    {
+      /*
+      The narrow-viewport table of contents.
+
+      It is a bar fixed to the top of the viewport, under the site
+      header, so it has to sit outside the `<article>`.
+
+      The article carries the `animate` class, which sets a transform
+      on it, and a transformed element becomes the containing block
+      for its fixed-position descendants: the bar would then be fixed
+      to the article rather than to the viewport, and would scroll
+      away with it.
+
+      The wrapper is only there to hide the bar from 80rem up, where
+      the floating version takes over.
+    */
+    }
+    <div class="min-[80rem]:hidden">
+      <slot name="toc-mobile" />
+    </div>
+
     <article class="animate relative min-w-0">
       {
         /*
-        The page's own header — the back link and the article title —
-        comes first, then the collapsible table of contents.
-
-        The order matters on narrow viewports. There is no room beside
-        a 40rem column below 80rem (1280px), so the table of contents
-        moves into the article's flow. Putting it above the back link
-        would have it float at the very top of the page, disconnected
-        from the article it describes; below the back link it reads as
-        part of the article's header, which is where the reader looks
-        for it after tapping through from the blog list.
-
-        The wrapper hides the table of contents from 80rem up, where the
-        floating version takes over.
-      */
+      The page's own header — the back link and the article title.
+    */
       }
       <slot name="header" />
-
-      <div class="mb-8 min-[80rem]:hidden">
-        <slot name="toc-collapsible" />
-      </div>
 
       <slot />
     </article>
