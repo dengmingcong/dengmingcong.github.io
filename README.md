@@ -18,7 +18,7 @@
 | 订阅     | RSS                                                                 |
 | 站点地图 | `@astrojs/sitemap`                                                  |
 | 部署     | GitHub Actions（`withastro/action`）                                |
-| 界面语言 | 中文（无 i18n 层，文案直接写在组件里）                              |
+| 界面语言 | 中文（无 i18n 层，文案写在组件里或 `src/consts.ts`）                |
 | 内容语言 | 中文                                                                |
 
 ## 本地开发
@@ -53,7 +53,7 @@ src/
 ├── consts.ts         # ← 站点配置主入口（SITE / HOME / BLOG / SOCIALS）
 ├── content/
 │   ├── blog/         # 文章，一篇一个目录，内含 index.md
-│   └── info/         # 独立页面（about.mdx）
+│   └── info/         # 独立页面（about.mdx / intro.mdx）
 ├── content.config.ts # 内容集合 schema
 ├── layouts/          # 页面布局（Layout / PostLayout）
 ├── lib/utils.ts      # 工具函数（cn / formatDate / readingTime）
@@ -74,6 +74,7 @@ export const SITE: Site = {
   DESCRIPTION: "关于 Python、自动化测试与工程实践的技术笔记。",
   EMAIL: "mc.deng@outlook.com",
   NUM_POSTS_ON_HOMEPAGE: 5,
+  NUM_PROJECTS_ON_HOMEPAGE: 3, // 残留：projects 集合已移除，此项无人读取
 };
 
 export const SOCIALS: Socials = [
@@ -91,7 +92,8 @@ export const SOCIALS: Socials = [
 
 ## 界面语言
 
-界面与文章都是**中文**，没有 i18n 层 —— 文案直接写在各个 `.astro` 文件里。
+界面与文章都是**中文**，没有 i18n 层 —— 文案写在各个 `.astro` 文件里，
+页面的标题与描述则集中在 `src/consts.ts` 的 `SITE` / `HOME` / `BLOG`。
 
 - 专有名词保留英文：GitHub、RSS、Astro、Python、Markdown 等
 - URL 路径保留英文：`/blog/` `/tags/` `/about/` `/archives/`
@@ -100,7 +102,7 @@ export const SOCIALS: Socials = [
   的构建机上，frontmatter 的午夜 UTC 会被显示成前一天）
 - 阅读时长按**汉字数**估算（约 400 字/分钟），英文按词数算（约 200 词/分钟）——
   中文没有空格，按词数分词只会得出「1 分钟」
-- 搜索弹窗的 30 条文案在 `src/components/PageFind.astro` 的 `translations` 里；
+- 搜索弹窗的 31 条文案在 `src/components/PageFind.astro` 的 `translations` 里；
   搜索词用「」包住，中文与西文都能读通
 
 ## 写文章
@@ -122,9 +124,75 @@ draft: false # true 则不进入生产构建
 正文内容…
 ```
 
+### frontmatter 字段
+
+schema 定义在 `src/content.config.ts`，用 Zod 校验。
+
+**`blog` 集合**（`src/content/blog/<slug>/index.md`）
+
+| 字段          | 类型                      | 必填 | 用途                                      |
+| ------------- | ------------------------- | ---- | ----------------------------------------- |
+| `title`       | `string`                  | ✅   | 文章 `<h1>`、列表卡片标题、`<title>`、SEO |
+| `description` | `string`                  | ✅   | 列表卡片摘要、`<meta name="description">` |
+| `date`        | `date`（`z.coerce.date`） | ✅   | 发布日期，列表与归档的排序依据            |
+| `tags`        | `string[]`                | ❌   | 标签页、标签云、卡片上的胶囊              |
+| `draft`       | `boolean`                 | ❌   | `true` 时不进入构建产物                   |
+
+**`info` 集合**（`src/content/info/*.mdx`）只有 `title` 和 `description`，都是必填。
+目前有 `about.mdx`（关于页）和 `intro.mdx`（首页简介，首页与关于页共用同一份）。
+
+#### 日期写法
+
+`z.coerce.date()` 会把多种写法转成 `Date`：
+
+| 写法                         | 解析结果                   |
+| ---------------------------- | -------------------------- |
+| `"2026-11-29T00:00:00.000Z"` | `2026-11-29T00:00:00.000Z` |
+| `"2026-11-29"`               | `2026-11-29T00:00:00.000Z` |
+| `"2026-11-29 08:30"`         | `2026-11-29T00:30:00.000Z` |
+
+> 显示时固定按 `Asia/Shanghai` 渲染成「2026年11月29日」。不在这个时区的构建机上，
+> frontmatter 里的午夜 UTC 会被显示成前一天 —— 所以统一用 `T00:00:00.000Z`。
+
+#### 未定义的字段
+
+schema 里没有的字段**不会导致构建失败，但会被丢弃**，也拿不到：
+
+```yaml
+---
+title: 文章标题
+description: 摘要
+date: 2026-11-23T00:00:00.000Z
+author: 某某 # ← 不报错，但这个值读不出来
+---
+```
+
+缺必填字段则会让构建失败：
+
+```
+Invalid input: expected string, received undefined
+```
+
+#### 目前不支持的
+
+以下都是常见需求，但**没有实现**，写了会被丢弃：
+
+- `slug` —— URL 由**目录名**决定，不是 frontmatter 字段
+- `pubDatetime` / `updated` / `updatedDate` —— 旧的 AstroPaper 命名已改为 `date`
+- `author`、`cover` / `image` / `banner` —— 没有封面图功能
+- `series`、`category`、`featured`、`related`
+- `canonicalUrl`
+
+要加新字段，需要同时改两处：`src/content.config.ts` 的 schema，以及相应组件里
+的 `post.data.<field>` 读取。
+
 ### 草稿
 
 `draft: true` 的文章不会出现在生产构建中，也不会进 RSS、站点地图和搜索索引。
+
+过滤逻辑写在各个列表页里（`.filter(post => !post.data.draft)`），**dev 与 build
+走的是同一套代码** —— 所以 `pnpm dev` 下草稿同样看不到。仓库里的
+`draft-example` 就是用来验证这条过滤逻辑的。
 
 ### 标签
 
@@ -133,7 +201,7 @@ draft: false # true 则不进入生产构建
 ### 文章目录（TOC）
 
 文章页的目录浮在正文右侧（视口 ≥ 1280px），随滚动高亮当前章节；
-窄屏时改为正文上方的折叠块。
+窄屏时改为文章标题下方的折叠块（在「返回博客」按钮之后）。
 
 目录由文章里的 `h2` / `h3` 自动生成，层级结构与正文标题一一对应。
 高亮逻辑在 `src/components/TableOfContents.astro` 的脚本里。
@@ -206,9 +274,8 @@ body {
 > 这张表是**界面汉化之后**重测的。改之前 `/about/` 只有 47KB —— 那时它还是
 > 英文，汉字几乎为零。
 >
-> 最重的一篇已经**超过原定的 1MB 预算**：汉字变多是一方面，另一方是 500 字面
-> 也发了出来（顶栏导航与正文链接都用它，见「字重」）。要压回 1MB 只能二选一 ——
-> 导航退回 400，或者正文链接退回 400。
+> 上表测于顶栏导航还是 500 字重时。导航改回 400 后，500 字面只剩标签胶囊与
+> 折叠目录标题两处使用，上表的数字会**略微下降** —— 需要精确数字时重测一遍。
 
 ### 字重
 
@@ -221,10 +288,21 @@ body {
 每个字重是一整套独立的分片，文件数翻三倍，但分片带 `unicode-range`，浏览器
 只下载当前页面真正用到的那几个。
 
+各字重的实际用处：
+
+| 字重 | 用在哪                                         |
+| ---- | ---------------------------------------------- |
+| 400  | 顶栏导航文字、正文、列表卡片、代码             |
+| 500  | 标签胶囊、折叠目录的「目录」标题               |
+| 600  | 站点标题、各级标题、归档页的年份、目录面板标题 |
+
 > **中文粗体有字号下限**：Noto Sans SC 的 600 在 15px 及以下会把自身的细横笔画
-> 填死，汉字糊成灰块（「档」的彐、「关」的横最明显）。所以顶栏导航用 500 ——
-> 比 400 有分量，又不像 600 那样堵死笔画。500 由浏览器合成对汉字也不好看
-> （合成加粗 = 把细横填死），所以宁可多发一档字重。
+> 填死，汉字糊成灰块（「档」的彐、「关」的横最明显）。顶栏导航因此用 400 ——
+> 每笔保持一像素宽。
+>
+> 500 试过，不行：它把横画加粗到刚好开始糊在一起，比 400 更糟，却比 600 轻，
+> 层级上也没有额外收益，所以退回了 400。500 由浏览器合成对汉字也不好看
+> （合成加粗 = 把细横填死），所以宁可多发一档字面。
 
 ### 中文排版
 
