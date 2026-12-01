@@ -622,14 +622,36 @@
     read, and they sit far enough from the glyphs to look like they
     belong to the sentence rather than to the code.
 
-    A background chip is the other convention — the one GitHub and Vercel
-    use — and it marks the code without asking the reader to parse
-    punctuation. The backticks are dropped to make room for it: keeping
-    both would say the same thing twice.
+    A background chip is the other convention, and the one GitHub uses.
+    The chip marks the code without asking the reader to parse
+    punctuation, so the backticks are dropped to make room for it —
+    keeping both would say the same thing twice.
 
-    The weight drops from the plugin's 600 to 500. At 600 a monospace run
-    next to 400-weight Han text reads as shouting; 500 keeps the snippet
-    distinct from the prose without competing with it.
+    The values below follow GitHub's `markdown-body` rules exactly
+    (primer/css, `src/markdown/markdown-body.scss`):
+
+        padding: .2em .4em;
+        font-size: 85%;
+        white-space: break-spaces;
+        background-color: var(--color-neutral-muted);
+        border-radius: 6px;
+
+    Two of them are worth calling out.
+
+    The weight is not set at all. The plugin's 600 would make the snippet
+    shout next to 400-weight body text, and the fix is not to pick a
+    middle value but to drop the declaration and let the snippet inherit
+    the body's weight, which is what GitHub does.
+
+    In practice the declaration has to be written out rather than
+    omitted: the plugin's own `code` rule sets `font-weight: 600`, and
+    dropping it here would leave that rule standing. `font-weight: 400`
+    is the body text's weight, so the snippet ends up at the same weight
+    as the prose around it.
+
+    `white-space: break-spaces` preserves the spaces inside the snippet
+    while still letting a long one wrap. Without it the browser collapses
+    runs of spaces in the code, which changes what the code says.
 
     `:not(pre > code)` excludes the `<code>` inside a fenced block. Astro's
     highlighter wraps a block as `<pre class="astro-code"><code>`, and
@@ -639,10 +661,12 @@
   article :where(code):not(:where([class~=not-prose], [class~=not-prose] *)):not(
       pre > code
     ) {
-    background-color: rgb(0 0 0 / 0.06);
-    border-radius: 3px;
-    padding: 0.1em 0.3em;
-    font-weight: 500;
+    padding: 0.2em 0.4em;
+    font-size: 85%;
+    font-weight: 400;
+    white-space: break-spaces;
+    background-color: #818b981f;
+    border-radius: 6px;
   }
 
   /*
@@ -662,15 +686,18 @@
   }
 
   /*
-    The dark counterpart of the chip: white at 10%, the mirror of black
-    at 6% in light mode.
+    The dark counterpart of the chip. GitHub's neutral-muted step is a
+    grey rather than a transparent white, and it is darker in dark mode
+    (#656c7633) because the page itself is dark — a white overlay on a
+    dark page reads as a bright patch, while a grey chip reads as a
+    recessed one.
   */
   .dark
     article
     :where(code):not(:where([class~=not-prose], [class~=not-prose] *)):not(
       pre > code
     ) {
-    background-color: rgb(255 255 255 / 0.1);
+    background-color: #656c7633;
   }
 
   /*
