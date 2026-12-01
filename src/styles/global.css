@@ -821,19 +821,178 @@
   article a.no-underline:hover {
     @apply decoration-transparent;
   }
+
+  /*
+    The table of contents is inside the article on narrow viewports,
+    where it is a collapsible block in the article's header rather than
+    a sidebar beside the text.
+
+    Its entries are navigation, not prose, so they do not get the
+    prose underline — an underline under every entry turns the list
+    into a wall of links and drowns out the marker that says which
+    one is current.
+  */
+  article [data-toc-nav] a[data-toc-entry] {
+    @apply no-underline;
+  }
+  article [data-toc-nav] a[data-toc-entry]:hover {
+    @apply decoration-transparent;
+  }
 }
 
 /*
   Table of contents.
 
   The active entry is marked with `data-toc-active` by the script in
-  `TableOfContents.astro`. It is the only accented element in the table
-  of contents — the panel around it is neutral, so the accent marks the
-  current section without colouring the whole sidebar.
+  `TableOfContents.astro`.
+
+  Colour alone was not enough to find the current section. The entries
+  are small text on a narrow panel, and teal against near-black is a
+  difference in hue, not in weight — the eye has to land on the right
+  line before it can tell it apart from its neighbours. So the active
+  entry is marked by a vertical bar in the accent colour, sitting on
+  the track line, in the manner of VitePress's sidebar.
+
+  The bar is what does the work. The reader's eye travels down the
+  sidebar, and the bar is a shape rather than a colour, so it catches
+  the eye before the text does — the position is legible at a glance
+  and the reader does not have to read the entries at all.
+
+  The track line runs the whole height of the list so that the bar has
+  something to sit on. Without it the bar would be a floating stroke
+  with nothing to say where it belongs.
+
+  The bar is the only marker. The entry's own colour changes with it,
+  but there is no tint behind the text and no heavier weight: the bar
+  already says which entry is current, and a second cue behind the
+  words only competes with it.
 */
+[data-toc-nav] {
+  /* The track the active bar rides on. */
+  --toc-track: var(--color-neutral-200);
+  --toc-accent: var(--color-accent-700);
+  /* How far a second-level entry is indented from the track. */
+  --toc-indent: 1rem;
+}
+
+.dark [data-toc-nav] {
+  --toc-track: var(--color-neutral-700);
+  --toc-accent: var(--color-accent-400);
+}
+
+/*
+  The list carries the track line. It is on the list rather than on the
+  `<nav>` so that the line stops where the entries stop, rather than
+  running past the last one under the "back to top" button.
+
+  The list's own padding is dropped. The line is drawn on the list's
+  border, at the border box's edge, while the entries are drawn in
+  its content box — so any padding would leave the entries sitting
+  that much further right than the line, and the indicator bar would
+  float in the gap instead of riding on the track.
+
+  The collapsible table of contents is inside the article, so it
+  inherits the typography plugin's list padding; it has to be undone
+  here for the line and the entries to stay together.
+*/
+[data-toc-nav] [data-toc-list] {
+  border-inline-start: 1px solid var(--toc-track);
+  padding-inline-start: 0;
+}
+
+/*
+  No bullets, and no stray padding.
+
+  The collapsible table of contents sits inside the article, so it
+  inherits the typography plugin's list styling — which gives every
+  list a bullet, and pads the list and its items. A bullet in front of
+  every entry is a second marker competing with the bar that says
+  which entry is current, and the reader has to work out which of the
+  two to look at.
+
+  The padding has to go as well. The track line is drawn on the list's
+  border and the entries are drawn inside it, so any padding on the
+  list or on the items would leave the entries sitting further right
+  than the line, and the indicator bar would float in the gap instead
+  of riding on the track.
+*/
+[data-toc-nav] [data-toc-list],
+[data-toc-nav] [data-toc-list] ul {
+  list-style: none;
+}
+
+[data-toc-nav] [data-toc-list] > li,
+[data-toc-nav] [data-toc-list] ul > li {
+  padding-inline-start: 0;
+}
+
+[data-toc-nav] a[data-toc-entry] {
+  position: relative;
+  display: block;
+  /* Room for the bar, on the inside of the line. */
+  padding: 0.25rem 0.5rem 0.25rem 0.75rem;
+  font-weight: 400;
+  transition: color 0.2s ease;
+}
+
 [data-toc-nav] a[data-toc-active] {
-  @apply text-accent-700;
-  @apply dark:text-accent-400;
+  color: var(--toc-accent);
+}
+
+/*
+  The indicator bar.
+
+  It hangs on the track line: `inset-inline-start` is negative by the
+  width of the line, so the bar's inner edge sits exactly on the
+  track and it covers it rather than sitting beside it.
+*/
+[data-toc-nav] a[data-toc-active]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -1px;
+  inset-block: 0.25rem;
+  width: 2.5px;
+  border-radius: 999px;
+  background-color: var(--toc-accent);
+}
+
+/*
+  Second-level entries.
+
+  The indent is on the nested list rather than on the entry itself, so
+  that every entry's text starts at a predictable place relative to
+  the track — one step in from it for a second-level entry, one step
+  and a half for a first-level one.
+
+  The indent on the list shifts the entries away from the track line
+  and with it the bar, which is wrong: the bar has to stay on the
+  track so that it always reads as "this position in the list", and
+  the track is what makes the position legible at a glance. So the bar
+  is pulled back out to the track with a negative offset.
+
+  The offset is the indent plus the width of the track line, so that
+  the bar lands on the line itself rather than beside it. The indent
+  is a custom property because the collapsible table of contents
+  inherits the typography plugin's list padding, and the bar has to
+  account for whatever indent the list actually ended up with.
+*/
+[data-toc-nav] ul ul {
+  padding-inline-start: var(--toc-indent);
+}
+
+[data-toc-nav] ul ul a[data-toc-entry] {
+  font-size: 0.875em;
+}
+
+/*
+  The bar of a second-level entry goes back to the track line.
+
+  The nested list is indented, and the entry sits inside it, so without
+  this the bar would be indented too — away from the track, and no
+  longer on the line the other bars sit on.
+*/
+[data-toc-nav] ul ul a[data-toc-active]::before {
+  inset-inline-start: calc(-1 * var(--toc-indent) - 1px);
 }
 
 /*

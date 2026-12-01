@@ -28,9 +28,19 @@ export interface Heading {
 
 type Props = {
   headings: Heading[];
+  /*
+    Whether to show the "目录" title above the list.
+
+    The floating sidebar needs it — it has no other label, and the
+    reader has to be able to tell what the column of entries is. The
+    collapsible block does not: its `<summary>` already says "目录",
+    and showing the title a second time directly underneath reads as a
+    mistake.
+  */
+  showTitle?: boolean;
 };
 
-const { headings } = Astro.props;
+const { headings, showTitle = true } = Astro.props;
 
 /*
   Build a two-level tree: `h2` entries are top level, everything deeper
@@ -68,7 +78,9 @@ const toc = buildToc(headings);
 {
   toc.length > 0 && (
     <nav aria-label="目录" data-toc-nav class="text-sm leading-relaxed">
-      <p class="mb-3 font-semibold text-black/88 dark:text-white/85">目录</p>
+      {showTitle && (
+        <p class="mb-3 font-semibold text-black/88 dark:text-white/85">目录</p>
+      )}
       <ul data-toc-list class="overscroll-contain pb-2">
         {toc.map(heading => (
           <TableOfContentsHeading heading={heading} />
