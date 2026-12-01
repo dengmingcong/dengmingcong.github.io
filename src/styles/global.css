@@ -548,6 +548,27 @@
   }
 
   /*
+    Table headers never wrap.
+
+    A header is a label, so it reads on one line. Two characters like
+    "备注" splitting into two lines is never what the author meant.
+
+    The typography plugin gives every table `width: 100%`, which pins it
+    to the reading column, and `table-layout: auto`, which hands the
+    leftover width to the last column. Chinese breaks between any two
+    characters, so the browser has no minimum width to protect and
+    squeezes that column to whatever is left over — often a fraction of
+    a character too narrow, and the header breaks.
+
+    `white-space: nowrap` gives the header its natural width back. A
+    table whose headers no longer fit grows past the reading column, and
+    the wrapper above scrolls it — which is what the wrapper is for.
+  */
+  article .table-wrapper th {
+    white-space: nowrap;
+  }
+
+  /*
     Callout boxes.
 
     `rehype-callouts` turns a `> [!NOTE]` blockquote into this markup:
