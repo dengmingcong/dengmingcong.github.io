@@ -733,7 +733,8 @@
     without the exclusion the chip would land on the block's own
     background as well as on every token inside it.
   */
-  article :where(code):not(:where([class~=not-prose], [class~=not-prose] *)):not(
+  article
+    :where(code):not(:where([class~="not-prose"], [class~="not-prose"] *)):not(
       pre > code
     ) {
     padding: 0.2em 0.4em;
@@ -750,11 +751,11 @@
     above — keeping the two concerns apart.
   */
   article
-    :where(code):not(:where([class~=not-prose], [class~=not-prose] *)):not(
+    :where(code):not(:where([class~="not-prose"], [class~="not-prose"] *)):not(
       pre > code
     )::before,
   article
-    :where(code):not(:where([class~=not-prose], [class~=not-prose] *)):not(
+    :where(code):not(:where([class~="not-prose"], [class~="not-prose"] *)):not(
       pre > code
     )::after {
     content: none;
@@ -769,7 +770,7 @@
   */
   .dark
     article
-    :where(code):not(:where([class~=not-prose], [class~=not-prose] *)):not(
+    :where(code):not(:where([class~="not-prose"], [class~="not-prose"] *)):not(
       pre > code
     ) {
     background-color: #656c7633;
