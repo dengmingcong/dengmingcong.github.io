@@ -362,6 +362,79 @@
   }
 
   /*
+    Links in the article body.
+
+    The typography plugin leaves links the same colour as the body copy
+    and only underlines them, which makes a link easy to miss in a
+    Chinese paragraph — the underline is the only cue, and Chinese
+    glyphs sit tight enough that it does not read at a glance.
+
+    The accent colour carries the link instead, with a soft underline
+    underneath it. The underline is deliberately faint at rest
+    (32% alpha) and only becomes solid on hover, so a paragraph with
+    several links does not look like a page full of coloured bars.
+
+    The colours are the site's own accent scale rather than literal
+    hex values:
+
+        #0F766E  = accent-700, the brand colour
+        #115E59  = accent-800, one step darker for hover
+
+    The dark mode uses the `.dark` class on `<html>`, not the
+    `prefers-color-scheme` media query — that is what the theme toggle
+    writes, and the reader can override the system preference. A
+    media query here would give dark-mode link colours to a reader who
+    chose the light theme on a dark system, and vice versa.
+
+    The external-link arrow only applies to absolute http(s) URLs.
+    Relative links — to another post, or to a heading inside this one —
+    stay plain, since the arrow would point at the same page.
+  */
+  article :is(p, li, blockquote, dd, figcaption) a {
+    color: var(--color-accent-700);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: rgb(15 118 110 / 0.32);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+    transition:
+      color 0.2s ease,
+      text-decoration-color 0.2s ease;
+  }
+
+  article :is(p, li, blockquote, dd, figcaption) a:hover {
+    color: var(--color-accent-800);
+    text-decoration-color: var(--color-accent-700);
+  }
+
+  article :is(p, li, blockquote, dd, figcaption) a[href^="http"]::after {
+    content: "↗";
+    display: inline-block;
+    margin-left: 2px;
+    font-size: 0.8em;
+    line-height: 1;
+    opacity: 0.65;
+    transition:
+      transform 0.2s ease,
+      opacity 0.2s ease;
+  }
+
+  article :is(p, li, blockquote, dd, figcaption) a[href^="http"]:hover::after {
+    opacity: 1;
+    transform: translate(1px, -1px);
+  }
+
+  .dark article :is(p, li, blockquote, dd, figcaption) a {
+    color: #2dd4bf;
+    text-decoration-color: rgb(45 212 191 / 0.35);
+  }
+
+  .dark article :is(p, li, blockquote, dd, figcaption) a:hover {
+    color: #5eead4;
+    text-decoration-color: #2dd4bf;
+  }
+
+  /*
     Ant Design's vertical rhythm for article content.
 
     Ant Design's Typography component sets its spacing in `em`, so it
