@@ -89,9 +89,19 @@ const { active } = Astro.props;
     >
       {/* ① The site title, which doubles as the "Home" entry. */}
       <div class="flex items-center">
+        {/*
+          No horizontal padding on the link. The title has to line up with
+          the left edge of the content column below it, and the column's
+          first glyph starts exactly at the container's content edge. Any
+          horizontal padding here — `px-1` (3.75px) or `sm:px-1.5` (5.625px)
+          — pushes the title's ink to the right of that edge, and the two
+          then read as misaligned columns. The vertical padding stays: it
+          is what gives the title its click target and keeps the baseline
+          clear of the header's edge.
+        */}
         <a
           href="/"
-          class="group flex items-center gap-x-2 px-1 py-1.5 text-3xl sm:px-1.5"
+          class="group flex items-center gap-x-2 py-1.5 text-3xl"
           aria-current={active === "home" ? "page" : undefined}
         >
           <span class="sr-only">回到首页</span>
