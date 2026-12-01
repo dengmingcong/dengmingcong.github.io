@@ -611,6 +611,69 @@
   }
 
   /*
+    Inline code.
+
+    The typography plugin styles `code` with a colour and a heavier weight,
+    and nothing else — no background, no padding, no rounded corners. It
+    leans on `code::before`/`::after` to add the backticks instead, so by
+    default an inline snippet reads as slightly bolder monospace text with
+    a pair of backticks around it. That is legible, but it does not mark
+    the snippet as code: the backticks are punctuation that has to be
+    read, and they sit far enough from the glyphs to look like they
+    belong to the sentence rather than to the code.
+
+    A background chip is the other convention — the one GitHub and Vercel
+    use — and it marks the code without asking the reader to parse
+    punctuation. The backticks are dropped to make room for it: keeping
+    both would say the same thing twice.
+
+    The weight drops from the plugin's 600 to 500. At 600 a monospace run
+    next to 400-weight Han text reads as shouting; 500 keeps the snippet
+    distinct from the prose without competing with it.
+
+    `:not(pre > code)` excludes the `<code>` inside a fenced block. Astro's
+    highlighter wraps a block as `<pre class="astro-code"><code>`, and
+    without the exclusion the chip would land on the block's own
+    background as well as on every token inside it.
+  */
+  article :where(code):not(:where([class~=not-prose], [class~=not-prose] *)):not(
+      pre > code
+    ) {
+    background-color: rgb(0 0 0 / 0.06);
+    border-radius: 3px;
+    padding: 0.1em 0.3em;
+    font-weight: 500;
+  }
+
+  /*
+    The plugin adds the backticks with `::before` and `::after`. The chip
+    replaces them, so they are switched off here rather than in the rule
+    above — keeping the two concerns apart.
+  */
+  article
+    :where(code):not(:where([class~=not-prose], [class~=not-prose] *)):not(
+      pre > code
+    )::before,
+  article
+    :where(code):not(:where([class~=not-prose], [class~=not-prose] *)):not(
+      pre > code
+    )::after {
+    content: none;
+  }
+
+  /*
+    The dark counterpart of the chip: white at 10%, the mirror of black
+    at 6% in light mode.
+  */
+  .dark
+    article
+    :where(code):not(:where([class~=not-prose], [class~=not-prose] *)):not(
+      pre > code
+    ) {
+    background-color: rgb(255 255 255 / 0.1);
+  }
+
+  /*
     The prose measure.
 
     The typography plugin's `65ch` is sized for Latin characters, where a
