@@ -21,24 +21,35 @@ const { active } = Astro.props;
   <Container>
     {
       /*
-      Three groups, spread apart by `justify-between`:
+      Two zones on a golden-ratio split:
 
-        ① the site title        ② the text links        ③ the icon links
+        ① the site title (38.2%)        ② the navigation (61.8%)
 
-      The split follows flo-bit/blog-template, which puts the title on
-      the left and the navigation on the right. Here the text links and
-      the icon links are separate groups, so the icons (theme, search)
-      sit together at the far right instead of being mixed in with the
-      text.
+      The navigation is a single group of six items — 博客, 标签, 关于,
+      归档, then the theme toggle and the search button. The four text
+      links and the two icons are not separated into sub-groups; they
+      are one row of peers sharing one even spacing.
 
-      The text group carries four entries — Blog, Tags, About and
-      Archives. Archives used to be an icon; a word reads faster than
-      an archive glyph, and the space that frees up in the icon column
-      keeps the right edge from growing.
+      The split is the golden section. The container is a fixed 600px
+      (40rem); after the container padding and the 24px gap between the
+      two zones, the navigation column is 553.5 × 0.618 ≈ 342px.
 
-      The gap between the text items is deliberately tight: flo-bit
-      spreads them 40px apart, which is too airy once a fourth item
-      joins the row and the nav has to share the width with the title.
+      The six items total 168px of content (four 30px Han labels and two
+      24px icons), so the 342px column has 174px of slack, divided into
+      five equal gaps of ≈34.8px. `justify-between` does that division
+      for free — the spacing is equal by construction, so there is no
+      magic number to keep in sync with the font size.
+
+      A word for 归档 rather than an archive glyph: it reads faster, and
+      it keeps the six items the same kind of thing — a clickable target
+      the eye can land on, rather than a mix of words and pictograms.
+
+      Because the group is right-aligned and evenly spaced, the text
+      links sit to the right of the row's centre — the four labels run
+      from x ≈ 235 to ≈ 461 in the 578px content box, so their centre
+      is at ≈ 348 against the row's own centre of ≈ 289. Centring the
+      group instead would have put the labels at 289 and made the nav
+      read as centred rather than right-weighted.
 
       Type size: the nav links are `text-base` (15px), the same as the
       body copy. flo-bit puts them at `text-sm`, but that was measured
@@ -47,30 +58,32 @@ const { active } = Astro.props;
       an afterthought. The site title is `text-lg` (16.875px) to keep the
       hierarchy the size bump would otherwise flatten.
 
-      Weight: the nav links are `font-normal`, not flo-bit's
+      Weight: the nav links are `font-medium`, not flo-bit's
       `font-semibold`. Han characters are dense, and Noto Sans SC's Bold
       needs roughly 18px before its strokes have room to separate — at
       15px the thin horizontal strokes fill in and the glyphs turn into
       grey blobs (「档」's 彐 and 「关」's horizontals are the worst
-      offenders). Regular weight keeps every stroke a pixel wide at this
-      size.
+      offenders). Medium keeps every stroke legible at this size while
+      still reading as a navigation item rather than body copy.
 
       The hierarchy does not suffer: flo-bit kept both the title and the
       nav at semibold and relied on a one-pixel size difference to tell
       them apart, which is hard to see. Here the title is bold and the
-      nav is light, so the two read apart at a glance. The active nav
+      nav is lighter, so the two read apart at a glance. The active nav
       entry is distinguished by colour, not by weight — flo-bit's
       behaviour too.
 
-      Narrow viewports get a second row. The title, four text links and
-      two icons do not fit on one line at 375px, so the icons wrap below
-      and are pushed to the right edge — `ml-auto` on the icon group.
-      Without it they would land under the title on the left, which
-      reads as a mistake rather than a layout.
+      Narrow viewports get a second row. The title and six items do not
+      fit on one line at 375px, so the navigation wraps below the title
+      and is pushed to the right edge — `ml-auto` on the group. Without
+      it the items would land under the title on the left, which reads
+      as a mistake rather than a layout. The golden split only applies
+      from `sm` up; below that the row is a plain two-line flex wrap
+      with the items evenly spaced by `justify-between`.
     */
     }
     <div
-      class="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 sm:gap-x-6"
+      class="flex flex-wrap items-center gap-x-2 gap-y-2 sm:grid sm:grid-cols-[38.2fr_61.8fr] sm:gap-x-6"
     >
       {/* ① The site title, which doubles as the "Home" entry. */}
       <div class="flex items-center">
@@ -91,9 +104,9 @@ const { active } = Astro.props;
         </a>
       </div>
 
-      {/* ② The text links — the sections of the site. */}
+      {/* ② The navigation — six items, evenly spaced. */}
       <nav
-        class="flex items-center gap-x-2.5 gap-y-2 sm:gap-x-5"
+        class="ml-auto flex w-full items-center justify-between gap-x-3 gap-y-2 sm:ml-0 sm:w-auto sm:flex-nowrap"
         aria-label="主导航"
       >
         <HeaderLink
@@ -128,13 +141,8 @@ const { active } = Astro.props;
         >
           归档
         </HeaderLink>
-      </nav>
 
-      {/* ③ The icon links — theme, search. */}
-      <nav
-        class="ml-auto flex items-center gap-x-1 gap-y-2 sm:ml-0 sm:gap-x-3"
-        aria-label="工具导航"
-      >
+        {/* The icon links — theme, search. */}
         {
           /*
           The theme toggle. It used to sit in the footer; flo-bit's
