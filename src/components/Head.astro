@@ -40,22 +40,25 @@ import "@fontsource-variable/fira-code/wght.css";
 /*
   Chinese webfont.
 
-  Both 400 and 600 are shipped. The CJK face is split into ~120
+  400, 500 and 600 are shipped. The CJK face is split into ~120
   frequency-ordered chunks, and each weight carries its own complete
-  set of them, so the two weights together are twice the files — but the
-  `unicode-range` on each chunk means the browser only downloads the
-  ones holding characters actually present on the page. Measured worst
-  case (the longest article): 960KB of fonts, inside the 1MB budget in
-  SC-006.
+  set of them, so the three weights together are three times the files
+  — but the `unicode-range` on each chunk means the browser only
+  downloads the ones holding characters actually present on the page.
+  Measured worst case (the longest article): 951KB of fonts, inside the
+  1MB budget in SC-006.
 
   Shipping the real 600 matters more for Chinese than it does for
   Latin. The browser can fake a bold Latin weight by smearing the
   outline, which reads as bold. A smeared Han glyph instead fills in
   its thin horizontal strokes and turns grey — so a synthesised 600
-  looks *worse* than a real one, not indistinguishable from it. At
-  15px even the real 600 is too dense (see `Header.astro`), which is
-  why the navigation uses regular weight and only the larger headings
-  are bold.
+  looks *worse* than a real one, not indistinguishable from it.
+
+  500 sits between the two: enough weight to give the navigation some
+  presence, not so much that the strokes start to fill in. It has to be
+  shipped explicitly — with only 400 and 600 available, a request for
+  500 lands on the 400 face (verified: the rendered pixels are
+  identical), so `font-medium` would silently be `font-normal`.
 
   The package's own CSS already sets `font-display: swap` and
   `unicode-range`, so the browser only fetches the chunks that contain
@@ -68,6 +71,7 @@ import "@fontsource-variable/fira-code/wght.css";
   than a missing glyph.
 */
 import "@fontsource/noto-sans-sc/400.css";
+import "@fontsource/noto-sans-sc/500.css";
 import "@fontsource/noto-sans-sc/600.css";
 
 interface Props {
