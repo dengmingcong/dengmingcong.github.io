@@ -469,6 +469,121 @@
   }
 
   /*
+    The scroll container around a table.
+
+    `rehypeTableWrapper` wraps every table in a `div.table-wrapper`, so
+    a table wider than the 600px column scrolls inside the wrapper
+    instead of pushing the page sideways.
+
+    The wrapper is focusable (`tabindex="0"`), so it needs a visible
+    focus ring — otherwise a keyboard user scrolling the table has no
+    idea where the focus is.
+
+    The bottom margin replaces the one the table itself would have
+    had, so the spacing below the table is unchanged.
+  */
+  article .table-wrapper {
+    margin-block-end: 1em;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  article .table-wrapper:focus-visible {
+    outline: 2px dashed var(--color-accent-600);
+    outline-offset: 2px;
+  }
+
+  /*
+    Callout boxes.
+
+    `rehype-callouts` turns a `> [!NOTE]` blockquote into this markup:
+
+      <div class="callout" data-callout="note">
+        <div class="callout-title">
+          <div class="callout-title-icon">…</div>
+          <div class="callout-title-text">Note</div>
+        </div>
+        <div class="callout-content">…</div>
+      </div>
+
+    The colours follow the site's own accent scale rather than the
+    plugin's defaults, so a callout reads as part of this site and not
+    as a borrowed widget. The icon comes from the plugin (it ships the
+    SVG); only the box is restyled here.
+
+    The dark mode uses the `.dark` class on `<html>`, matching the rest
+    of the site — the plugin's own stylesheet keys off the same class.
+  */
+  article .callout {
+    --callout-color: var(--color-accent-600);
+    --callout-bg: var(--color-accent-50);
+
+    margin-block: 1em;
+    padding: 0.75rem 1rem;
+    border-left: 3px solid var(--callout-color);
+    border-radius: 0 0.25rem 0.25rem 0;
+    background-color: var(--callout-bg);
+    color: rgb(0 0 0 / 0.88);
+  }
+
+  .dark article .callout {
+    --callout-color: var(--color-accent-400);
+    --callout-bg: rgb(11 83 77 / 0.18);
+
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  article .callout[data-callout="tip"],
+  article .callout[data-callout="important"] {
+    --callout-color: var(--color-accent-700);
+    --callout-bg: var(--color-accent-100);
+  }
+
+  .dark article .callout[data-callout="tip"],
+  .dark article .callout[data-callout="important"] {
+    --callout-color: var(--color-accent-300);
+    --callout-bg: rgb(11 83 77 / 0.28);
+  }
+
+  article .callout[data-callout="warning"],
+  article .callout[data-callout="caution"] {
+    --callout-color: #b45309;
+    --callout-bg: #fffbeb;
+  }
+
+  .dark article .callout[data-callout="warning"],
+  .dark article .callout[data-callout="caution"] {
+    --callout-color: #fbbf24;
+    --callout-bg: rgb(120 53 15 / 0.25);
+  }
+
+  article .callout-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: var(--callout-color);
+  }
+
+  article .callout-title-icon {
+    display: flex;
+    align-items: center;
+  }
+
+  article .callout-title-icon svg {
+    width: 1em;
+    height: 1em;
+  }
+
+  article .callout-content > :is(p, ul, ol) {
+    margin-block: 0.5em 0;
+  }
+
+  article .callout-content > :last-child {
+    margin-block-end: 0;
+  }
+
+  /*
     The article title is not part of the prose flow the way the other
     headings are: it sits in the page's own header block, right under
     the date row, and the spacing above it is set by that block's
@@ -666,14 +781,6 @@
 
 .animate.show {
   @apply translate-y-0 opacity-100;
-}
-
-html #back-to-top {
-  @apply pointer-events-none opacity-0;
-}
-
-html.scrolled #back-to-top {
-  @apply pointer-events-auto opacity-100;
 }
 
 /* shiki config */

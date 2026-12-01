@@ -10,7 +10,7 @@
 
 ### `blog`（唯一的集合）
 
-**位置**：`src/content/blog/<slug>/index.md`（或 `index.mdx`）
+**位置**：`src/content/blog/<slug>.md`（或 `<slug>.mdx`）
 **加载器**：`glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' })`
 
 **前置元数据 Schema**（Zod）：
@@ -200,7 +200,7 @@ AstroPaper 是顶栏一个切换按钮。本站按 flo-bit 的做法收成顶栏
 ## 数据流
 
 ```text
-src/content/blog/<slug>/index.md
+src/content/blog/<slug>.md
         │  glob loader
         ▼
   CollectionEntry<"blog">

@@ -2,11 +2,30 @@ import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
+import { unified } from "@astrojs/markdown-remark";
+import rehypeCallouts from "rehype-callouts";
 import {
   transformerNotationDiff,
   transformerNotationHighlight,
   transformerNotationWordHighlight,
 } from "@shikijs/transformers";
+import { rehypeTableWrapper } from "./src/utils/rehypeTableWrapper";
+
+/*
+  The callout titles are Chinese — the plugin's built-in ones are English
+  ("Note", "Warning"), which would be the only English on the page in an
+  otherwise Chinese article.
+
+  Only the words are replaced: the plugin merges these over the GitHub
+  theme's configuration, so the icons stay the ones it ships.
+*/
+const CALLOUT_TITLES = {
+  note: "提示",
+  tip: "技巧",
+  important: "重要",
+  warning: "警告",
+  caution: "注意",
+};
 
 export default defineConfig({
   site: "https://dengmingcong.github.io/",
@@ -15,8 +34,40 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
   markdown: {
-    // Astro 7 defaults to the Sätteri Markdown pipeline. Astro Micro uses no
-    // remark/rehype plugins, so nothing has to be ported over from AstroPaper.
+    /*
+      The `unified` processor rather than Astro 7's default Sätteri.
+
+      Sätteri has its own plugin API, which the standard rehype plugins do
+      not speak — `rehype-callouts` and every other remark/rehype plugin
+      published on npm are unified transformers. Astro still ships
+      `@astrojs/markdown-remark`, so the unified pipeline is available; it
+      is simply not the default any more.
+
+      Two plugins run here:
+
+        rehypeCallouts      turns `> [!NOTE]` blockquotes into callout
+                            boxes with an icon and a title
+        rehypeTableWrapper  wraps every table in a scrollable container
+                            so a wide table scrolls inside the article
+                            instead of pushing the page sideways
+    */
+    processor: unified({
+      rehypePlugins: [
+        [
+          rehypeCallouts,
+          {
+            theme: "github",
+            callouts: Object.fromEntries(
+              Object.entries(CALLOUT_TITLES).map(([type, title]) => [
+                type,
+                { title },
+              ])
+            ),
+          },
+        ],
+        rehypeTableWrapper,
+      ],
+    }),
     shikiConfig: {
       theme: "css-variables",
       transformers: [

@@ -52,7 +52,7 @@ src/
 ├── components/       # UI 组件
 ├── consts.ts         # ← 站点配置主入口（SITE / HOME / BLOG / SOCIALS）
 ├── content/
-│   ├── blog/         # 文章，一篇一个目录，内含 index.md
+│   ├── blog/         # 文章，一篇一个 .md 文件（文件名即 slug）
 │   └── info/         # 独立页面（about.mdx / intro.mdx）
 ├── content.config.ts # 内容集合 schema
 ├── layouts/          # 页面布局（Layout / PostLayout）
@@ -107,9 +107,9 @@ export const SOCIALS: Socials = [
 
 ## 写文章
 
-在 `src/content/blog/<slug>/` 下新建 `index.md` 或 `index.mdx`，目录名即 URL slug。
+在 `src/content/blog/` 下新建 `<slug>.md` 或 `<slug>.mdx`，文件名即 URL slug。
 
-> 内容目录与 URL 一一对应：`src/content/blog/hello-world/index.md` → `/blog/hello-world/`
+> 文件名与 URL 一一对应：`src/content/blog/hello-world.md` → `/blog/hello-world/`
 
 ```markdown
 ---
@@ -128,7 +128,7 @@ draft: false # true 则不进入生产构建
 
 schema 定义在 `src/content.config.ts`，用 Zod 校验。
 
-**`blog` 集合**（`src/content/blog/<slug>/index.md`）
+**`blog` 集合**（`src/content/blog/<slug>.md`）
 
 | 字段          | 类型                      | 必填 | 用途                                      |
 | ------------- | ------------------------- | ---- | ----------------------------------------- |
@@ -205,6 +205,39 @@ Invalid input: expected string, received undefined
 
 目录由文章里的 `h2` / `h3` 自动生成，层级结构与正文标题一一对应。
 高亮逻辑在 `src/components/TableOfContents.astro` 的脚本里。
+
+「回到顶部」按钮在目录面板的底部 —— 目录是页面上唯一知道读者读到哪儿的
+东西，把按钮放在它读完一节时目光所在的位置，比放在页脚更顺手。
+
+### 正文组件
+
+正文里可以用两种专门的组件。完整示例见
+[正文组件示例：提示框与表格](/blog/body-components-example/)。
+
+**提示框**用引用块加 `[!类型]` 标记：
+
+```markdown
+> [!NOTE]
+> 提示框的内容。
+```
+
+五种类型，标题是中文：
+
+| 标记           | 标题 |
+| -------------- | ---- |
+| `[!NOTE]`      | 提示 |
+| `[!TIP]`       | 技巧 |
+| `[!IMPORTANT]` | 重要 |
+| `[!WARNING]`   | 警告 |
+| `[!CAUTION]`   | 注意 |
+
+**表格**是标准 Markdown 表格，不需要特殊写法。每个表格会被包进一个可横向
+滚动的容器，所以宽表格在窄屏上滚动的是表格本身，不会把整页撑出横向滚动条。
+
+> 两者都由 Markdown 插件生成：`rehype-callouts` 与
+> `src/utils/rehypeTableWrapper.ts`。因为用的是 unified 插件，
+> `astro.config.ts` 的 `markdown.processor` 从 Astro 7 默认的 Sätteri
+> 换成了 `unified()`（见该文件的注释）。
 
 ## 明暗主题
 

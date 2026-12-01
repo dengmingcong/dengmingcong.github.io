@@ -262,8 +262,10 @@ AstroPaper 特性，按 FR-005 不移植。Astro Micro 不使用任何 remark/re
 ## 决策 5：内容集合与路由
 
 **决策**：
-- 内容目录 `src/content/posts/` → `src/content/blog/`，每篇文章一个子目录
-  （Micro 的约定：`blog/<name>/index.md`）。
+- 内容目录 `src/content/posts/` → `src/content/blog/`，一篇文章一个文件
+  （`blog/<slug>.md`）。最初沿用 Micro 的 `blog/<name>/index.md` 约定，
+  后改为扁平文件 —— 一篇文章一个只装一个 `index.md` 的目录是多余的，
+  而文件名已经能表达同样的 slug。URL 不受影响，仍是 `/blog/<slug>/`。
 - 前置元数据 `pubDatetime` → `date`；`draft` / `tags` 保留；
   `featured` / `ogImage` 随动态 OG 图一并移除。
 - 路由 `src/pages/posts/[...slug]/index.astro` → `src/pages/blog/[...id].astro`。

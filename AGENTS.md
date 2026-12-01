@@ -17,7 +17,7 @@ social links or page descriptions.
 The interface is in Chinese, as is the article content under `src/content/blog/`.
 Both should stay that way. Proper nouns — GitHub, RSS, Astro, Python, Markdown
 and the like — keep their English spelling. Article URLs are `/blog/<slug>/`,
-matching the content directory.
+matching the article's file name.
 
 ## Project layout
 
@@ -26,7 +26,7 @@ src/
 ├── components/     # UI components (Astro Micro based)
 ├── consts.ts       # SITE / HOME / BLOG / SOCIALS
 ├── content/
-│   ├── blog/       # articles — one folder per article, index.md inside
+│   ├── blog/       # articles — one file per article, `<slug>.md`
 │   └── info/       # about page
 ├── content.config.ts  # the `blog` collection schema
 ├── layouts/        # Layout.astro, PostLayout.astro
