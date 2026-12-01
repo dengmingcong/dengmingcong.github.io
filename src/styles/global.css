@@ -176,11 +176,65 @@
   button:not(:disabled) {
     cursor: pointer;
   }
+
+  /*
+    The scrollbar.
+
+    The default scrollbar draws a visible track down the right edge of
+    every page. On a page long enough to scroll that is fine, but on a
+    page that fits the viewport it advertises a scrollbar that does
+    nothing — the reader sees a track, drags it, and nothing moves.
+
+    A transparent track removes that. What is left is the thumb, and
+    the thumb only appears when there is something to scroll, so a short
+    page shows no trace of a scrollbar at all.
+
+    The thumb is a neutral grey in both themes: light enough to recede
+    against the light background, dark enough to stay legible against
+    the dark one. The dark-mode grey is lighter than the light-mode one
+    for the same reason the background inverts — a grey that reads as
+    "recessed" on white reads as "raised" on black.
+
+    The rule is on `*` rather than on the root because the page has
+    scrollable regions of its own — the code blocks and the tables —
+    and their scrollbars should look like the page's.
+  */
+  * {
+    scrollbar-width: auto;
+    scrollbar-color: rgb(160 160 160 / 0.45) transparent;
+  }
+
+  .dark * {
+    scrollbar-color: rgb(160 160 160 / 0.5) transparent;
+  }
 }
 
 @layer utilities {
   html {
-    overflow-y: auto;
+    /*
+      `scrollbar-gutter: stable` reserves the scrollbar's slot on every
+      page, whether the page overflows or not.
+
+      The scrollbar takes 15px out of the viewport when it appears, and
+      the centred container measures itself against `clientWidth` — the
+      width without the scrollbar. A page that fits the viewport
+      therefore centres the container 7.5px further right than one that
+      overflows, and the whole column jumps sideways as the reader moves
+      between the two. Reserving the slot unconditionally makes
+      `clientWidth` the same on every page, so the column stands still.
+
+      Astro Paper solves the same problem with `overflow-y: scroll` on
+      the same element. The gutter is the better tool here: it reserves
+      the space without forcing the scrollbar to be drawn, so a page
+      that needs no scrolling gives no hint that a scrollbar could have
+      been there. `overflow-y: scroll` would put a permanent track down
+      the right edge of every short page.
+
+      The gutter only covers the space, not the drawing. The scrollbar
+      itself is styled below — with a transparent track it leaves no
+      trace on a page that has nothing to scroll.
+    */
+    scrollbar-gutter: stable;
     color-scheme: light;
     /*
       Reserve room for the fixed header when jumping to an anchor.
