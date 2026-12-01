@@ -50,40 +50,42 @@ const { Content, headings } = await render(post);
   active="blog"
 >
   <PostLayout>
-    <div class="animate">
-      <BackToPrevious href="/blog/">返回博客</BackToPrevious>
-    </div>
-    <div class="my-10 space-y-3">
-      <div
-        class="animate flex flex-col items-center gap-4 text-xs md:flex-row md:items-center"
-      >
-        <div class="font-base shrink-0">
-          <FormattedDate date={post.data.date} />
-        </div>
-        {
-          post.body && (
-            <div class="font-base flex shrink-0 items-center gap-4">
-              <span class="leading-4 max-[47.99rem]:hidden">&bull;</span>
-              <span>{readingTime(post.body)}</span>
-            </div>
-          )
-        }
-        {
-          post.data.tags && post.data.tags.length > 0 && (
-            <div class="flex flex-wrap gap-2">
-              {post.data.tags.map(tag => (
-                <Tag tag={tag} />
-              ))}
-            </div>
-          )
-        }
+    <Fragment slot="header">
+      <div class="animate">
+        <BackToPrevious href="/blog/">返回博客</BackToPrevious>
       </div>
-      <h1
-        class="animate text-3xl font-semibold text-black/88 dark:text-white/85"
-      >
-        {post.data.title}
-      </h1>
-    </div>
+      <div class="my-10 space-y-3">
+        <div
+          class="animate flex flex-col items-center gap-4 text-xs md:flex-row md:items-center"
+        >
+          <div class="font-base shrink-0">
+            <FormattedDate date={post.data.date} />
+          </div>
+          {
+            post.body && (
+              <div class="font-base flex shrink-0 items-center gap-4">
+                <span class="leading-4 max-[47.99rem]:hidden">&bull;</span>
+                <span>{readingTime(post.body)}</span>
+              </div>
+            )
+          }
+          {
+            post.data.tags && post.data.tags.length > 0 && (
+              <div class="flex flex-wrap gap-2">
+                {post.data.tags.map(tag => (
+                  <Tag tag={tag} />
+                ))}
+              </div>
+            )
+          }
+        </div>
+        <h1
+          class="animate text-3xl font-semibold text-black/88 dark:text-white/85"
+        >
+          {post.data.title}
+        </h1>
+      </div>
+    </Fragment>
 
     <Content />
     <div class="mt-24">

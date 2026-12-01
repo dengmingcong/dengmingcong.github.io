@@ -498,8 +498,8 @@
     --toc-edge   the margin left at the right edge of the viewport
 
   Below 80rem there is not enough room beside a 40rem column, so the
-  table of contents moves above the article (see
-  `TableOfContentsCollapsible.astro`).
+  table of contents moves into the article's flow, below the article's
+  own header (see `TableOfContentsCollapsible.astro`).
 */
 .toc-floating {
   display: none;

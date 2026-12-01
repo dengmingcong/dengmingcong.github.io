@@ -18,10 +18,14 @@ const { headings } = Astro.props;
   headings.length > 0 && (
     /*
       Narrow viewports get the table of contents as a collapsible block
-      above the article. It must not sit beside the prose — that would
-      squeeze the reading measure — so it lives in its own row above the
-      article, which is what `PostLayout.astro` renders via the
+      inside the article's header. It must not sit beside the prose —
+      that would squeeze the reading measure — so it lives in its own
+      row in the flow, which is what `PostLayout.astro` renders via the
       `toc-collapsible` slot.
+
+      It sits below the back link and the article title, so the reader
+      arrives at the table of contents after the article's own header
+      rather than at the very top of the page.
 
       The visibility is handled by the wrapper in `PostLayout.astro`,
       which hides it from 80rem up, where the floating version takes

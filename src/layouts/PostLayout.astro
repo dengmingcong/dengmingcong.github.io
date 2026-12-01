@@ -26,22 +26,6 @@ import Container from "@components/Container.astro";
 <Container>
   {
     /*
-    The collapsible table of contents for narrow viewports. It sits above
-    the article and takes no room on wide screens, where the floating
-    version takes over.
-
-    The floating version appears at 80rem (1280px), so the collapsible
-    one has to stay visible right up to that width — otherwise there
-    would be a band between 64rem and 80rem with no table of contents at
-    all.
-  */
-  }
-  <div class="mb-8 min-[80rem]:hidden">
-    <slot name="toc-collapsible" />
-  </div>
-
-  {
-    /*
     The prose column is centred.
 
     The article is the positioning context for the table of contents:
@@ -55,6 +39,29 @@ import Container from "@components/Container.astro";
   }
   <div class="relative mx-auto max-w-(--breakpoint-sm)">
     <article class="animate relative min-w-0">
+      {
+        /*
+        The page's own header — the back link and the article title —
+        comes first, then the collapsible table of contents.
+
+        The order matters on narrow viewports. There is no room beside
+        a 40rem column below 80rem (1280px), so the table of contents
+        moves into the article's flow. Putting it above the back link
+        would have it float at the very top of the page, disconnected
+        from the article it describes; below the back link it reads as
+        part of the article's header, which is where the reader looks
+        for it after tapping through from the blog list.
+
+        The wrapper hides the table of contents from 80rem up, where the
+        floating version takes over.
+      */
+      }
+      <slot name="header" />
+
+      <div class="mb-8 min-[80rem]:hidden">
+        <slot name="toc-collapsible" />
+      </div>
+
       <slot />
     </article>
     <slot name="aside" />
