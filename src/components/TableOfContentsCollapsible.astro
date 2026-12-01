@@ -36,7 +36,11 @@ const { headings } = Astro.props;
         目录
       </summary>
       <div class="px-3 py-3">
-        <TableOfContents headings={headings} showTitle={false} />
+        <TableOfContents
+          headings={headings}
+          showTitle={false}
+          showBackToTop={false}
+        />
       </div>
     </details>
   )

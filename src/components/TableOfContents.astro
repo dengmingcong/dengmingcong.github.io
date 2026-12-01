@@ -38,9 +38,25 @@ type Props = {
     mistake.
   */
   showTitle?: boolean;
+  /*
+    Whether to show the back-to-top button.
+
+    Only the floating sidebar has it. There the table of contents is
+    a column beside the text that stays in view for the whole length
+    of the page, so a button at its end is always within reach, and it
+    tells the reader who has just finished a section that they can get
+    back to the top.
+
+    The collapsible block is not like that. It is folded away by
+    default and opens in the article's header, at the top of the page;
+    a button at the bottom of it would be a long way down the article
+    to get to the top of the article. On a phone the reader can simply
+    scroll back.
+  */
+  showBackToTop?: boolean;
 };
 
-const { headings, showTitle = true } = Astro.props;
+const { headings, showTitle = true, showBackToTop = true } = Astro.props;
 
 /*
   Build a two-level tree: `h2` entries are top level, everything deeper
@@ -100,9 +116,11 @@ const toc = buildToc(headings);
       scrolls on its own, and a button outside it would be pinned to the
       panel while the list moved under it.
       */}
-      <div class="mt-4 border-t border-black/10 pt-3 dark:border-white/15">
-        <BackToTop />
-      </div>
+      {showBackToTop && (
+        <div class="mt-4 border-t border-black/10 pt-3 dark:border-white/15">
+          <BackToTop />
+        </div>
+      )}
     </nav>
   )
 }
