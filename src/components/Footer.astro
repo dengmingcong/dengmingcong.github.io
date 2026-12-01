@@ -1,7 +1,6 @@
 ---
 import Container from "@components/Container.astro";
 import { SITE, SOCIALS } from "@consts";
-import BackToTop from "@components/BackToTop.astro";
 import SocialIcon from "@components/SocialIcon.astro";
 
 /*
@@ -15,16 +14,15 @@ const socials = SOCIALS.filter(social => ICON_NAMES.includes(social.NAME));
 
 <footer class="animate">
   <Container>
-    <div class="relative">
-      <div class="absolute -top-12 right-0">
-        <BackToTop />
-      </div>
-    </div>
     {
       /*
       The copyright sits on the left and the contact icons on the right,
       which is flo-bit/blog-template's footer layout. The theme toggle
       used to be a third group here; it lives in the header now.
+
+      The back-to-top button used to sit above the copyright line, too.
+      It lives at the bottom of the table of contents now — see
+      `TableOfContents.astro`.
     */
     }
     <div class="flex items-center justify-between">

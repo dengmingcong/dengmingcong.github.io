@@ -1,5 +1,6 @@
 ---
 import TableOfContentsHeading from "./TableOfContentsHeading.astro";
+import BackToTop from "./BackToTop.astro";
 
 /*
   Table of contents.
@@ -73,6 +74,23 @@ const toc = buildToc(headings);
           <TableOfContentsHeading heading={heading} />
         ))}
       </ul>
+      {/*
+      The back-to-top button sits at the bottom of the table of contents.
+
+      It used to live in the footer, above the copyright line. The table
+      of contents is the only thing in the page that knows where the
+      reader is — it tracks the scroll position — so putting the button
+      at its end means the reader who has just finished a section sees
+      it exactly where they are looking.
+
+      It is inside the table of contents rather than after it so that the
+      two scroll together when the list is long: the list is capped and
+      scrolls on its own, and a button outside it would be pinned to the
+      panel while the list moved under it.
+      */}
+      <div class="mt-4 border-t border-black/10 pt-3 dark:border-white/15">
+        <BackToTop />
+      </div>
     </nav>
   )
 }
