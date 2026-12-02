@@ -1093,6 +1093,15 @@
 */
 .toc-mobile {
   /*
+    The width of the hairline on each of the bar's edges.
+
+    The panel that drops from the bar has to start below the bottom
+    one, or it would cover it — the panel is opaque, and it is drawn
+    after the bar's own border.
+  */
+  --toc-mobile-edge: 1px;
+
+  /*
     The bar sits directly under the fixed site header.
 
     The header's height is not a constant: its layout wraps to a
@@ -1107,10 +1116,6 @@
     and the bar would sit at a fixed offset that does not match the
     header. The fallback lives in the `top` declaration instead, where
     it only applies when the script has not run yet.
-
-    The bar is below the header in the stacking order — `z-index: 45`
-    against the header's 50 — so that the header's blurred background
-    covers the top edge of the bar where the two meet.
   */
   position: fixed;
   top: var(--toc-mobile-header-bottom, 7.1rem);
@@ -1118,14 +1123,29 @@
   z-index: 45;
 
   /*
-    The bar is full-bleed, but its content is not: the row inside it
-    carries the same column as the prose (see `.toc-mobile__row`).
+    The bar is opaque, not glass.
+
+    The header above it is frosted glass, and a frosted bar under it
+    could not be made to match: two `backdrop-filter` layers each
+    sample the page behind them, and where they meet the upper one
+    samples the lower one's already blurred output. The seam is
+    blurred twice on one side and once on the other, and the
+    difference shows as a line across the screen — measured at the
+    seam, five levels of brightness and a third of the contrast
+    between the two.
+
+    So the bar does not pretend to be glass. It is a solid strip, and
+    a hairline on each of its edges says where it begins and ends.
+    A drawn line is a deliberate boundary; a change of material in
+    the middle of a stack of two is not.
   */
-  border-bottom: 1px solid var(--color-neutral-200);
+  border-top: var(--toc-mobile-edge) solid var(--color-neutral-200);
+  border-bottom: var(--toc-mobile-edge) solid var(--color-neutral-200);
   background-color: var(--color-neutral-100);
 }
 
 .dark .toc-mobile {
+  border-top-color: var(--color-neutral-700);
   border-bottom-color: var(--color-neutral-700);
   background-color: var(--color-neutral-900);
 }
@@ -1274,7 +1294,16 @@
 */
 .toc-mobile__dropdown {
   position: absolute;
-  top: 100%;
+  /*
+    Below the bar's bottom hairline.
+
+    The bar's border is drawn at the edge of its box, and the panel
+    is a child of the bar — so a panel that started at the padding
+    box's bottom would sit on top of that border and hide it. The
+    bar's own line is what separates it from the panel, so the panel
+    starts one hairline lower.
+  */
+  top: calc(100% + var(--toc-mobile-edge, 1px));
   inset-inline: 0;
   z-index: 1;
 
