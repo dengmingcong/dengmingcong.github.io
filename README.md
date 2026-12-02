@@ -4,7 +4,7 @@
 
 ## 文档
 
-- [技术栈](docs/architecture.md) - 博客的技术栈。
+- [技术栈](docs/architecture.md) - 主题模板及样式借鉴。
 - [本地开发](docs/development.md) - 环境准备、命令、构建流程、代码风格
 - [站点配置](docs/configuration.md) - `src/consts.ts`、界面语言与文案约定
 - [写文章](docs/content.md) - frontmatter 字段、草稿、标签、目录、正文组件
