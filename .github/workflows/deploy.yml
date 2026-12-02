@@ -36,6 +36,12 @@ jobs:
           PUBLIC_GISCUS_REPO_ID: ${{ vars.PUBLIC_GISCUS_REPO_ID }}
           PUBLIC_GISCUS_CATEGORY: ${{ vars.PUBLIC_GISCUS_CATEGORY }}
           PUBLIC_GISCUS_CATEGORY_ID: ${{ vars.PUBLIC_GISCUS_CATEGORY_ID }}
+          # The Umami website id. Same arrangement as the Giscus
+          # credentials above: not a secret, and it lives in the
+          # repository's Actions variables rather than in the source,
+          # so that pointing the site at a different Umami website is
+          # a settings change rather than a commit.
+          PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.PUBLIC_UMAMI_WEBSITE_ID }}
         with:
           # The Astro project lives at the repository root.
           path: .

@@ -1,0 +1,43 @@
+---
+/*
+  Umami — the numbers behind the traffic.
+
+  A cookieless tracker: it reports page views, the referrer they
+  came from and the country they came from, and it keeps no cookie,
+  no local storage and no identifier of any kind. It is the only
+  thing on the site that leaves the reader's browser, so it is
+  loaded as late as the page allows and asked to do as little as
+  possible.
+
+  Two conditions have to hold for the tracker to run at all.
+
+    The build is a production one. A local build reports from
+    `localhost`, which Umami's server rejects anyway — a website
+    only accepts events from the domain it was registered with — but
+    the request would still leave the machine and its failure would
+    sit in the console of every local page load.
+
+    The website id is set. The same rule Giscus follows: a missing
+    credential means the feature is not there, and the build still
+    succeeds.
+
+  The id is not a secret. The tracker reads it from the page source,
+  so anyone can see it — it says which website an event belongs to,
+  and the tracker refuses to record events for a domain the website
+  was not registered with.
+*/
+const { PUBLIC_UMAMI_WEBSITE_ID } = import.meta.env;
+
+const isEnabled = import.meta.env.PROD && Boolean(PUBLIC_UMAMI_WEBSITE_ID);
+---
+
+{
+  isEnabled && (
+    <script
+      is:inline
+      defer
+      src="https://cloud.umami.is/script.js"
+      data-website-id={PUBLIC_UMAMI_WEBSITE_ID}
+    />
+  )
+}

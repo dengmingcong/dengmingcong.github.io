@@ -3,6 +3,7 @@ import Head from "@components/Head.astro";
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
 import Pagefind from "@components/PageFind.astro";
+import Analytics from "@components/Analytics.astro";
 import { SITE } from "@consts";
 
 type Props = {
@@ -19,6 +20,7 @@ const { title, description, active } = Astro.props;
 <html lang="zh-CN">
   <head>
     <Head title={`${title} | ${SITE.TITLE}`} description={description} />
+    <Analytics />
   </head>
   <body>
     <noscript>
