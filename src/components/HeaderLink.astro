@@ -18,6 +18,15 @@ const { href, class: className, active = false, ...props } = Astro.props;
 
   flo-bit's inactive links carry no hover colour change of their own — a
   hover state comes from the caller's `class` prop when one is needed.
+
+  The `hover:bg-black/5` that marks a link as a control comes from the
+  caller too, for the same reason. It is deliberately a background and
+  not a colour change: a background gives the label the look of a
+  clickable surface, which is what separates an interface label from
+  running text, and unlike a colour change it costs the link nothing in
+  width. That matters here — the nav is laid out with
+  `justify-between`, so any change in an item's width moves every item
+  after it.
 */
 }
 <a

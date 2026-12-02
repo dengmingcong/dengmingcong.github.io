@@ -51,29 +51,48 @@ const { active } = Astro.props;
       group instead would have put the labels at 289 and made the nav
       read as centred rather than right-weighted.
 
-      Type size: the nav links are `text-base` (15px), the same as the
-      body copy. flo-bit puts them at `text-sm`, but that was measured
+      Type size: the nav links are `text-[14px]`, a shade under the body
+      copy at 15px. flo-bit puts them at `text-sm`, but that was measured
       against a 16px root; here the root is 15px, so `text-sm` lands at
       13.125px — smaller than the body text and small enough to read as
       an afterthought. The site title is `text-lg` (16.875px) to keep the
       hierarchy the size bump would otherwise flatten.
 
-      Weight: the nav links are `font-normal`, not flo-bit's
-      `font-semibold`. Han characters are dense, and Noto Sans SC's Bold
+      The nav was 15px — the same size as the body copy — until the
+      header's own edge was given a hairline and the nav was moved off
+      the body copy's type scale. A nav set in the same size *and*
+      weight as the prose it sits above is hard to read as navigation:
+      the eye has nothing but position to tell the two apart. A size a
+      step below the body, plus the tracking below, gives the row its
+      own voice without making it loud.
+
+      Tracking: `tracking-[0.08em]`. Han characters fill their em box —
+      the ink reaches about 0.86em — and they are far denser than Latin
+      letters, so two of them in a row read as a block. Opening the
+      space between the characters is what separates them. The sign has
+      to be positive for Han: a Latin nav would take a *negative*
+      tracking (-0.01em) to look tidy, and applying that here would
+      close the characters up further. The site already uses
+      `tracking-[0.06em]` on the date row, which mixes Latin digits with
+      Han 年月日; the two belong to the same typographic voice.
+
+      Weight: the nav links are `font-medium` (500). Noto Sans SC's Bold
       needs roughly 18px before its strokes have room to separate — at
       15px the thin horizontal strokes fill in and the glyphs turn into
       grey blobs (「档」's 彐 and 「关」's horizontals are the worst
-      offenders). Regular weight keeps every stroke a pixel wide at this
-      size. Medium was tried and rejected: it thickens the horizontal
-      strokes just enough to start closing up at 15px, without buying
-      any extra weight in the hierarchy.
+      offenders). Medium is the step that still fits: enough weight to
+      read as an interface label, not so much that the strokes close up.
+      And the site already ships the real 500 face (see `Head.astro`) —
+      the font files are paid for either way, so it is used here rather
+      than left on the shelf.
 
-      The hierarchy does not suffer: flo-bit kept both the title and the
-      nav at semibold and relied on a one-pixel size difference to tell
-      them apart, which is hard to see. Here the title is bold and the
-      nav is regular, so the two read apart at a glance. The active nav
-      entry is distinguished by colour, not by weight — flo-bit's
-      behaviour too.
+      The active nav entry is distinguished by colour, not by weight.
+      A pill behind the active label was tried and dropped: the nav is
+      laid out with `justify-between`, so an active item that grew by
+      the pill's padding shifted the whole row sideways on every
+      navigation. The colour alone is enough of a signal, and the
+      `hover` background — which does not change the link's width —
+      carries the "this is a control" cue.
 
       Narrow viewports get a second row. The title and six items do not
       fit on one line at 375px, so the navigation wraps below the title
@@ -127,7 +146,7 @@ const { active } = Astro.props;
           href="/blog"
           active={active === "blog"}
           aria-current={active === "blog" ? "page" : undefined}
-          class="text-base leading-[1.5714] font-normal"
+          class="rounded-sm px-1.5 py-1 text-[14px] leading-[1.5714] font-medium tracking-[0.08em] transition-colors duration-300 ease-in-out hover:bg-black/5 dark:hover:bg-white/5"
         >
           博客
         </HeaderLink>
@@ -135,7 +154,7 @@ const { active } = Astro.props;
           href="/tags"
           active={active === "tags"}
           aria-current={active === "tags" ? "page" : undefined}
-          class="text-base leading-[1.5714] font-normal"
+          class="rounded-sm px-1.5 py-1 text-[14px] leading-[1.5714] font-medium tracking-[0.08em] transition-colors duration-300 ease-in-out hover:bg-black/5 dark:hover:bg-white/5"
         >
           标签
         </HeaderLink>
@@ -143,7 +162,7 @@ const { active } = Astro.props;
           href="/about"
           active={active === "about"}
           aria-current={active === "about" ? "page" : undefined}
-          class="text-base leading-[1.5714] font-normal"
+          class="rounded-sm px-1.5 py-1 text-[14px] leading-[1.5714] font-medium tracking-[0.08em] transition-colors duration-300 ease-in-out hover:bg-black/5 dark:hover:bg-white/5"
         >
           关于
         </HeaderLink>
@@ -151,7 +170,7 @@ const { active } = Astro.props;
           href="/archives"
           active={active === "archive"}
           aria-current={active === "archive" ? "page" : undefined}
-          class="text-base leading-[1.5714] font-normal"
+          class="rounded-sm px-1.5 py-1 text-[14px] leading-[1.5714] font-medium tracking-[0.08em] transition-colors duration-300 ease-in-out hover:bg-black/5 dark:hover:bg-white/5"
         >
           归档
         </HeaderLink>

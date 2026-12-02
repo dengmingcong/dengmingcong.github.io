@@ -239,8 +239,11 @@
     /*
       Reserve room for the fixed header when jumping to an anchor.
 
-      The header is `py-6` plus one line of text, which measures 82.5px
-      (5.5rem) at this root size.
+      The header is `py-6` (22.5px either side) plus a 37.5px content
+      row plus a 1px border, which measures 83.5px at this root size.
+      The scroll padding has to clear it, so it is 6rem (90px) — a
+      little under 7px of clearance.
+
       `scroll-padding-top` is applied on the root so it applies to every
       scroll-into-view — anchor links, `focus()` calls and `scrollTo` —
       rather than only to elements that opt in with `scroll-margin-top`.
@@ -344,14 +347,59 @@
     font-synthesis-style: none;
   }
 
+  /*
+    The site header.
+
+    A fixed bar across the top of the viewport, frosted so the page
+    shows through it. Two things mark it off from the article below:
+
+      - the hairline along its bottom edge, and
+      - the space between it and the first line of the article.
+
+    The hairline is the "horizon". The header's background is
+    translucent (75% of the page colour) and blurred, which on a page
+    whose own background is the same colour means the bar and the
+    article share a background — nothing about the surface says "this
+    is chrome". A single 1px line does: it draws the boundary that the
+    translucency deliberately hides.
+
+    It is drawn in the border colour rather than a literal black, so
+    that the alpha blends with whatever is behind it — the page
+    background, or the blurred text scrolling underneath. That is what
+    keeps it from reading as a rule laid over the content.
+
+    The header is `fixed`, so the space below it is not the header's
+    margin but `main`'s top padding (see below).
+  */
   header {
     @apply fixed top-0 right-0 left-0 z-50 py-6;
+    @apply border-b border-black/6 dark:border-white/8;
     @apply bg-neutral-100/75 dark:bg-neutral-900/75;
     @apply saturate-200 backdrop-blur-xs;
   }
 
+  /*
+    The space above the article.
+
+    `main`'s top padding is the site's spacing below the fixed header,
+    and it is the only thing separating the nav from the first line of
+    the article. It used to be 8rem (120px), which left a 36px gap
+    under the header — close enough that the article's first line read
+    as part of the header row rather than as the start of the post.
+
+    11rem (165px) takes that gap to 81px against the desktop header.
+    The nav's own contents are close together, and the article is far
+    away from them, so the two read as separate blocks by proximity
+    alone — the Gestalt principle of common region, working on spacing
+    rather than on a drawn box.
+
+    On a narrow viewport the header is taller — the nav wraps to a
+    second row, so it measures 120px — and this padding is what
+    separates the article from it. Article pages override it below,
+    because they have to clear the table of contents bar as well.
+  */
   main {
-    @apply flex-1 py-32;
+    @apply flex-1 py-44;
   }
 
   /*
@@ -374,18 +422,24 @@
       The article starts below the fixed stack.
 
       The space is put on `main`, not on the article. `main`'s own top
-      padding — 8rem — is the site's spacing below the fixed header,
+      padding — 11rem — is the site's spacing below the fixed header,
       and the article added the stack's height on top of it, so the
       first line of the article ended up 120px below the bar: the
       site's own spacing and the bar's own clearance, both applied.
 
       Instead, `main`'s padding grows to the bottom of the fixed
       stack plus the same gap the desktop leaves under the header:
-      8rem of padding against a header of 5.5rem is 2.5rem of gap,
-      and the narrow layout gets the same 2.5rem below the bar.
+      11rem of padding against a header of 5.57rem is 5.43rem of gap,
+      and the narrow layout gets the same 5.43rem below the bar.
+
+      The stack's height is measured at runtime and published as
+      `--toc-mobile-offset`, so the header's own height — which
+      changes with the viewport, because the nav wraps to a second row
+      on a narrow screen — is accounted for automatically. Only the
+      gap below it is a fixed value.
     */
     main:has([data-toc-mobile]) {
-      padding-top: calc(var(--toc-mobile-offset, 10rem) + 2.5rem);
+      padding-top: calc(var(--toc-mobile-offset, 10rem) + 5.43rem);
     }
   }
 
@@ -1119,8 +1173,8 @@
     The bar sits directly under the fixed site header.
 
     The header's height is not a constant: its layout wraps to a
-    second row on a narrow screen, so it measures 113.6px at 390px
-    wide and 82.5px at 640px. The bar's own top is therefore set from
+    second row on a narrow screen, so it measures 120px at 390px
+    wide and 83.5px at 640px. The bar's own top is therefore set from
     a custom property that the script measures and publishes on the
     root.
 
@@ -1130,9 +1184,13 @@
     and the bar would sit at a fixed offset that does not match the
     header. The fallback lives in the `top` declaration instead, where
     it only applies when the script has not run yet.
+
+    The fallback is the taller of the two known heights, so that the
+    bar does not briefly overlap the header on a narrow screen before
+    the script has run.
   */
   position: fixed;
-  top: var(--toc-mobile-header-bottom, 7.1rem);
+  top: var(--toc-mobile-header-bottom, 8rem);
   inset-inline: 0;
   z-index: 45;
 
@@ -1428,7 +1486,7 @@
   .toc-floating > * {
     position: sticky;
     /*
-      The fixed header measures 82.5px, so the panel has to start below
+      The fixed header measures 83.5px, so the panel has to start below
       that or the header would sit on top of it. 6rem (90px) leaves a
       small gap under the header.
     */
