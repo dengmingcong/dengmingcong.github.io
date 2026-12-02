@@ -1086,11 +1086,9 @@
   z-index: 45;
 
   /*
-    The bar is full-bleed, but its content is aligned with the
-    article's own column, so that the toggle lines up with the text
-    below it rather than with the edge of the screen.
+    The bar is full-bleed, but its content is not: the row inside it
+    carries the same column as the prose (see `.toc-mobile__row`).
   */
-  padding-inline: 0.75rem;
   border-bottom: 1px solid var(--color-neutral-200);
   background-color: var(--color-neutral-100);
 }
@@ -1100,19 +1098,47 @@
   background-color: var(--color-neutral-900);
 }
 
+/*
+  The summary.
+
+  It is a block, not a flex row: the row inside it carries the
+  layout, and the row is the one that follows the prose column. The
+  summary stays full-bleed, so the whole strip is the target of a
+  tap and not only the words in it.
+*/
 .toc-mobile__summary {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem 0;
+  display: block;
   cursor: pointer;
   list-style: none;
-  /* The whole summary is the target, not just the text in it. */
-  min-height: 2.75rem;
 }
 
 .toc-mobile__summary::-webkit-details-marker {
   display: none;
+}
+
+/*
+  The row inside the bar.
+
+  It carries the same container as the prose and the header — the
+  40rem column, centred, with the same padding — so that the toggle
+  lines up with the title above it and the text below it at every
+  viewport width.
+
+  The bar's surface is full-bleed, but its content is not. The column
+  is 40rem wide and centred in the viewport, so on a screen wider
+  than that the row sits in the middle, with the same margins on
+  either side as the rest of the site. The bar used to be pinned to
+  the edges of the screen with a fixed padding, which lined up with
+  the prose only while the viewport was narrower than the column —
+  which is why it looked aligned on a phone and 66px off on a
+  tablet.
+*/
+.toc-mobile__row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  /* The whole row is the target, not just the text in it. */
+  min-height: 2.75rem;
 }
 
 /*
@@ -1207,6 +1233,12 @@
   the bar is fixed: a panel in the flow would push the rest of the
   fixed bar's contents around when it opened, and the bar's height
   would change under the reader's finger.
+
+  The panel is full-bleed — a sheet dropped from a full-bleed bar —
+  but the entries inside it follow the same column as the prose, so
+  that they line up with the words they point at. The container
+  inside carries that column; the panel's own padding only sets how
+  far the sheet sits from the bar above it.
 */
 .toc-mobile__dropdown {
   position: absolute;
@@ -1217,7 +1249,9 @@
   max-height: 60dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0.5rem 0.75rem 0.75rem;
+  /* No padding of its own on the sides: the container inside it
+     carries the same one the prose has. */
+  padding: 0.5rem 0 0.75rem;
   border-bottom: 1px solid var(--color-neutral-200);
   background-color: var(--color-neutral-100);
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);

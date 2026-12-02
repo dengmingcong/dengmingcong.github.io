@@ -1,4 +1,5 @@
 ---
+import Container from "@components/Container.astro";
 import TableOfContents from "./TableOfContents.astro";
 
 /*
@@ -30,6 +31,16 @@ import TableOfContents from "./TableOfContents.astro";
   it. A floating panel would cover the text it is describing, which
   is the whole reason it is not there in the first place.
 
+  The bar's surface is full-bleed — it runs to both edges of the
+  viewport, like the site header above it — but the row inside it
+  follows the same column as the prose and the header. The two were
+  using different horizontal references: the bar was pinned to the
+  edges of the screen with a fixed padding while the prose sat in
+  the centred 40rem column, so the two lined up only while the
+  viewport was narrower than that column. On a phone they matched;
+  on anything wider the bar's contents sat 66px to the left of the
+  title.
+
   The visibility is handled by the wrapper in `PostLayout.astro`,
   which hides it from 80rem up, where the floating version takes
   over.
@@ -53,43 +64,64 @@ const { headings } = Astro.props;
     <details class="toc-mobile group" data-toc-mobile>
       <summary class="toc-mobile__summary">
         {/*
-          The label. The caret is drawn in CSS, and it rotates when
-          the panel opens.
+          The row inside the bar.
+
+          It carries the same container as the prose and the header —
+          the 40rem column, centred, with the same padding — so that
+          the toggle lines up with the title above it and the text
+          below it at every viewport width.
+
+          The summary itself stays full-bleed, so the whole strip is
+          the target of a tap and not only the words in it.
         */}
-        <span class="toc-mobile__toggle">
-          <span class="toc-mobile__label">目录</span>
-          <span class="toc-mobile__caret" aria-hidden="true">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="size-3.5"
-            >
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
+        <div class="toc-mobile__row mx-auto max-w-(--breakpoint-sm) px-3">
+          {/*
+            The label. The caret is drawn in CSS, and it rotates when
+            the panel opens.
+          */}
+          <span class="toc-mobile__toggle">
+            <span class="toc-mobile__label">目录</span>
+            <span class="toc-mobile__caret" aria-hidden="true">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="size-3.5"
+              >
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </span>
           </span>
-        </span>
 
-        {/*
-          The section the reader is currently in.
+          {/*
+            The section the reader is currently in.
 
-          The text is set by the script below, from the entry the
-          table of contents marks as active. It is empty at first and
-          fills in as the reader scrolls.
-        */}
-        <span class="toc-mobile__current" data-toc-mobile-current />
+            The text is set by the script below, from the entry the
+            table of contents marks as active. It is empty at first
+            and fills in as the reader scrolls.
+          */}
+          <span class="toc-mobile__current" data-toc-mobile-current />
+        </div>
       </summary>
 
       <div class="toc-mobile__dropdown">
-        <TableOfContents
-          headings={headings}
-          showTitle={false}
-          showBackToTop={false}
-        />
+        {/*
+          The panel's contents follow the same column as the prose, so
+          that the entries line up with the text they point at. The
+          panel itself stays full-bleed — it is a sheet dropped from a
+          full-bleed bar.
+        */}
+        <Container>
+          <TableOfContents
+            headings={headings}
+            showTitle={false}
+            showBackToTop={false}
+          />
+        </Container>
       </div>
     </details>
   )
