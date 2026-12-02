@@ -1,0 +1,133 @@
+# 写文章
+
+在 `src/content/blog/` 下新建 `<slug>.md` 或 `<slug>.mdx`，文件名即 URL slug。
+
+> 文件名与 URL 一一对应：`src/content/blog/hello-world.md` → `/blog/hello-world/`
+
+```markdown
+---
+title: 文章标题
+description: 文章摘要，用于 SEO 和列表页展示
+date: 2026-11-23T00:00:00.000Z
+tags:
+  - Python
+draft: false # true 则不进入生产构建
+---
+
+正文内容…
+```
+
+## frontmatter 字段
+
+schema 定义在 `src/content.config.ts`，用 Zod 校验。
+
+**`blog` 集合**（`src/content/blog/<slug>.md`）
+
+| 字段          | 类型                      | 必填 | 用途                                      |
+| ------------- | ------------------------- | ---- | ----------------------------------------- |
+| `title`       | `string`                  | ✅   | 文章 `<h1>`、列表卡片标题、`<title>`、SEO |
+| `description` | `string`                  | ✅   | 列表卡片摘要、`<meta name="description">` |
+| `date`        | `date`（`z.coerce.date`） | ✅   | 发布日期，列表与归档的排序依据            |
+| `tags`        | `string[]`                | ❌   | 标签页、标签云、卡片上的胶囊              |
+| `draft`       | `boolean`                 | ❌   | `true` 时不进入构建产物                   |
+
+**`info` 集合**（`src/content/info/*.mdx`）只有 `title` 和 `description`，都是必填。
+目前有 `about.mdx`（关于页）和 `intro.mdx`（首页简介，首页与关于页共用同一份）。
+
+### 日期写法
+
+`z.coerce.date()` 会把多种写法转成 `Date`：
+
+| 写法                         | 解析结果                   |
+| ---------------------------- | -------------------------- |
+| `"2026-11-29T00:00:00.000Z"` | `2026-11-29T00:00:00.000Z` |
+| `"2026-11-29"`               | `2026-11-29T00:00:00.000Z` |
+| `"2026-11-29 08:30"`         | `2026-11-29T00:30:00.000Z` |
+
+> 显示时固定按 `Asia/Shanghai` 渲染成「2026年11月29日」。不在这个时区的构建机上，
+> frontmatter 里的午夜 UTC 会被显示成前一天 —— 所以统一用 `T00:00:00.000Z`。
+
+### 未定义的字段
+
+schema 里没有的字段**不会导致构建失败，但会被丢弃**，也拿不到：
+
+```yaml
+---
+title: 文章标题
+description: 摘要
+date: 2026-11-23T00:00:00.000Z
+author: 某某 # ← 不报错，但这个值读不出来
+---
+```
+
+缺必填字段则会让构建失败：
+
+```
+Invalid input: expected string, received undefined
+```
+
+### 目前不支持的
+
+以下都是常见需求，但**没有实现**，写了会被丢弃：
+
+- `slug` —— URL 由**目录名**决定，不是 frontmatter 字段
+- `pubDatetime` / `updated` / `updatedDate` —— 旧的 AstroPaper 命名已改为 `date`
+- `author`、`cover` / `image` / `banner` —— 没有封面图功能
+- `series`、`category`、`featured`、`related`
+- `canonicalUrl`
+
+要加新字段，需要同时改两处：`src/content.config.ts` 的 schema，以及相应组件里
+的 `post.data.<field>` 读取。
+
+## 草稿
+
+`draft: true` 的文章不会出现在生产构建中，也不会进 RSS、站点地图和搜索索引。
+
+过滤逻辑写在各个列表页里（`.filter(post => !post.data.draft)`），**dev 与 build
+走的是同一套代码** —— 所以 `pnpm dev` 下草稿同样看不到。仓库里的
+`draft-example` 就是用来验证这条过滤逻辑的。
+
+## 标签
+
+标签页会自动生成：`/tags/` 是标签列表，`/tags/<标签>/` 是该标签下的文章。
+
+## 文章目录（TOC）
+
+文章页的目录浮在正文右侧（视口 ≥ 1280px），随滚动高亮当前章节；
+窄屏时改为文章标题下方的折叠块（在「返回博客」按钮之后）。
+
+目录由文章里的 `h2` / `h3` 自动生成，层级结构与正文标题一一对应。
+高亮逻辑在 `src/components/TableOfContents.astro` 的脚本里。
+
+「回到顶部」按钮在目录面板的底部 —— 目录是页面上唯一知道读者读到哪儿的
+东西，把按钮放在它读完一节时目光所在的位置，比放在页脚更顺手。
+
+## 正文组件
+
+正文里可以用两种专门的组件。完整示例见
+[正文组件示例：提示框与表格](https://dengmingcong.github.io/blog/body-components-example)。
+
+**提示框**用引用块加 `[!类型]` 标记：
+
+```markdown
+> [!NOTE]
+> 提示框的内容。
+```
+
+五种类型，标题是中文：
+
+| 标记           | 标题 |
+| -------------- | ---- |
+| `[!NOTE]`      | 提示 |
+| `[!TIP]`       | 技巧 |
+| `[!IMPORTANT]` | 重要 |
+| `[!WARNING]`   | 警告 |
+| `[!CAUTION]`   | 注意 |
+
+**表格**是标准 Markdown 表格，不需要特殊写法。每个表格会被包进一个可横向
+滚动的容器，所以宽表格在窄屏上滚动的是表格本身，不会把整页撑出横向滚动条。
+
+> 两者都由 Markdown 插件生成：`rehype-callouts` 与
+> `src/utils/rehypeTableWrapper.ts`。因为用的是 unified 插件，
+> `astro.config.ts` 的 `markdown.processor` 从 Astro 7 默认的 Sätteri
+> 换成了 `unified()`（见该文件的注释）。
