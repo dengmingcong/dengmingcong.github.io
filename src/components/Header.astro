@@ -86,13 +86,38 @@ const { active } = Astro.props;
       the font files are paid for either way, so it is used here rather
       than left on the shelf.
 
-      The active nav entry is distinguished by colour, not by weight.
-      A pill behind the active label was tried and dropped: the nav is
-      laid out with `justify-between`, so an active item that grew by
-      the pill's padding shifted the whole row sideways on every
-      navigation. The colour alone is enough of a signal, and the
-      `hover` background — which does not change the link's width —
-      carries the "this is a control" cue.
+      The hover treatment is Notion's, measured off their blog's nav
+      rather than eyeballed: `padding: 2px 8px`, `border-radius: 8px`,
+      and a `background-color` transition of 0.15s. Their type is the
+      same too — 14px at weight 500 — which is where this row's own
+      size and weight came from.
+
+      The one thing that could not be copied is their background
+      colour. Notion's is `#f6f5f4`, a warm grey sampled off their
+      rendered pixels — but their page is pure white, and this site's
+      is `neutral-100` (`#f5f5f5`). The two are one level of red
+      apart: `rgb(246, 245, 244)` against `rgb(245, 245, 245)`. Copied
+      verbatim, the hover state was invisible — the computed style said
+      the right colour and the browser painted it, but there was
+      nothing to see.
+
+      So the colour is `black/5` instead, which on this page reads as
+      `rgb(233, 233, 233)` — twelve levels clear of the background. It
+      is also the same hover the rest of the site uses (the back-to-top
+      button, the tag chips), so the nav no longer looks like it came
+      from somewhere else.
+
+      Only the *hover* state carries the background. The active nav
+      entry is distinguished by colour alone: a pill behind the active
+      label was tried and dropped, because the nav is laid out with
+      `justify-between`, so an active item that grew by the pill's
+      padding shifted the whole row sideways on every navigation. The
+      padding here is on every link, active or not, so hovering one
+      changes no width and the row does not move.
+
+      The theme toggle and the search button get the same background
+      on hover. They were colour-change only, which looked like a
+      different kind of control sitting in the same row as the links.
 
       Narrow viewports get a second row. The title and six items do not
       fit on one line at 375px, so the navigation wraps below the title
@@ -146,7 +171,7 @@ const { active } = Astro.props;
           href="/blog"
           active={active === "blog"}
           aria-current={active === "blog" ? "page" : undefined}
-          class="rounded-sm px-1.5 py-1 text-[14px] leading-[1.5714] font-medium tracking-[0.08em] transition-colors duration-300 ease-in-out hover:bg-black/5 dark:hover:bg-white/5"
+          class="rounded-[8px] px-2 py-0.5 text-[14px] leading-[1.5714] font-medium tracking-[0.08em] transition-[background-color] duration-150 ease-out hover:bg-black/5 dark:hover:bg-white/10"
         >
           博客
         </HeaderLink>
@@ -154,7 +179,7 @@ const { active } = Astro.props;
           href="/tags"
           active={active === "tags"}
           aria-current={active === "tags" ? "page" : undefined}
-          class="rounded-sm px-1.5 py-1 text-[14px] leading-[1.5714] font-medium tracking-[0.08em] transition-colors duration-300 ease-in-out hover:bg-black/5 dark:hover:bg-white/5"
+          class="rounded-[8px] px-2 py-0.5 text-[14px] leading-[1.5714] font-medium tracking-[0.08em] transition-[background-color] duration-150 ease-out hover:bg-black/5 dark:hover:bg-white/10"
         >
           标签
         </HeaderLink>
@@ -162,7 +187,7 @@ const { active } = Astro.props;
           href="/about"
           active={active === "about"}
           aria-current={active === "about" ? "page" : undefined}
-          class="rounded-sm px-1.5 py-1 text-[14px] leading-[1.5714] font-medium tracking-[0.08em] transition-colors duration-300 ease-in-out hover:bg-black/5 dark:hover:bg-white/5"
+          class="rounded-[8px] px-2 py-0.5 text-[14px] leading-[1.5714] font-medium tracking-[0.08em] transition-[background-color] duration-150 ease-out hover:bg-black/5 dark:hover:bg-white/10"
         >
           关于
         </HeaderLink>
@@ -170,7 +195,7 @@ const { active } = Astro.props;
           href="/archives"
           active={active === "archive"}
           aria-current={active === "archive" ? "page" : undefined}
-          class="rounded-sm px-1.5 py-1 text-[14px] leading-[1.5714] font-medium tracking-[0.08em] transition-colors duration-300 ease-in-out hover:bg-black/5 dark:hover:bg-white/5"
+          class="rounded-[8px] px-2 py-0.5 text-[14px] leading-[1.5714] font-medium tracking-[0.08em] transition-[background-color] duration-150 ease-out hover:bg-black/5 dark:hover:bg-white/10"
         >
           归档
         </HeaderLink>
@@ -200,7 +225,7 @@ const { active } = Astro.props;
           id="theme-toggle"
           type="button"
           aria-label="切换主题"
-          class="flex items-center text-black/88 transition-colors duration-300 ease-in-out hover:text-black/65 dark:text-white/85 dark:hover:text-white/65"
+          class="flex items-center rounded-[8px] p-1 text-black/88 transition-[background-color] duration-150 ease-out hover:bg-black/5 dark:text-white/85 dark:hover:bg-white/10"
         >
           <span class="sr-only">切换主题</span>
 
@@ -253,7 +278,7 @@ const { active } = Astro.props;
           id="magnifying-glass"
           type="button"
           aria-label="搜索"
-          class="flex items-center text-black/88 transition-colors duration-300 ease-in-out hover:text-black/65 dark:text-white/85 dark:hover:text-white/65"
+          class="flex items-center rounded-[8px] p-1 text-black/88 transition-[background-color] duration-150 ease-out hover:bg-black/5 dark:text-white/85 dark:hover:bg-white/10"
         >
           <span class="sr-only">搜索</span>
           <svg

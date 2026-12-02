@@ -93,9 +93,11 @@
 | 字距 | `tracking-[0.08em]`（14px 下即 1.12px） |
 | 激活色 | 浅色 `text-accent-700` / 深色 `text-accent-500` |
 | 常态色 | 浅色 `text-black/88` / 深色 `text-white/85` |
-| 悬停 | 底色 `hover:bg-black/5` / `dark:hover:bg-white/5` |
-| 间距 | `justify-between` 自动分配，实测约 26.4px |
-| 过渡 | `transition-colors duration-300 ease-in-out` |
+| 悬停 | 底色 `hover:bg-black/5` / `dark:hover:bg-white/10` |
+| 悬停内边距 | `px-2 py-0.5`（Notion 的 2px 8px） |
+| 悬停圆角 | `rounded-[8px]` |
+| 间距 | `justify-between` 自动分配，实测约 20.4px |
+| 过渡 | `transition-[background-color] duration-150 ease-out` |
 
 **字号：14px，与正文错开一档**：flo-bit 的模板用 `text-sm`（它的根字号是
 16px，所以是 14px）。本站根字号是 15px，`text-sm` 只有 13.125px —— 比正文
@@ -134,9 +136,25 @@ Inter 有真的 600 字重。换成中文之后，Noto Sans SC 的 600 在这个
 `justify-between` 排布，激活项一旦因为胶囊的内边距变宽，整行都会横向
 挪动，每次跳转都在跳。底色不影响链接宽度，所以只有悬停态用它。
 
+**悬停参数取自 Notion 博客的顶栏**（实测，不是目测）：内边距 2px 8px、
+圆角 8px、过渡 `background-color 0.15s`。字号字重（14px / 500）也是从
+那儿来的。
+
+**底色没有照抄**：Notion 用的是 `#f6f5f4`（从渲染像素上采样的偏暖的灰），
+但他们的页面是纯白，本站是 `neutral-100`（`#f5f5f5`）—— 两者只差一级
+红：`rgb(246, 245, 244)` 对 `rgb(245, 245, 245)`。照抄过来等于没有悬停
+态：计算样式是对的，浏览器也确实画了，但眼睛看不见。
+
+所以底色改用 `black/5`，在本页读作 `rgb(233, 233, 233)`，与背景差十二
+级，一眼可见；这也是站内其他地方（回到顶部按钮、标签胶囊）用的同一套
+悬停底色，导航不再像是从别处搬来的。深色模式用 `white/10`。
+
+**主题切换与搜索按钮用同一套悬停底色**。它们原先只有变色，没有底色，
+在同一排文字链接里显得像另一种控件。
+
 **间距**：flo-bit 的模板用 `gap-x-10`（40px）分隔文字项，本站更紧。
-文字导航是四项，加了 `px-1.5` 内边距（悬停底色需要）后，`justify-between`
-在 342px 的导航列里自动分出约 26.4px 的等距间隔。
+文字导航是四项，加了 `px-2 py-0.5` 内边距（悬停底色需要）后，
+`justify-between` 在 342px 的导航列里自动分出约 20.4px 的等距间隔。
 
 **图标项**（主题、搜索）：沿用 flo-bit 的「圆角边框按钮」形态 ——
 `rounded-sm border border-black/15 bg-neutral-100 px-2 py-1 text-xs`，

@@ -1161,11 +1161,11 @@
 */
 .toc-mobile {
   /*
-    The width of the hairline on each of the bar's edges.
+    The width of the hairline on the bar's bottom edge.
 
-    The panel that drops from the bar has to start below the bottom
-    one, or it would cover it — the panel is opaque, and it is drawn
-    after the bar's own border.
+    The panel that drops from the bar has to start below that one, or
+    it would cover it — the panel is opaque, and it is drawn after the
+    bar's own border.
   */
   --toc-mobile-edge: 1px;
 
@@ -1206,18 +1206,28 @@
     seam, five levels of brightness and a third of the contrast
     between the two.
 
-    So the bar does not pretend to be glass. It is a solid strip, and
-    a hairline on each of its edges says where it begins and ends.
-    A drawn line is a deliberate boundary; a change of material in
-    the middle of a stack of two is not.
+    So the bar does not pretend to be glass. It is a solid strip.
+
+    Only its *bottom* edge is drawn. The bar's top edge sits exactly
+    against the header's bottom edge — the script measures the
+    header's bottom and puts the bar there — so a top border would
+    land on top of the header's own hairline, and the two would read
+    as one thick, uneven rule: the header's line is black at 6%,
+    this one is `neutral-200`, and the darker of the two would
+    dominate the seam while the bar's bottom edge stayed a thin
+    crisp line. The two edges then looked like they belonged to
+    different components.
+
+    Letting the header's hairline be the boundary between the two
+    fixes that. It is already the line that says "the chrome ends
+    here", it is drawn at the right place, and the bar's own bottom
+    edge keeps the bar's own boundary.
   */
-  border-top: var(--toc-mobile-edge) solid var(--color-neutral-200);
   border-bottom: var(--toc-mobile-edge) solid var(--color-neutral-200);
   background-color: var(--color-neutral-100);
 }
 
 .dark .toc-mobile {
-  border-top-color: var(--color-neutral-700);
   border-bottom-color: var(--color-neutral-700);
   background-color: var(--color-neutral-900);
 }
