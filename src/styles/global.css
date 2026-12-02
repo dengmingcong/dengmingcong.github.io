@@ -370,8 +370,22 @@
     never behind the bar before the script has run.
   */
   @media (width < 80rem) {
-    div:has([data-toc-mobile]) > article {
-      padding-top: var(--toc-mobile-offset, 10rem);
+    /*
+      The article starts below the fixed stack.
+
+      The space is put on `main`, not on the article. `main`'s own top
+      padding — 8rem — is the site's spacing below the fixed header,
+      and the article added the stack's height on top of it, so the
+      first line of the article ended up 120px below the bar: the
+      site's own spacing and the bar's own clearance, both applied.
+
+      Instead, `main`'s padding grows to the bottom of the fixed
+      stack plus the same gap the desktop leaves under the header:
+      8rem of padding against a header of 5.5rem is 2.5rem of gap,
+      and the narrow layout gets the same 2.5rem below the bar.
+    */
+    main:has([data-toc-mobile]) {
+      padding-top: calc(var(--toc-mobile-offset, 10rem) + 2.5rem);
     }
   }
 
