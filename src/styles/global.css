@@ -1316,6 +1316,24 @@
   border-bottom: 1px solid var(--color-neutral-200);
   background-color: var(--color-neutral-100);
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
+
+  /*
+    The panel's scrollbar is not drawn.
+
+    The page has a scrollbar of its own, and two of them on screen at
+    once — the page's and the panel's — reads as a mistake rather than
+    as two things that scroll.
+
+    The panel still scrolls. The wheel and a finger drag work as they
+    do, and `overscroll-behavior: contain` keeps the scroll that runs
+    out of the panel from carrying the page along with it; what is
+    gone is only the drawn track and thumb.
+  */
+  scrollbar-width: none;
+}
+
+.toc-mobile__dropdown::-webkit-scrollbar {
+  display: none;
 }
 
 .dark .toc-mobile__dropdown {
