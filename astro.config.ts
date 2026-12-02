@@ -1,116 +1,99 @@
-import {
-  defineConfig,
-  envField,
-  fontProviders,
-  svgoOptimizer,
-} from "astro/config";
+import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
-import { rehypeHeadingIds, unified } from "@astrojs/markdown-remark";
+import { unified } from "@astrojs/markdown-remark";
 import rehypeCallouts from "rehype-callouts";
 import {
   transformerNotationDiff,
   transformerNotationHighlight,
   transformerNotationWordHighlight,
 } from "@shikijs/transformers";
-import { transformerFileName } from "./src/utils/transformers/fileName";
 import { rehypeTableWrapper } from "./src/utils/rehypeTableWrapper";
-import {
-  inlineTocDeprecation,
-  rehypeInlineToc,
-} from "./src/utils/rehypeInlineToc";
-import config from "./astro-paper.config";
+
+/*
+  The callout titles are Chinese — the plugin's built-in ones are English
+  ("Note", "Warning"), which would be the only English on the page in an
+  otherwise Chinese article.
+
+  Only the words are replaced: the plugin merges these over the GitHub
+  theme's configuration, so the icons stay the ones it ships.
+*/
+const CALLOUT_TITLES = {
+  note: "提示",
+  tip: "技巧",
+  important: "重要",
+  warning: "警告",
+  caution: "注意",
+};
 
 export default defineConfig({
-  site: config.site.url,
-  integrations: [
-    mdx(),
-    sitemap({
-      // The filter receives a full URL, not a path.
-      filter: page => {
-        // Keep the archives page out of the sitemap when the feature is off.
-        if (
-          config.features?.showArchives === false &&
-          /\/archives\/?$/.test(page)
-        )
-          return false;
-        return true;
-      },
-    }),
-    inlineTocDeprecation(),
-  ],
-  i18n: {
-    locales: ["en"],
-    defaultLocale: "en",
-    routing: {
-      prefixDefaultLocale: false,
-    },
+  site: "https://dengmingcong.github.io/",
+
+  /*
+    URLs carry no trailing slash — `/blog/hello-world`, not
+    `/blog/hello-world/`. Astro Micro upstream writes its links this
+    way, and the two are different URLs by RFC 3986 (the slashed form
+    ends in an empty path segment), so one of them has to be picked and
+    the other redirected away.
+
+    `build.format: "file"` is what makes this work on GitHub Pages.
+    The default `"directory"` writes `blog/hello-world/index.html`,
+    and Pages serves that as `/blog/hello-world/` — it redirects the
+    extensionless form to the slashed one, which is the opposite of
+    what we want. With `"file"` the page is written as
+    `blog/hello-world.html`, and Pages serves it at `/blog/hello-world`
+    directly, no redirect.
+  */
+  trailingSlash: "never",
+  build: { format: "file" },
+
+  integrations: [mdx(), sitemap()],
+  vite: {
+    plugins: [tailwindcss()],
   },
   markdown: {
-    // Deprecated: the theme no longer uses remark-toc or remark-collapse. They
-    // stay in package.json so a customised config importing them still builds,
-    // and are removed in v8.
+    /*
+      The `unified` processor rather than Astro 7's default Sätteri.
+
+      Sätteri has its own plugin API, which the standard rehype plugins do
+      not speak — `rehype-callouts` and every other remark/rehype plugin
+      published on npm are unified transformers. Astro still ships
+      `@astrojs/markdown-remark`, so the unified pipeline is available; it
+      is simply not the default any more.
+
+      Two plugins run here:
+
+        rehypeCallouts      turns `> [!NOTE]` blockquotes into callout
+                            boxes with an icon and a title
+        rehypeTableWrapper  wraps every table in a scrollable container
+                            so a wide table scrolls inside the article
+                            instead of pushing the page sideways
+    */
     processor: unified({
       rehypePlugins: [
-        rehypeHeadingIds,
-        rehypeInlineToc,
-        rehypeCallouts,
+        [
+          rehypeCallouts,
+          {
+            theme: "github",
+            callouts: Object.fromEntries(
+              Object.entries(CALLOUT_TITLES).map(([type, title]) => [
+                type,
+                { title },
+              ])
+            ),
+          },
+        ],
         rehypeTableWrapper,
       ],
     }),
     shikiConfig: {
-      themes: { light: "min-light", dark: "night-owl" },
-      defaultColor: false,
-      wrap: false,
+      theme: "css-variables",
       transformers: [
-        transformerFileName({ style: "v2", hideDot: false }),
         transformerNotationHighlight(),
         transformerNotationWordHighlight(),
         transformerNotationDiff({ matchAlgorithm: "v3" }),
       ],
     },
-  },
-  vite: {
-    plugins: [tailwindcss()],
-  },
-  fonts: [
-    {
-      name: "Google Sans Code",
-      cssVariable: "--font-google-sans-code",
-      provider: fontProviders.google(),
-      fallbacks: ["monospace"],
-      weights: [300, 400, 500, 600, 700],
-      styles: ["normal", "italic"],
-      formats: ["woff", "ttf"],
-    },
-    {
-      // A CJK-capable font for the dynamic OG images. Satori renders the
-      // post title with these fonts, and Google Sans Code has no Chinese
-      // glyphs, so CJK titles would render as tofu boxes without this.
-      name: "Noto Sans SC",
-      cssVariable: "--font-noto-sans-sc",
-      provider: fontProviders.npm(),
-      fallbacks: ["sans-serif"],
-      weights: [400, 700],
-      styles: ["normal"],
-      formats: ["woff2"],
-      options: {
-        package: "@fontsource/noto-sans-sc",
-        file: "chinese-simplified-400.css",
-      },
-    },
-  ],
-  env: {
-    schema: {
-      PUBLIC_GOOGLE_SITE_VERIFICATION: envField.string({
-        access: "public",
-        context: "client",
-        optional: true,
-      }),
-    },
-  },
-  experimental: {
-    svgOptimizer: svgoOptimizer(),
   },
 });

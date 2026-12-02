@@ -1,32 +1,36 @@
 ---
 import { getCollection } from "astro:content";
-import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
-import Breadcrumb from "@/components/Breadcrumb.astro";
-import Main from "@/components/Main.astro";
-import Footer from "@/components/Footer.astro";
-import Tag from "@/components/Tag.astro";
-import { getUniqueTags } from "@/utils/getUniqueTags";
-import { useTranslations } from "@/i18n";
-import config from "@/config";
+import Layout from "@layouts/Layout.astro";
+import Container from "@components/Container.astro";
+import BackToPrevious from "@components/BackToPrevious.astro";
+import TagCloud from "@components/TagCloud.astro";
 
-const posts = await getCollection("posts", ({ data }) => !data.draft);
-const tags = getUniqueTags(posts);
-
-const locale = Astro.currentLocale ?? config.site.lang;
-const t = useTranslations(locale);
+const posts = await getCollection("blog", ({ data }) => !data.draft);
+const tags = [...new Set(posts.flatMap(post => post.data.tags ?? []))].sort();
 ---
 
-<Layout title={`${t.pages.tagsTitle} | ${config.site.title}`}>
-  <Header />
-
-  <Breadcrumb />
-
-  <Main pageTitle={t.pages.tagsTitle} pageDesc={t.pages.tagsDesc}>
-    <ul class="flex flex-wrap gap-6">
-      {tags.map(({ tag, tagName }) => <Tag {tag} {tagName} />)}
-    </ul>
-  </Main>
-
-  <Footer />
+<Layout title="标签" description="全站使用过的所有标签。" active="tags">
+  <Container>
+    <aside data-pagefind-ignore>
+      <div class="space-y-10">
+        <div>
+          <BackToPrevious href="/blog">返回博客</BackToPrevious>
+        </div>
+        {
+          /*
+        Hidden for the same reason as the blog index: the navigation bar
+        above already says 「标签」, so a visible heading would repeat the
+        word right under it.
+        */
+        }
+        <h1 class="sr-only">标签</h1>
+        <div class="animate">
+          <TagCloud />
+        </div>
+        <p class="animate text-sm text-black/65 dark:text-white/65">
+          共 {tags.length} 个标签
+        </p>
+      </div>
+    </aside>
+  </Container>
 </Layout>

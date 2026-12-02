@@ -1,47 +1,1516 @@
 @import "tailwindcss";
-@import "./theme.css";
-@import "./typography.css";
-@import "rehype-callouts/theme/obsidian";
 
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+@plugin "@tailwindcss/typography";
 
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  /*
+    Font stacks — Latin first, CJK second.
+
+    `font-family` matches character by character, so the order is not
+    cosmetic: if the CJK font comes first, its Latin glyphs swallow every
+    English word and the Latin typography is lost entirely. See
+    research.md decision 3.
+
+    Inter and Fira Code are variable fonts, so a single file
+    covers every weight the site uses. Noto Sans SC serves Chinese
+    from the webfont (see Head.astro).
+
+    No system CJK fallback is listed. Noto Sans SC covers the CJK
+    Unified Ideographs block, so a fallback would only be reached for
+    glyphs the webfont genuinely lacks — and quietly switching
+    typeface mid-paragraph reads worse than a missing glyph.
+  */
+  --font-sans:
+    "Inter Variable", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-mono:
+    "Fira Code Variable", "Noto Sans SC", ui-monospace, SFMono-Regular, Menlo,
+    Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  /*
+    Accent and base palettes.
+
+    The navigation follows flo-bit/blog-template, which aliases Tailwind's
+    colour scales as `accent` and `base` (see its `tailwind.config.mjs`).
+    Without these aliases the `text-accent-700` / `text-base-900` classes
+    resolve to nothing and the active nav item renders in the same colour
+    as the inactive ones.
+
+    The accent is a custom teal built around the brand colour
+    `#0f766e`; the base is Tailwind's `neutral`. The steps are the
+    brand colour mixed with white (50–600) and with black (800–950).
+
+    This is the classic teal-700, not Tailwind v4's `teal-700` — v4
+    regenerated its palette in oklch and that step is now `#00786f`,
+    a few degrees bluer than the colour asked for.
+
+    The brand colour sits at 700, which is the step the light mode
+    uses for the active nav item (5:1 on the light background). The
+    dark mode needs a lighter step: 500 gives 5.8:1 there, while the
+    brand colour itself would only reach 3.3:1 on the dark background.
+
+    Hover states use 600, which is *lighter* than the active 700 —
+    that is the flo-bit convention. This brand colour is dark enough
+    that the hover step has almost no room: it can only be 5% lighter
+    before it drops under the 4.5:1 WCAG AA threshold, which puts the
+    hover colour at 4.6:1 but only a shade away from the active one.
+    Step 800 (6.4:1) is the alternative when the hover needs to be
+    visibly different — at the cost of being darker than the active
+    state.
+  */
+  --color-accent-50: #f3f8f8;
+  --color-accent-100: #e7f1f1;
+  --color-accent-200: #cfe4e2;
+  --color-accent-300: #abcfcc;
+  --color-accent-400: #87bbb7;
+  --color-accent-500: #579f9a;
+  --color-accent-600: #1b7d75;
+  --color-accent-700: #0f766e;
+  --color-accent-800: #0d645e;
+  --color-accent-900: #0b534d;
+  --color-accent-950: #08413d;
+
+  --color-base-50: var(--color-neutral-50);
+  --color-base-100: var(--color-neutral-100);
+  --color-base-200: var(--color-neutral-200);
+  --color-base-300: var(--color-neutral-300);
+  --color-base-400: var(--color-neutral-400);
+  --color-base-500: var(--color-neutral-500);
+  --color-base-600: var(--color-neutral-600);
+  --color-base-700: var(--color-neutral-700);
+  --color-base-800: var(--color-neutral-800);
+  --color-base-900: var(--color-neutral-900);
+  --color-base-950: var(--color-neutral-950);
+}
+
+/*
+  Weight mapping between the Latin and CJK faces.
+
+  Chinese ships 400 and 600, so:
+
+    - Latin 400 → CJK 400 (exact match)
+    - Latin 500 → CJK 400 (no 500 shipped; the browser synthesises the
+      extra weight, which for Han glyphs is barely visible)
+    - Latin 600 → CJK 600 (exact match)
+
+  Both Latin faces are variable and carry the full 100–900 range in a
+  single file, so they hit every weight exactly.
+
+  Why the Chinese weight is not stepped down: Han glyphs are visually
+  heavier than Latin at the same nominal weight, and the convention is
+  to pair Latin 400 with CJK 300–350. Noto Sans SC's own metrics are
+  already designed for the full-em square, so at the same weight it
+  balances against Inter without the correction — and dropping the
+  Chinese a step would leave headings noticeably thin next to their
+  Latin counterparts.
+
+  CJK bold has a size floor of its own. At 15px and below, Noto Sans
+  SC's 600 fills in its own thin horizontal strokes and the glyphs turn
+  to grey blobs, so the navigation stays at 400 and only the larger
+  headings are bold. See `Header.astro`.
+
+  No override `@font-face` is needed — declaring one here with only
+  `local()` sources would shadow the webfont faces and defeat the point.
+*/
+
+/*
+  Synthetic italic.
+
+  Noto Sans SC has no italic face. When a run of Chinese text sits in
+  an emphasised span, the browser reaches for the italic style, fails
+  to find a face, and synthesises one by skewing the upright glyphs —
+  a fake oblique that makes Han characters look smudged.
+
+  The Latin faces are immune to this on their own: the italic
+  `@font-face` declares a `unicode-range` limited to the Latin ranges,
+  so a Han character can never match it and the browser falls through
+  to Noto Sans SC instead.
+
+  The guard is scoped to the CJK family rather than set globally.
+  Chromium's own guidance is explicit about this: a global
+  `font-synthesis-style: none` also disables the synthesis of italic
+  for *fallback* faces, which would break the italic of any font that
+  has no italic file of its own. Scoping it to the CJK family stops
+  the Han skew without touching anything else.
+
+  `font-synthesis-weight` is deliberately left alone — that is what
+  gives the 600 headings their heavier stroke, and synthesising weight
+  on Han glyphs looks correct.
+*/
+
+/*
+  The default border color has changed to `currentColor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
 @layer base {
-  /* Root font size. Tailwind's font-size utilities are all rem-based and the
-     prose styles use relative em, so adjusting this scales all text on the
-     site proportionally (headings, nav, body copy, code blocks).
-     The browser default is 16px; this is slightly smaller for a denser feel. */
-  html {
-    font-size: 14px;
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
   }
 
-  * {
-    @apply border-border outline-accent/75;
-    scrollbar-width: auto;
-    scrollbar-color: var(--color-muted) transparent;
-  }
-  a,
-  button,
-  #main-content {
-    @apply outline-accent outline-offset-1 focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-dashed;
-  }
-  button:not(:disabled),
-  [role="button"]:not(:disabled) {
+  /*
+    Buttons have to say they are clickable.
+
+    A link with an `href` gets the pointer cursor from the browser's
+    default stylesheet, but a `<button>` inherits `cursor: auto`, which
+    renders as the plain arrow. The theme toggle and the search button
+    are icon-only, so without a pointer the reader has no hint at all
+    that clicking them does something.
+
+    The rule lives in the base layer rather than on each button, so it
+    also covers the buttons that are created at runtime — the copy-code
+    button and the back-to-top button.
+
+    `:not(:disabled)` keeps a disabled button inert; the layer order
+    means an explicit `cursor-*` utility on an element still wins.
+  */
+  button:not(:disabled) {
     cursor: pointer;
   }
+
+  /*
+    The scrollbar.
+
+    The default scrollbar draws a visible track down the right edge of
+    every page. On a page long enough to scroll that is fine, but on a
+    page that fits the viewport it advertises a scrollbar that does
+    nothing — the reader sees a track, drags it, and nothing moves.
+
+    A transparent track removes that. What is left is the thumb, and
+    the thumb only appears when there is something to scroll, so a short
+    page shows no trace of a scrollbar at all.
+
+    The thumb is a neutral grey in both themes: light enough to recede
+    against the light background, dark enough to stay legible against
+    the dark one. The dark-mode grey is lighter than the light-mode one
+    for the same reason the background inverts — a grey that reads as
+    "recessed" on white reads as "raised" on black.
+
+    The rule is on `*` rather than on the root because the page has
+    scrollable regions of its own — the code blocks and the tables —
+    and their scrollbars should look like the page's.
+  */
+  * {
+    scrollbar-width: auto;
+    scrollbar-color: rgb(160 160 160 / 0.45) transparent;
+  }
+
+  .dark * {
+    scrollbar-color: rgb(160 160 160 / 0.5) transparent;
+  }
 }
 
-@utility max-w-app {
-  @apply max-w-3xl;
+@layer utilities {
+  html {
+    /*
+      `scrollbar-gutter: stable` reserves the scrollbar's slot on every
+      page, whether the page overflows or not.
+
+      The scrollbar takes 15px out of the viewport when it appears, and
+      the centred container measures itself against `clientWidth` — the
+      width without the scrollbar. A page that fits the viewport
+      therefore centres the container 7.5px further right than one that
+      overflows, and the whole column jumps sideways as the reader moves
+      between the two. Reserving the slot unconditionally makes
+      `clientWidth` the same on every page, so the column stands still.
+
+      Astro Paper solves the same problem with `overflow-y: scroll` on
+      the same element. The gutter is the better tool here: it reserves
+      the space without forcing the scrollbar to be drawn, so a page
+      that needs no scrolling gives no hint that a scrollbar could have
+      been there. `overflow-y: scroll` would put a permanent track down
+      the right edge of every short page.
+
+      The gutter only covers the space, not the drawing. The scrollbar
+      itself is styled below — with a transparent track it leaves no
+      trace on a page that has nothing to scroll.
+    */
+    scrollbar-gutter: stable;
+    color-scheme: light;
+    /*
+      Reserve room for the fixed header when jumping to an anchor.
+
+      The header is `py-6` plus one line of text, which measures 82.5px
+      (5.5rem) at this root size.
+      `scroll-padding-top` is applied on the root so it applies to every
+      scroll-into-view — anchor links, `focus()` calls and `scrollTo` —
+      rather than only to elements that opt in with `scroll-margin-top`.
+
+      Having both would stack: the two offsets are additive, and a
+      heading would come to rest 90px + 100px = 190px down the viewport,
+      further from the header than intended.
+    */
+    scroll-padding-top: 6rem;
+    /*
+      FR-056: the root font size is 15px.
+
+      This used to be pinned to 16px, which overrode the reader's own
+      browser font size preference and made the body copy render larger
+      than SegmentFault and most Chinese blogs do.
+
+      Every size on the site is rem-based, so this one value sets the
+      whole scale — the body copy lands on 15px / 26.25px line height,
+      and the headings follow the typography plugin's em-based steps on
+      top of it.
+    */
+    font-size: 15px;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  /*
+    On narrow viewports there are two fixed bars stacked at the top of
+    the viewport: the site header and the article's table of contents.
+    A heading jumped to has to clear both of them, so the scroll
+    padding is larger there.
+
+    The offset is measured by the script in `TableOfContentsMobile.astro`
+    and published as `--toc-mobile-offset`. The fallback is the taller
+    of the two known cases, so that a jump made before the script has
+    run still clears the bars.
+  */
+  @media (width < 80rem) {
+    html {
+      scroll-padding-top: var(--toc-mobile-offset, 10rem);
+    }
+  }
+
+  html,
+  body {
+    @apply size-full;
+  }
+
+  body {
+    @apply font-sans antialiased;
+    @apply flex flex-col;
+    @apply bg-neutral-100 dark:bg-neutral-900;
+    @apply text-black/88 dark:text-white/85;
+
+    /*
+      CJK typography.
+      - `line-break: strict` forbids breaks before closing punctuation
+        (。、」etc.), which the default `auto` rule allows.
+      - `text-justify: inter-character` spreads CJK lines evenly instead
+        of leaving a ragged right edge. Note the spec value is
+        `inter-character`, not `inter-ideograph` — the latter was removed
+        from CSS Text Level 3 in 2013 and browsers reject it.
+      - `overflow-wrap: break-word` lets long URLs break rather than push
+        the layout wide.
+    */
+    line-break: strict;
+    text-justify: inter-character;
+    overflow-wrap: break-word;
+  }
+
+  /*
+    Stop the browser from synthesising an italic for the Chinese face.
+
+    Noto Sans SC ships no italic, so an emphasised run of Han text
+    would otherwise be drawn as skewed upright glyphs — a fake oblique
+    that reads as smudged rather than slanted.
+
+    Setting this on the body is safe even though it is not scoped to
+    the CJK family. `font-synthesis-style` only suppresses *synthetic*
+    styles: a face that really exists is still used. Verified in the
+    browser by rendering the same line with and without the property
+    and comparing pixels — the English italic (which comes from a real
+    `font-style: italic` face) came out byte-identical, while only
+    the Chinese region differed.
+
+    That matters because Chromium warns against a global
+    `font-synthesis-style: none` on the grounds that it also disables
+    italic synthesis for *fallback* faces. The warning is about
+    fallback faces, and there are none here: every family in the
+    stack is a webfont, so the Latin faces have their own italic
+    files and the CJK face is the only one that would have been
+    synthesised.
+
+    `font-synthesis-weight` is deliberately left at its default: that
+    is what gives the 600 headings their heavier stroke, and
+    synthesised weight on Han glyphs looks correct.
+  */
+  body {
+    font-synthesis-style: none;
+  }
+
+  header {
+    @apply fixed top-0 right-0 left-0 z-50 py-6;
+    @apply bg-neutral-100/75 dark:bg-neutral-900/75;
+    @apply saturate-200 backdrop-blur-xs;
+  }
+
+  main {
+    @apply flex-1 py-32;
+  }
+
+  /*
+    On narrow viewports the table of contents is a second fixed bar,
+    under the site header. The article has to start below it, or the
+    back link and the title would be hidden behind it.
+
+    The bar is a sibling of the article rather than a child of it, so
+    the article cannot select it with `:has()`. The column that holds
+    both does, and the article is its child.
+
+    The offset is measured by the script in `TableOfContentsMobile.astro`
+    and published as `--toc-mobile-offset`, because the header's height
+    depends on the viewport and the bar's own height depends on its
+    contents. The fallback is the tallest case, so that the article is
+    never behind the bar before the script has run.
+  */
+  @media (width < 80rem) {
+    /*
+      The article starts below the fixed stack.
+
+      The space is put on `main`, not on the article. `main`'s own top
+      padding — 8rem — is the site's spacing below the fixed header,
+      and the article added the stack's height on top of it, so the
+      first line of the article ended up 120px below the bar: the
+      site's own spacing and the bar's own clearance, both applied.
+
+      Instead, `main`'s padding grows to the bottom of the fixed
+      stack plus the same gap the desktop leaves under the header:
+      8rem of padding against a header of 5.5rem is 2.5rem of gap,
+      and the narrow layout gets the same 2.5rem below the bar.
+    */
+    main:has([data-toc-mobile]) {
+      padding-top: calc(var(--toc-mobile-offset, 10rem) + 2.5rem);
+    }
+  }
+
+  footer {
+    @apply py-6 text-sm leading-[1.5714];
+  }
+
+  article {
+    @apply prose prose-img:mx-auto prose-img:my-auto max-w-full;
+    @apply prose-headings:font-semibold;
+    @apply prose-headings:text-black/88 dark:prose-headings:text-white/85;
+
+    /*
+      Line height.
+
+      Ant Design's rule is line height = font size + 8px, which gives
+      1.5 (22.5px) for the 15px body copy. That number is calibrated for
+      Latin text: it assumes a glyph height of roughly 0.7em, so 8px
+      of leading is enough to keep the lines apart.
+
+      Han characters fill the em box — the ink reaches about 0.86em, or
+      12.9px at this size. At a 22.5px line height only 9.6px is left
+      between one line's ink and the next, and the paragraph reads as
+      dense. Chinese body copy wants 1.7 to 1.8.
+
+      1.75 (26.25px) leaves 13.35px of leading, which is enough for the
+      characters to breathe without the paragraphs drifting apart. It
+      is also the typography plugin's own default.
+    */
+    line-height: 1.75;
+
+    /*
+      Ant Design's text colours: 8-digit alpha over the page colour.
+
+        colourText          #000000E0 / #FFFFFFD9  (88% / 85%)
+        colourTextSecondary #000000A6 / #FFFFFFA6  (65%)
+
+      The plugin's `prose-neutral` palette uses the neutral grey scale
+      instead, so the base colour is set here rather than through the
+      palette. `prose-invert` is dropped for the same reason — its dark
+      counterpart uses the same scale.
+
+      Headings share the body copy's colour, as Ant Design does: both
+      are `colourText`. They are separated by weight and size rather
+      than by a deeper colour.
+    */
+    --tw-prose-body: rgb(0 0 0 / 0.88);
+    --tw-prose-headings: rgb(0 0 0 / 0.88);
+    --tw-prose-links: rgb(0 0 0 / 0.88);
+    --tw-prose-bold: rgb(0 0 0 / 0.88);
+    --tw-prose-counters: rgb(0 0 0 / 0.65);
+    --tw-prose-bullets: rgb(0 0 0 / 0.45);
+    --tw-prose-hr: rgb(0 0 0 / 0.12);
+    --tw-prose-quotes: rgb(0 0 0 / 0.65);
+    --tw-prose-quote-borders: rgb(0 0 0 / 0.25);
+    --tw-prose-captions: rgb(0 0 0 / 0.65);
+    --tw-prose-code: rgb(0 0 0 / 0.88);
+    --tw-prose-th-borders: rgb(0 0 0 / 0.25);
+    --tw-prose-td-borders: rgb(0 0 0 / 0.12);
+  }
+
+  .dark article {
+    --tw-prose-body: rgb(255 255 255 / 0.85);
+    --tw-prose-headings: rgb(255 255 255 / 0.85);
+    --tw-prose-links: rgb(255 255 255 / 0.85);
+    --tw-prose-bold: rgb(255 255 255 / 0.85);
+    --tw-prose-counters: rgb(255 255 255 / 0.65);
+    --tw-prose-bullets: rgb(255 255 255 / 0.45);
+    --tw-prose-hr: rgb(255 255 255 / 0.12);
+    --tw-prose-quotes: rgb(255 255 255 / 0.65);
+    --tw-prose-quote-borders: rgb(255 255 255 / 0.25);
+    --tw-prose-captions: rgb(255 255 255 / 0.65);
+    --tw-prose-code: rgb(255 255 255 / 0.85);
+    --tw-prose-th-borders: rgb(255 255 255 / 0.25);
+    --tw-prose-td-borders: rgb(255 255 255 / 0.12);
+  }
+
+  article :is(h1, h2, h3, h4, h5, h6) {
+    line-height: 1.3;
+  }
+
+  /*
+    Links in the article body.
+
+    The typography plugin leaves links the same colour as the body copy
+    and only underlines them, which makes a link easy to miss in a
+    Chinese paragraph — the underline is the only cue, and Chinese
+    glyphs sit tight enough that it does not read at a glance.
+
+    The accent colour carries the link instead, with a soft underline
+    underneath it. The underline is deliberately faint at rest
+    (32% alpha) and only becomes solid on hover, so a paragraph with
+    several links does not look like a page full of coloured bars.
+
+    The colours are the site's own accent scale rather than literal
+    hex values:
+
+        #0F766E  = accent-700, the brand colour
+        #115E59  = accent-800, one step darker for hover
+
+    The dark mode uses the `.dark` class on `<html>`, not the
+    `prefers-color-scheme` media query — that is what the theme toggle
+    writes, and the reader can override the system preference. A
+    media query here would give dark-mode link colours to a reader who
+    chose the light theme on a dark system, and vice versa.
+
+    The external-link arrow only applies to absolute http(s) URLs.
+    Relative links — to another post, or to a heading inside this one —
+    stay plain, since the arrow would point at the same page.
+  */
+  article :is(p, li, blockquote, dd, figcaption) a {
+    color: var(--color-accent-700);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: rgb(15 118 110 / 0.32);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+    transition:
+      color 0.2s ease,
+      text-decoration-color 0.2s ease;
+  }
+
+  article :is(p, li, blockquote, dd, figcaption) a:hover {
+    color: var(--color-accent-800);
+    text-decoration-color: var(--color-accent-700);
+  }
+
+  article :is(p, li, blockquote, dd, figcaption) a[href^="http"]::after {
+    content: "↗";
+    display: inline-block;
+    margin-left: 2px;
+    font-size: 0.8em;
+    line-height: 1;
+    opacity: 0.65;
+    transition:
+      transform 0.2s ease,
+      opacity 0.2s ease;
+  }
+
+  article :is(p, li, blockquote, dd, figcaption) a[href^="http"]:hover::after {
+    opacity: 1;
+    transform: translate(1px, -1px);
+  }
+
+  .dark article :is(p, li, blockquote, dd, figcaption) a {
+    color: #2dd4bf;
+    text-decoration-color: rgb(45 212 191 / 0.35);
+  }
+
+  .dark article :is(p, li, blockquote, dd, figcaption) a:hover {
+    color: #5eead4;
+    text-decoration-color: #2dd4bf;
+  }
+
+  /*
+    Ant Design's vertical rhythm for article content.
+
+    Ant Design's Typography component sets its spacing in `em`, so it
+    scales with the type it sits next to:
+
+        paragraph   margin-bottom  1em
+        title       margin-top     1.2em   (titleMarginTop)
+        title       margin-bottom  0.5em   (titleMarginBottom)
+
+    The typography plugin uses a different set — paragraphs get 1.25em,
+    headings 2em on top and 1em below — which spaces the content much
+    further apart than Ant Design does.
+
+    The margins are relative to each element's own font size, so a
+    22.5px h2 gets 27px above it and a 15px paragraph gets 15px below.
+  */
+  article :is(p, ul, ol, blockquote, pre, table, figure) {
+    margin-block-end: 1em;
+    /*
+      Ant Design spaces blocks with the bottom margin alone — the top
+      margin stays at zero, so two adjacent margins never add up. The
+      plugin gives every block a top margin as well, which would stack
+      with the previous block's bottom margin and open the gap twice as
+      far.
+    */
+    margin-block-start: 0;
+  }
+
+  article :is(h1, h2, h3, h4, h5, h6) {
+    margin-block-start: 1.2em;
+    margin-block-end: 0.5em;
+  }
+
+  /*
+    The scroll container around a table.
+
+    `rehypeTableWrapper` wraps every table in a `div.table-wrapper`, so
+    a table wider than the 600px column scrolls inside the wrapper
+    instead of pushing the page sideways.
+
+    The wrapper is focusable (`tabindex="0"`), so it needs a visible
+    focus ring — otherwise a keyboard user scrolling the table has no
+    idea where the focus is.
+
+    The bottom margin replaces the one the table itself would have
+    had, so the spacing below the table is unchanged.
+  */
+  article .table-wrapper {
+    margin-block-end: 1em;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  article .table-wrapper:focus-visible {
+    outline: 2px dashed var(--color-accent-600);
+    outline-offset: 2px;
+  }
+
+  /*
+    Table headers never wrap.
+
+    A header is a label, so it reads on one line. Two characters like
+    "备注" splitting into two lines is never what the author meant.
+
+    The typography plugin gives every table `width: 100%`, which pins it
+    to the reading column, and `table-layout: auto`, which hands the
+    leftover width to the last column. Chinese breaks between any two
+    characters, so the browser has no minimum width to protect and
+    squeezes that column to whatever is left over — often a fraction of
+    a character too narrow, and the header breaks.
+
+    `white-space: nowrap` gives the header its natural width back. A
+    table whose headers no longer fit grows past the reading column, and
+    the wrapper above scrolls it — which is what the wrapper is for.
+  */
+  article .table-wrapper th {
+    white-space: nowrap;
+  }
+
+  /*
+    Callout boxes.
+
+    `rehype-callouts` turns a `> [!NOTE]` blockquote into this markup:
+
+      <div class="callout" data-callout="note">
+        <div class="callout-title">
+          <div class="callout-title-icon">…</div>
+          <div class="callout-title-text">Note</div>
+        </div>
+        <div class="callout-content">…</div>
+      </div>
+
+    The colours follow the site's own accent scale rather than the
+    plugin's defaults, so a callout reads as part of this site and not
+    as a borrowed widget. The icon comes from the plugin (it ships the
+    SVG); only the box is restyled here.
+
+    The dark mode uses the `.dark` class on `<html>`, matching the rest
+    of the site — the plugin's own stylesheet keys off the same class.
+  */
+  article .callout {
+    --callout-color: var(--color-accent-600);
+    --callout-bg: var(--color-accent-50);
+
+    margin-block: 1em;
+    padding: 0.75rem 1rem;
+    border-left: 3px solid var(--callout-color);
+    border-radius: 0 0.25rem 0.25rem 0;
+    background-color: var(--callout-bg);
+    color: rgb(0 0 0 / 0.88);
+  }
+
+  .dark article .callout {
+    --callout-color: var(--color-accent-400);
+    --callout-bg: rgb(11 83 77 / 0.18);
+
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  article .callout[data-callout="tip"],
+  article .callout[data-callout="important"] {
+    --callout-color: var(--color-accent-700);
+    --callout-bg: var(--color-accent-100);
+  }
+
+  .dark article .callout[data-callout="tip"],
+  .dark article .callout[data-callout="important"] {
+    --callout-color: var(--color-accent-300);
+    --callout-bg: rgb(11 83 77 / 0.28);
+  }
+
+  article .callout[data-callout="warning"],
+  article .callout[data-callout="caution"] {
+    --callout-color: #b45309;
+    --callout-bg: #fffbeb;
+  }
+
+  .dark article .callout[data-callout="warning"],
+  .dark article .callout[data-callout="caution"] {
+    --callout-color: #fbbf24;
+    --callout-bg: rgb(120 53 15 / 0.25);
+  }
+
+  article .callout-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: var(--callout-color);
+  }
+
+  article .callout-title-icon {
+    display: flex;
+    align-items: center;
+  }
+
+  article .callout-title-icon svg {
+    width: 1em;
+    height: 1em;
+  }
+
+  article .callout-content > :is(p, ul, ol) {
+    margin-block: 0.5em 0;
+  }
+
+  article .callout-content > :last-child {
+    margin-block-end: 0;
+  }
+
+  /*
+    The article title is not part of the prose flow the way the other
+    headings are: it sits in the page's own header block, right under
+    the date row, and the spacing above it is set by that block's
+    container (`space-y-1`).
+
+    Leaving the 1.2em top margin on it added 33.75px on top of that
+    3.75px, which pushed the title away from the date. Ant Design makes
+    the same distinction — `titleMarginTop` applies to a heading that
+    follows content, not to one that opens a text block.
+  */
+  article h1 {
+    margin-block-start: 0;
+  }
+
+  /*
+    The first heading in a text block sits at the top, so it needs no
+    space above it.
+  */
+  article > :is(h2, h3, h4, h5, h6):first-child {
+    margin-block-start: 0;
+  }
+
+  article :is(pre, code) {
+    line-height: 1.6;
+  }
+
+  /*
+    Inline code.
+
+    The typography plugin styles `code` with a colour and a heavier weight,
+    and nothing else — no background, no padding, no rounded corners. It
+    leans on `code::before`/`::after` to add the backticks instead, so by
+    default an inline snippet reads as slightly bolder monospace text with
+    a pair of backticks around it. That is legible, but it does not mark
+    the snippet as code: the backticks are punctuation that has to be
+    read, and they sit far enough from the glyphs to look like they
+    belong to the sentence rather than to the code.
+
+    A background chip is the other convention, and the one GitHub uses.
+    The chip marks the code without asking the reader to parse
+    punctuation, so the backticks are dropped to make room for it —
+    keeping both would say the same thing twice.
+
+    The values below follow GitHub's `markdown-body` rules exactly
+    (primer/css, `src/markdown/markdown-body.scss`):
+
+        padding: .2em .4em;
+        font-size: 85%;
+        white-space: break-spaces;
+        background-color: var(--color-neutral-muted);
+        border-radius: 6px;
+
+    Two of them are worth calling out.
+
+    The weight is not set at all. The plugin's 600 would make the snippet
+    shout next to 400-weight body text, and the fix is not to pick a
+    middle value but to drop the declaration and let the snippet inherit
+    the body's weight, which is what GitHub does.
+
+    In practice the declaration has to be written out rather than
+    omitted: the plugin's own `code` rule sets `font-weight: 600`, and
+    dropping it here would leave that rule standing. `font-weight: 400`
+    is the body text's weight, so the snippet ends up at the same weight
+    as the prose around it.
+
+    `white-space: break-spaces` preserves the spaces inside the snippet
+    while still letting a long one wrap. Without it the browser collapses
+    runs of spaces in the code, which changes what the code says.
+
+    `:not(pre > code)` excludes the `<code>` inside a fenced block. Astro's
+    highlighter wraps a block as `<pre class="astro-code"><code>`, and
+    without the exclusion the chip would land on the block's own
+    background as well as on every token inside it.
+  */
+  article
+    :where(code):not(:where([class~="not-prose"], [class~="not-prose"] *)):not(
+      pre > code
+    ) {
+    padding: 0.2em 0.4em;
+    font-size: 85%;
+    font-weight: 400;
+    white-space: break-spaces;
+    background-color: #818b981f;
+    border-radius: 6px;
+  }
+
+  /*
+    The plugin adds the backticks with `::before` and `::after`. The chip
+    replaces them, so they are switched off here rather than in the rule
+    above — keeping the two concerns apart.
+  */
+  article
+    :where(code):not(:where([class~="not-prose"], [class~="not-prose"] *)):not(
+      pre > code
+    )::before,
+  article
+    :where(code):not(:where([class~="not-prose"], [class~="not-prose"] *)):not(
+      pre > code
+    )::after {
+    content: none;
+  }
+
+  /*
+    The dark counterpart of the chip. GitHub's neutral-muted step is a
+    grey rather than a transparent white, and it is darker in dark mode
+    (#656c7633) because the page itself is dark — a white overlay on a
+    dark page reads as a bright patch, while a grey chip reads as a
+    recessed one.
+  */
+  .dark
+    article
+    :where(code):not(:where([class~="not-prose"], [class~="not-prose"] *)):not(
+      pre > code
+    ) {
+    background-color: #656c7633;
+  }
+
+  /*
+    The prose measure.
+
+    The typography plugin's `65ch` is sized for Latin characters, where a
+    `ch` is roughly half a Han glyph — 65ch therefore fits ~130 Han
+    characters per line, which is far too wide to read comfortably. CJK
+    bodies want 30–40 characters per line.
+
+    40em of 15px is 600px. The container adds `px-3` on either side, so
+    the text itself measures 577.5px — 38 Han characters per line, right
+    at the top of the comfortable range.
+
+    The article pages set their own width on the wrapper, so that the
+    text lines up with the navigation above it; the cap here keeps any
+    other `article` element from running full width.
+  */
+  article {
+    max-width: 40em;
+  }
 }
 
-@utility app-layout {
-  @apply max-w-app mx-auto w-full px-4;
+@layer utilities {
+  /*
+    Links inside the article body.
+
+    The underline is for prose links — the ones inside the written text.
+    UI chrome inside the article (the tag chips, the "Back to Blog"
+    button) opts out with `no-underline`, since a border already
+    delineates them.
+  */
+  article a {
+    @apply font-sans text-current underline underline-offset-[3px];
+    @apply decoration-black/30 dark:decoration-white/30;
+    @apply transition-colors duration-300 ease-in-out;
+  }
+  article a:hover {
+    @apply text-black dark:text-white;
+    @apply decoration-black/50 dark:decoration-white/50;
+  }
+  article a.no-underline {
+    @apply no-underline;
+  }
+  article a.no-underline:hover {
+    @apply decoration-transparent;
+  }
+
+  /*
+    The table of contents is inside the article on narrow viewports,
+    where it is a collapsible block in the article's header rather than
+    a sidebar beside the text.
+
+    Its entries are navigation, not prose, so they do not get the
+    prose underline — an underline under every entry turns the list
+    into a wall of links and drowns out the marker that says which
+    one is current.
+  */
+  article [data-toc-nav] a[data-toc-entry] {
+    @apply no-underline;
+  }
+  article [data-toc-nav] a[data-toc-entry]:hover {
+    @apply decoration-transparent;
+  }
 }
 
-@utility active-nav {
-  @apply underline decoration-wavy decoration-2 underline-offset-8;
+/*
+  Table of contents.
+
+  The active entry is marked with `data-toc-active` by the script in
+  `TableOfContents.astro`.
+
+  Colour alone was not enough to find the current section. The entries
+  are small text on a narrow panel, and teal against near-black is a
+  difference in hue, not in weight — the eye has to land on the right
+  line before it can tell it apart from its neighbours. So the active
+  entry is marked by a vertical bar in the accent colour, sitting on
+  the track line, in the manner of VitePress's sidebar.
+
+  The bar is what does the work. The reader's eye travels down the
+  sidebar, and the bar is a shape rather than a colour, so it catches
+  the eye before the text does — the position is legible at a glance
+  and the reader does not have to read the entries at all.
+
+  The track line runs the whole height of the list so that the bar has
+  something to sit on. Without it the bar would be a floating stroke
+  with nothing to say where it belongs.
+
+  The bar is the only marker. The entry's own colour changes with it,
+  but there is no tint behind the text and no heavier weight: the bar
+  already says which entry is current, and a second cue behind the
+  words only competes with it.
+*/
+[data-toc-nav] {
+  /* The track the active bar rides on. */
+  --toc-track: var(--color-neutral-200);
+  --toc-accent: var(--color-accent-700);
+  /* How far a second-level entry is indented from the track. */
+  --toc-indent: 1rem;
 }
 
-:target {
-  scroll-margin-block: 1rem;
+.dark [data-toc-nav] {
+  --toc-track: var(--color-neutral-700);
+  --toc-accent: var(--color-accent-400);
+}
+
+/*
+  The list carries no padding of its own.
+
+  The padding is dropped so that the line and the entries stay
+  together: the line is drawn on the list's border, at the border
+  box's edge, while the entries are drawn in its content box — so
+  any padding would leave the entries sitting that much further
+  right than the line, and the indicator bar would float in the gap
+  instead of riding on the track.
+
+  Neither table of contents sits inside the article, so neither
+  inherits the typography plugin's list padding; the reset is here
+  so that it stays that way.
+*/
+[data-toc-nav] [data-toc-list] {
+  padding-inline-start: 0;
+}
+
+/*
+  The track line belongs to the desktop sidebar alone.
+
+  The narrow-viewport panel does without it, and so without the
+  indicator bar that rides on it. The bar is what makes the position
+  legible in the sidebar: the reader's eye travels down a long
+  column of small text, and a shape says "here" before the words do.
+  In the panel there is no such travel — the list is short, it opens
+  right under the reader's thumb, and the current entry is the one
+  the bar's own title is already showing.
+
+  Starlight's mobile table of contents marks the current entry the
+  same way: colour and a tick, with no line beside it.
+*/
+.toc-floating [data-toc-nav] [data-toc-list] {
+  border-inline-start: 1px solid var(--toc-track);
+}
+
+/*
+  No bullets, and no stray padding.
+
+  A bullet in front of every entry is a second marker competing with
+  the accent colour that says which entry is current, and the reader
+  has to work out which of the two to look at.
+
+  The padding has to go as well. The track line is drawn on the list's
+  border and the entries are drawn inside it, so any padding on the
+  list or on the items would leave the entries sitting further right
+  than the line, and the indicator bar would float in the gap instead
+  of riding on the track.
+*/
+[data-toc-nav] [data-toc-list],
+[data-toc-nav] [data-toc-list] ul {
+  list-style: none;
+}
+
+[data-toc-nav] [data-toc-list] > li,
+[data-toc-nav] [data-toc-list] ul > li {
+  padding-inline-start: 0;
+}
+
+[data-toc-nav] a[data-toc-entry] {
+  position: relative;
+  display: block;
+  /* Room for the bar, on the inside of the line. */
+  padding: 0.25rem 0.5rem 0.25rem 0.75rem;
+  font-weight: 400;
+  transition: color 0.2s ease;
+}
+
+[data-toc-nav] a[data-toc-active] {
+  color: var(--toc-accent);
+}
+
+/*
+  The indicator bar.
+
+  It hangs on the track line: `inset-inline-start` is negative by the
+  width of the line, so the bar's inner edge sits exactly on the
+  track and it covers it rather than sitting beside it.
+
+  Like the track, it is the desktop sidebar's alone — see the note
+  on the track line above.
+*/
+.toc-floating [data-toc-nav] a[data-toc-active]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -1px;
+  inset-block: 0.25rem;
+  width: 2.5px;
+  border-radius: 999px;
+  background-color: var(--toc-accent);
+}
+
+/*
+  Second-level entries.
+
+  The indent is on the nested list rather than on the entry itself, so
+  that every entry's text starts at a predictable place relative to
+  the track — one step in from it for a second-level entry, one step
+  and a half for a first-level one.
+
+  The indent on the list shifts the entries away from the track line
+  and with it the bar, which is wrong: the bar has to stay on the
+  track so that it always reads as "this position in the list", and
+  the track is what makes the position legible at a glance. So the bar
+  is pulled back out to the track with a negative offset.
+
+  The offset is the indent plus the width of the track line, so that
+  the bar lands on the line itself rather than beside it. The indent
+  is a custom property because the collapsible table of contents
+  inherits the typography plugin's list padding, and the bar has to
+  account for whatever indent the list actually ended up with.
+*/
+[data-toc-nav] ul ul {
+  padding-inline-start: var(--toc-indent);
+}
+
+[data-toc-nav] ul ul a[data-toc-entry] {
+  font-size: 0.875em;
+}
+
+/*
+  The bar of a second-level entry goes back to the track line.
+
+  The nested list is indented, and the entry sits inside it, so without
+  this the bar would be indented too — away from the track, and no
+  longer on the line the other bars sit on.
+*/
+.toc-floating [data-toc-nav] ul ul a[data-toc-active]::before {
+  inset-inline-start: calc(-1 * var(--toc-indent) - 1px);
+}
+
+/*
+  The entries in the narrow-viewport panel.
+
+  They have no track to sit beside and no bar to make room for, so
+  the padding that the sidebar's entries need on their left is not
+  needed here: the text starts at the panel's own edge, on the same
+  vertical line as the prose below.
+
+  The second-level entries keep their indent — the hierarchy still
+  has to be readable — but it is measured from the panel's edge now
+  rather than from a track that is no longer there.
+*/
+.toc-mobile__dropdown a[data-toc-entry] {
+  padding-inline-start: 0;
+}
+
+/*
+  The table of contents on narrow viewports.
+
+  Below 80rem there is no room beside a 40rem column for a table of
+  contents, so it becomes a bar of its own, fixed to the top of the
+  viewport under the site header. It follows Starlight's mobile table
+  of contents (`withastro/starlight`, `MobileTableOfContents.astro`),
+  which is fixed in the same way.
+
+  The bar is fixed rather than in the flow because the reader needs it
+  at any point in the article: it is where the current section's title
+  is, and a bar that had scrolled away with the article's header would
+  say nothing once the reader was a screen down. A bar in the flow
+  would also leave a hole in the article where it used to be.
+
+  The bar is a `<details>` disclosure. Its summary carries two things:
+  the word 目录, and the title of the section the reader is currently
+  in. The second one is the point — a bar that says only 目录 tells
+  the reader nothing about where they are in the article, and on a
+  phone the reader cannot see the sidebar that would.
+
+  The panel that drops down is capped in height and scrolls on its
+  own, with `overscroll-behavior: contain` so that scrolling it at
+  the end does not scroll the page behind it — the fix Starlight
+  applied for the same problem in issue #976.
+*/
+.toc-mobile {
+  /*
+    The width of the hairline on each of the bar's edges.
+
+    The panel that drops from the bar has to start below the bottom
+    one, or it would cover it — the panel is opaque, and it is drawn
+    after the bar's own border.
+  */
+  --toc-mobile-edge: 1px;
+
+  /*
+    The bar sits directly under the fixed site header.
+
+    The header's height is not a constant: its layout wraps to a
+    second row on a narrow screen, so it measures 113.6px at 390px
+    wide and 82.5px at 640px. The bar's own top is therefore set from
+    a custom property that the script measures and publishes on the
+    root.
+
+    The property is deliberately NOT declared on the bar itself: a
+    value set on an element always wins over one inherited from the
+    root, so a fallback declared here would shadow the measurement
+    and the bar would sit at a fixed offset that does not match the
+    header. The fallback lives in the `top` declaration instead, where
+    it only applies when the script has not run yet.
+  */
+  position: fixed;
+  top: var(--toc-mobile-header-bottom, 7.1rem);
+  inset-inline: 0;
+  z-index: 45;
+
+  /*
+    The bar is opaque, not glass.
+
+    The header above it is frosted glass, and a frosted bar under it
+    could not be made to match: two `backdrop-filter` layers each
+    sample the page behind them, and where they meet the upper one
+    samples the lower one's already blurred output. The seam is
+    blurred twice on one side and once on the other, and the
+    difference shows as a line across the screen — measured at the
+    seam, five levels of brightness and a third of the contrast
+    between the two.
+
+    So the bar does not pretend to be glass. It is a solid strip, and
+    a hairline on each of its edges says where it begins and ends.
+    A drawn line is a deliberate boundary; a change of material in
+    the middle of a stack of two is not.
+  */
+  border-top: var(--toc-mobile-edge) solid var(--color-neutral-200);
+  border-bottom: var(--toc-mobile-edge) solid var(--color-neutral-200);
+  background-color: var(--color-neutral-100);
+}
+
+.dark .toc-mobile {
+  border-top-color: var(--color-neutral-700);
+  border-bottom-color: var(--color-neutral-700);
+  background-color: var(--color-neutral-900);
+}
+
+/*
+  The summary.
+
+  It is a block, not a flex row: the row inside it carries the
+  layout, and the row is the one that follows the prose column. The
+  summary stays full-bleed, so the whole strip is the target of a
+  tap and not only the words in it.
+*/
+.toc-mobile__summary {
+  display: block;
+  cursor: pointer;
+  list-style: none;
+}
+
+.toc-mobile__summary::-webkit-details-marker {
+  display: none;
+}
+
+/*
+  The row inside the bar.
+
+  It carries the same container as the prose and the header — the
+  40rem column, centred, with the same padding — so that the toggle
+  lines up with the title above it and the text below it at every
+  viewport width.
+
+  The bar's surface is full-bleed, but its content is not. The column
+  is 40rem wide and centred in the viewport, so on a screen wider
+  than that the row sits in the middle, with the same margins on
+  either side as the rest of the site. The bar used to be pinned to
+  the edges of the screen with a fixed padding, which lined up with
+  the prose only while the viewport was narrower than the column —
+  which is why it looked aligned on a phone and 66px off on a
+  tablet.
+*/
+.toc-mobile__row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  /* The whole row is the target, not just the text in it. */
+  min-height: 2.75rem;
+}
+
+/*
+  The toggle.
+
+  It is a bordered pill, so that it reads as the control that opens
+  the panel — the rest of the summary is the current section's title,
+  which is information rather than a control.
+*/
+.toc-mobile__toggle {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.625rem;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  transition:
+    color 0.2s ease-out,
+    border-color 0.2s ease-out;
+}
+
+.dark .toc-mobile__toggle {
+  border-color: var(--color-neutral-600);
+}
+
+.toc-mobile__label {
+  color: rgb(0 0 0 / 0.88);
+}
+
+.dark .toc-mobile__label {
+  color: rgb(255 255 255 / 0.85);
+}
+
+.toc-mobile[open] .toc-mobile__toggle {
+  color: var(--color-accent-700);
+  border-color: var(--color-accent-700);
+}
+
+.dark .toc-mobile[open] .toc-mobile__toggle {
+  color: var(--color-accent-400);
+  border-color: var(--color-accent-400);
+}
+
+/*
+  The caret.
+
+  It points right when the panel is closed and down when it is open,
+  which is the convention for a disclosure.
+*/
+.toc-mobile__caret {
+  display: flex;
+  transition: transform 0.2s ease-out;
+}
+
+.toc-mobile[open] .toc-mobile__caret {
+  transform: rotate(90deg);
+}
+
+/*
+  The current section's title.
+
+  It takes the space that is left over, so that a long title is
+  truncated rather than pushing the toggle off the bar.
+*/
+.toc-mobile__current {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  color: rgb(0 0 0 / 0.6);
+}
+
+.dark .toc-mobile__current {
+  color: rgb(255 255 255 / 0.6);
+}
+
+/*
+  The panel.
+
+  It drops down from the bar, over the article. It is capped in
+  height and scrolls on its own — `overscroll-behavior: contain`
+  keeps the scroll that runs out of the panel from carrying on into
+  the page behind it.
+
+  It is positioned absolutely rather than left in the flow, because
+  the bar is fixed: a panel in the flow would push the rest of the
+  fixed bar's contents around when it opened, and the bar's height
+  would change under the reader's finger.
+
+  The panel is full-bleed — a sheet dropped from a full-bleed bar —
+  but the entries inside it follow the same column as the prose, so
+  that they line up with the words they point at. The container
+  inside carries that column; the panel's own padding only sets how
+  far the sheet sits from the bar above it.
+*/
+.toc-mobile__dropdown {
+  position: absolute;
+  /*
+    Below the bar's bottom hairline.
+
+    The bar's border is drawn at the edge of its box, and the panel
+    is a child of the bar — so a panel that started at the padding
+    box's bottom would sit on top of that border and hide it. The
+    bar's own line is what separates it from the panel, so the panel
+    starts one hairline lower.
+  */
+  top: calc(100% + var(--toc-mobile-edge, 1px));
+  inset-inline: 0;
+  z-index: 1;
+
+  max-height: 60dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* No padding of its own on the sides: the container inside it
+     carries the same one the prose has. */
+  padding: 0.5rem 0 0.75rem;
+  border-bottom: 1px solid var(--color-neutral-200);
+  background-color: var(--color-neutral-100);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
+
+  /*
+    The panel's scrollbar is not drawn.
+
+    The page has a scrollbar of its own, and two of them on screen at
+    once — the page's and the panel's — reads as a mistake rather than
+    as two things that scroll.
+
+    The panel still scrolls. The wheel and a finger drag work as they
+    do, and `overscroll-behavior: contain` keeps the scroll that runs
+    out of the panel from carrying the page along with it; what is
+    gone is only the drawn track and thumb.
+  */
+  scrollbar-width: none;
+}
+
+.toc-mobile__dropdown::-webkit-scrollbar {
+  display: none;
+}
+
+.dark .toc-mobile__dropdown {
+  border-bottom-color: var(--color-neutral-700);
+  background-color: var(--color-neutral-900);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+}
+
+/*
+  The floating table of contents.
+
+  Following AstroPaper's approach, the table of contents does not share
+  a grid with the prose. It starts at the right edge of the centred
+  prose column and floats in the whitespace beside it, so the reading
+  column keeps the same axis as the rest of the site.
+
+  The widths are derived from the space actually available:
+
+    --toc-space  the whitespace beside the centred column
+    --toc-gap    the gap between the prose and the table of contents;
+                 it shrinks as the viewport narrows
+    --toc-edge   the margin left at the right edge of the viewport
+
+  Below 80rem there is not enough room beside a 40rem column, so the
+  table of contents moves into the article's flow, below the article's
+  own header (see `TableOfContentsMobile.astro`).
+*/
+.toc-floating {
+  display: none;
+}
+
+@media (width >= 80rem) {
+  /*
+    The prose column is 40rem (600px) and centred, so the whitespace
+    beside it is half of what is left over. `--toc-gap` and `--toc-edge`
+    shrink as that whitespace narrows, which keeps the table of
+    contents inside the viewport on smaller desktop screens.
+  */
+  .toc-floating {
+    --toc-space: calc((100vw - 40rem) / 2);
+    --toc-gap: clamp(0.75rem, calc(var(--toc-space) - 14.5rem), 2.5rem);
+    --toc-edge: clamp(0.75rem, calc(var(--toc-space) - 15.5rem), 1.5rem);
+    --toc-width: min(
+      16rem,
+      calc(var(--toc-space) - var(--toc-gap) - var(--toc-edge))
+    );
+
+    display: block;
+    /*
+      Anchored to the right edge of the article. The article is the
+      positioning context, so `100%` is the width of the text column.
+    */
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 100%;
+    margin-inline-start: var(--toc-gap);
+    width: var(--toc-width);
+    /* Below the header (z-50), so the glass never covers it. */
+    z-index: 10;
+  }
+
+  /*
+    The panel.
+
+    A solid surface, squared off against the right edge of the viewport
+    so it reads as part of the frame rather than a card floating in the
+    margin.
+
+    It was frosted glass at first, but the table of contents sits in the
+    margin beside the prose where nothing ever passes behind it — the
+    blur had nothing to blur and the panel just looked like a grey
+    smudge. A solid surface reads cleanly instead.
+
+    It is sticky within the table of contents column, which is as tall
+    as the article, so it stays in view for the whole length of the
+    page.
+  */
+  .toc-floating > * {
+    position: sticky;
+    /*
+      The fixed header measures 82.5px, so the panel has to start below
+      that or the header would sit on top of it. 6rem (90px) leaves a
+      small gap under the header.
+    */
+    top: 6rem;
+    /*
+      The panel hugs its content rather than filling the viewport. A
+      panel stretched to the full height would be taller than the space
+      left below the article at the end of the page, and the sticky
+      positioning would push it out of view.
+    */
+    max-height: calc(100dvh - 6rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1rem 1.25rem;
+
+    background-color: var(--color-neutral-100);
+  }
+
+  .dark .toc-floating > * {
+    background-color: var(--color-neutral-900);
+  }
+
+  /*
+    The list scrolls independently of the page so that a long table of
+    contents does not push the sticky container past the viewport. The
+    collapsible version has no such cap — it expands with the page.
+  */
+  .toc-floating [data-toc-list] {
+    overscroll-behavior: contain;
+  }
+}
+.animate {
+  @apply -translate-y-3 opacity-0;
+  @apply transition-all duration-300 ease-out;
+}
+
+.animate.show {
+  @apply translate-y-0 opacity-100;
+}
+
+/* shiki config */
+pre {
+  @apply border border-black/15 py-5 dark:border-white/20;
+}
+
+:root {
+  --astro-code-foreground: #09090b;
+  --astro-code-background: #fafafa;
+  --astro-code-token-comment: #a19595;
+  --astro-code-token-keyword: #f47067;
+  --astro-code-token-string: #00a99a;
+  --astro-code-token-function: #429996;
+  --astro-code-token-constant: #2b70c5;
+  --astro-code-token-parameter: #4e8fdf;
+  --astro-code-token-string-expression: #ae42a0;
+  --astro-code-token-punctuation: #8996a3;
+  --astro-code-token-link: #8d85ff;
+}
+
+.dark {
+  --astro-code-foreground: #fafafa;
+  --astro-code-background: #09090b;
+  --astro-code-token-comment: #a19595;
+  --astro-code-token-keyword: #f47067;
+  --astro-code-token-string: #00a99a;
+  --astro-code-token-function: #6eafad;
+  --astro-code-token-constant: #b3cceb;
+  --astro-code-token-parameter: #4e8fdf;
+  --astro-code-token-string-expression: #bf7db6;
+  --astro-code-token-punctuation: #8996a3;
+  --astro-code-token-link: #8d85ff;
+}
+
+/* copy code button on codeblocks */
+.copy-code {
+  @apply absolute top-3 right-3 grid size-9 place-content-center rounded-sm border border-black/15 bg-neutral-100 text-center duration-300 ease-in-out dark:border-white/20 dark:bg-neutral-900;
+}
+
+.copy-code:hover {
+  @apply bg-[#E9E9E9] transition-colors dark:bg-[#232323];
+}
+
+.copy-code:active {
+  @apply scale-90 transition-transform;
 }

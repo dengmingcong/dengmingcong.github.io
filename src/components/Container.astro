@@ -1,0 +1,37 @@
+---
+interface Props {
+  /**
+   * `wide` gives the container extra room for the article + TOC grid.
+   * The default width is Micro's narrow reading column; article pages need
+   * roughly 34em of prose plus a ~16rem table of contents, which does not
+   * fit in the narrow column.
+   */
+  wide?: boolean;
+  /**
+   * Lays the children out as a flex column.
+   */
+  flex?: boolean;
+  /**
+   * Drops the maximum width entirely. Article pages use this: the prose
+   * column sets its own measure and the table of contents floats in the
+   * whitespace beside it, outside the container's box.
+   */
+  full?: boolean;
+}
+
+const { wide = false, flex = false, full = false } = Astro.props;
+---
+
+<div
+  class:list={[
+    "mx-auto px-3",
+    flex && "flex flex-col",
+    full
+      ? "max-w-none"
+      : wide
+        ? "max-w-(--breakpoint-xl)"
+        : "max-w-(--breakpoint-sm)",
+  ]}
+>
+  <slot />
+</div>

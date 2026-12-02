@@ -1,0 +1,19 @@
+---
+import { getCollection } from "astro:content";
+import Tag from "@components/Tag.astro";
+
+const allPosts = await getCollection("blog");
+const allTags = [
+  ...new Set(allPosts.flatMap(post => post.data.tags ?? [])),
+].sort();
+---
+
+<ul class="flex flex-wrap gap-2">
+  {
+    allTags.map(tag => (
+      <li>
+        <Tag tag={tag} />
+      </li>
+    ))
+  }
+</ul>

@@ -1,0 +1,49 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@layouts/Layout.astro";
+import Container from "@components/Container.astro";
+import ArrowCard from "@components/ArrowCard.astro";
+import { BLOG } from "@consts";
+
+/*
+  The blog index is a flat, reverse-chronological list.
+
+  The year grouping lives on `/archives/` — keeping it here as well made
+  the two pages render the same content in the same order, with nothing
+  left to tell them apart.
+*/
+const posts = (await getCollection("blog"))
+  .filter(post => !post.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<Layout title={BLOG.TITLE} description={BLOG.DESCRIPTION} active="blog">
+  <Container>
+    <aside data-pagefind-ignore>
+      <div class="space-y-10">
+        {
+          /*
+        The page title is kept for screen readers and search engines, but
+        not shown: the navigation bar directly above already says
+        「博客」, and the active item in it is highlighted. Printing the
+        word twice, a few pixels apart, reads as a mistake rather than as
+        a heading.
+
+        `sr-only` clips the heading to a 1px square instead of removing
+        it, so the page still has an `<h1>` for the accessibility tree.
+        */
+        }
+        <h1 class="sr-only">{BLOG.TITLE}</h1>
+        <ul class="not-prose animate flex flex-col gap-8">
+          {
+            posts.map(post => (
+              <li>
+                <ArrowCard entry={post} />
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </aside>
+  </Container>
+</Layout>

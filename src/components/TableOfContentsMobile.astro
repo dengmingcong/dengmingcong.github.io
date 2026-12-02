@@ -1,0 +1,326 @@
+---
+import Container from "@components/Container.astro";
+import TableOfContents from "./TableOfContents.astro";
+
+/*
+  The table of contents on narrow viewports.
+
+  On a wide screen the table of contents is a column beside the prose
+  that follows the scroll position (see `TableOfContents.astro`). There
+  is no room for that on a phone — it would squeeze the reading
+  measure — so below 80rem the table of contents becomes a bar of its
+  own between the site header and the article.
+
+  The bar follows Starlight's mobile table of contents
+  (`withastro/starlight`, `MobileTableOfContents.astro`). It is a
+  `<details>` disclosure: the summary shows the word 目录 and the
+  section the reader is currently in, and tapping it drops the whole
+  table of contents down as a panel.
+
+  Two things are worth keeping from Starlight's version:
+
+    - the current section's title is shown in the closed bar, so the
+      reader knows where they are without opening anything. A table of
+      contents that says only 目录 tells the reader nothing about
+      their position in the article;
+
+    - the panel closes on a click outside it and on Escape, and the
+      focus goes back to the summary when Escape closes it.
+
+  The bar sits in the flow of the article rather than floating over
+  it. A floating panel would cover the text it is describing, which
+  is the whole reason it is not there in the first place.
+
+  The bar's surface is full-bleed — it runs to both edges of the
+  viewport, like the site header above it — but the row inside it
+  follows the same column as the prose and the header. The two were
+  using different horizontal references: the bar was pinned to the
+  edges of the screen with a fixed padding while the prose sat in
+  the centred 40rem column, so the two lined up only while the
+  viewport was narrower than that column. On a phone they matched;
+  on anything wider the bar's contents sat 66px to the left of the
+  title.
+
+  The visibility is handled by the wrapper in `PostLayout.astro`,
+  which hides it from 80rem up, where the floating version takes
+  over.
+*/
+
+export interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+type Props = {
+  headings: Heading[];
+};
+
+const { headings } = Astro.props;
+---
+
+{
+  headings.length > 0 && (
+    <details class="toc-mobile group" data-toc-mobile>
+      <summary class="toc-mobile__summary">
+        {/*
+          The row inside the bar.
+
+          It carries the same container as the prose and the header —
+          the 40rem column, centred, with the same padding — so that
+          the toggle lines up with the title above it and the text
+          below it at every viewport width.
+
+          The summary itself stays full-bleed, so the whole strip is
+          the target of a tap and not only the words in it.
+        */}
+        <div class="toc-mobile__row mx-auto max-w-(--breakpoint-sm) px-3">
+          {/*
+            The label. The caret is drawn in CSS, and it rotates when
+            the panel opens.
+          */}
+          <span class="toc-mobile__toggle">
+            <span class="toc-mobile__label">目录</span>
+            <span class="toc-mobile__caret" aria-hidden="true">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="size-3.5"
+              >
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </span>
+          </span>
+
+          {/*
+            The section the reader is currently in.
+
+            The text is set by the script below, from the entry the
+            table of contents marks as active. It is empty at first
+            and fills in as the reader scrolls.
+          */}
+          <span class="toc-mobile__current" data-toc-mobile-current />
+        </div>
+      </summary>
+
+      <div class="toc-mobile__dropdown">
+        {/*
+          The panel's contents follow the same column as the prose, so
+          that the entries line up with the text they point at. The
+          panel itself stays full-bleed — it is a sheet dropped from a
+          full-bleed bar.
+        */}
+        <Container>
+          <TableOfContents
+            headings={headings}
+            showTitle={false}
+            showBackToTop={false}
+          />
+        </Container>
+      </div>
+    </details>
+  )
+}
+
+<script>
+  /*
+    The mobile table of contents.
+
+    The panel is a `<details>` disclosure, so the browser handles the
+    opening and the keyboard. What is added here is the rest of
+    Starlight's behaviour: the current section's title in the closed
+    bar, and the panel closing on an outside click and on Escape.
+
+    The title in the bar comes from the table of contents inside the
+    panel, which already tracks the section the reader is in and
+    marks it with `data-toc-active` — the same marker the desktop
+    sidebar uses. Reading it back from there means the two tables of
+    contents cannot disagree about where the reader is.
+  */
+  const MOBILE_SELECTOR = "[data-toc-mobile]";
+
+  /*
+    The disclosures that have been wired up.
+
+    The script is a module, so it runs once per page load, but the
+    page is replaced on a client-side navigation and the module may
+    be re-executed. Each disclosure is marked so that a second pass
+    does not attach a second set of listeners — a duplicated
+    listener would close the panel twice, or toggle it open and shut
+    at once.
+  */
+  const wired = new WeakSet<HTMLElement>();
+
+  /*
+    The bar's position.
+
+    The bar hangs off the bottom of the site header, whose height is
+    not a constant — the header's layout wraps to a second row on a
+    narrow screen, so it measures 113.6px at 390px wide and 82.5px at
+    640px. The bottom edge is measured and published as a custom
+    property on the root, which the stylesheet reads for the bar's
+    `top`.
+
+    Publishing it on the root rather than on the bar itself matters:
+    a value set on the bar would shadow the one the script writes, and
+    the measurement would silently do nothing.
+  */
+  function measureHeaderBottom(): number {
+    const header = document.querySelector<HTMLElement>("body > header");
+    const bottom = header?.getBoundingClientRect().bottom ?? 0;
+    document.documentElement.style.setProperty(
+      "--toc-mobile-header-bottom",
+      `${bottom}px`
+    );
+
+    /*
+      The article has to start below the bar as well, or the back
+      link and the title would be hidden behind it. The bar's own
+      height is measured rather than declared, for the same reason its
+      position is.
+    */
+    const bar = document.querySelector<HTMLElement>("[data-toc-mobile]");
+    if (bar) {
+      const barHeight = bar.getBoundingClientRect().height;
+      document.documentElement.style.setProperty(
+        "--toc-mobile-offset",
+        `${bottom + barHeight}px`
+      );
+    }
+
+    return bottom;
+  }
+
+  function initMobileTocs() {
+    for (const details of document.querySelectorAll<HTMLDetailsElement>(
+      MOBILE_SELECTOR
+    )) {
+      if (wired.has(details)) continue;
+
+      const summary = details.querySelector<HTMLElement>("summary");
+      const current = details.querySelector<HTMLElement>(
+        "[data-toc-mobile-current]"
+      );
+      if (!summary || !current) continue;
+
+      /*
+        The elements are copied into locals of a narrower type, so that
+        TypeScript can see they are not null inside the closures below
+        — the narrowing on `summary` and `current` does not carry into
+        a function body.
+      */
+      const summaryEl = summary;
+      const currentEl = current;
+
+      const dropdown = details.querySelector<HTMLElement>(
+        ".toc-mobile__dropdown"
+      );
+
+      function close() {
+        details.open = false;
+      }
+
+      /*
+        A click on an entry closes the panel.
+
+        The reader has jumped to the section they came for; leaving
+        the panel open over the article they are trying to read would
+        be in the way.
+      */
+      dropdown?.addEventListener("click", event => {
+        const link = (event.target as HTMLElement | null)?.closest?.(
+          "a[href^='#']"
+        );
+        if (link) close();
+      });
+
+      /*
+        A click outside the panel closes it.
+
+        The listener is on the document, and it checks that the click
+        landed outside the disclosure — otherwise the click on the
+        summary itself would close the panel it just opened.
+      */
+      document.addEventListener("click", event => {
+        if (!details.open) return;
+        if (details.contains(event.target as Node)) return;
+        close();
+      });
+
+      /*
+        Escape closes the panel, and the focus goes back to the
+        summary.
+
+        Without the focus move the reader would be left with the focus
+        on a link inside a panel that is no longer there.
+      */
+      document.addEventListener("keydown", event => {
+        if (event.key !== "Escape") return;
+        if (!details.open) return;
+
+        const hadFocus = details.contains(document.activeElement);
+        close();
+        if (hadFocus) summaryEl.focus();
+      });
+
+      /*
+        The current section's title.
+
+        The table of contents inside the panel marks the section the
+        reader is in with `data-toc-active`. The observer that does
+        that lives in `TableOfContents.astro` and runs on its own
+        schedule, so this watches for the attribute to change rather
+        than recomputing the position itself.
+
+        A `MutationObserver` is used rather than a scroll listener
+        because the marker is already computed, and reading it costs
+        nothing — whereas a second scroll handler would duplicate the
+        position calculation that is already being done.
+      */
+      const links = Array.from(
+        details.querySelectorAll<HTMLAnchorElement>("a[data-toc-entry]")
+      );
+
+      function syncCurrent() {
+        const active = links.find(link => link.hasAttribute("data-toc-active"));
+        const text = active?.textContent?.trim() ?? "";
+        if (currentEl.textContent !== text) {
+          currentEl.textContent = text;
+        }
+      }
+
+      const observer = new MutationObserver(() => syncCurrent());
+      for (const link of links) {
+        observer.observe(link, {
+          attributes: true,
+          attributeFilter: ["data-toc-active"],
+        });
+      }
+
+      syncCurrent();
+      wired.add(details);
+    }
+
+    measureHeaderBottom();
+  }
+
+  initMobileTocs();
+  document.addEventListener("astro:page-load", initMobileTocs);
+
+  /*
+    The header's height changes with the viewport, so the bar has to
+    be moved when it does. The measurement is debounced, because a
+    resize fires continuously while the reader is dragging the window
+    edge.
+  */
+  let resizeTimer = 0;
+  window.addEventListener("resize", () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(measureHeaderBottom, 100);
+  });
+</script>

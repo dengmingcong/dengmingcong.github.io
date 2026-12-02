@@ -1,36 +1,38 @@
 ---
-import { getEntry, render } from "astro:content";
-import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
-import Breadcrumb from "@/components/Breadcrumb.astro";
-import Main from "@/components/Main.astro";
-import Footer from "@/components/Footer.astro";
-import config from "@/config";
+import { getCollection, render } from "astro:content";
+import Layout from "@layouts/Layout.astro";
+import Container from "@components/Container.astro";
+import BackToPrevious from "@components/BackToPrevious.astro";
+import Intro from "@components/Intro.astro";
 
-const about = await getEntry("pages", "about");
+const pages = await getCollection("info");
+const about = pages.find(page => page.id === "about");
 
 if (!about) {
-  throw new Error(
-    "Missing content entry: `about.md` or `about.mdx` in `src/content/pages/`"
-  );
+  throw new Error("src/content/info/about.mdx is missing");
 }
 
 const { Content } = await render(about);
 ---
 
-<Layout
-  title={`${about.data.title} | ${config.site.title}`}
-  description={about.data.description}
-  ogImage={about.data.ogImage}
-  canonicalURL={about.data.canonicalURL}
->
-  <Header />
-
-  <Breadcrumb />
-
-  <Main pageTitle={about.data.title} class="app-prose" searchable>
-    <Content />
-  </Main>
-
-  <Footer />
+<Layout title="关于" description="关于 邓明聪 与这个博客。" active="about">
+  <Container>
+    <aside data-pagefind-ignore>
+      <div class="space-y-10">
+        <BackToPrevious href="/">返回首页</BackToPrevious>
+        {
+          /*
+        Hidden for the same reason as the blog index: the navigation bar
+        above already says 「关于」, so a visible heading would repeat the
+        word right under it.
+        */
+        }
+        <h1 class="sr-only">关于</h1>
+        <Intro />
+        <article class="animate">
+          <Content />
+        </article>
+      </div>
+    </aside>
+  </Container>
 </Layout>

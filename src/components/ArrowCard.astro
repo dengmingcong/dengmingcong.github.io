@@ -1,0 +1,81 @@
+---
+import type { CollectionEntry } from "astro:content";
+import FormattedDate from "@components/FormattedDate.astro";
+import Tag from "@components/Tag.astro";
+
+type Props = {
+  entry: CollectionEntry<"blog">;
+  /** Show the publication date and the tags above the title. */
+  showMeta?: boolean;
+};
+
+const { entry, showMeta = true } = Astro.props as {
+  entry: CollectionEntry<"blog">;
+  showMeta?: boolean;
+};
+
+const tags = entry.data.tags ?? [];
+---
+
+{
+  /*
+  A list entry for one post.
+
+  Styled after flo-bit/blog-template's `BlogEntry.astro`: no border, no
+  trailing arrow, and the title is not bold. On hover a soft rounded
+  panel fades in behind the text, covering the whole entry.
+
+  The title link carries an absolutely positioned overlay that spans the
+  card, so clicking the date row or the summary opens the post too. The
+  tags keep their own links — a nested <a> is invalid HTML and would
+  break keyboard navigation. They sit above the overlay via the z-10 on
+  `Tag`.
+*/
+}
+<div class="not-prose group relative isolate flex flex-col gap-8 md:flex-row">
+  <div class="max-w-xl">
+    {
+      showMeta && (
+        <div class="flex items-center gap-x-4 text-xs">
+          {/*
+            `FormattedDate` renders the `<time>` element itself — nesting
+            one `<time>` inside another is invalid HTML.
+          */}
+          <FormattedDate
+            date={entry.data.date}
+            class="shrink-0 text-black/45 dark:text-white/45"
+          />
+          {tags.length > 0 && (
+            <div class="flex flex-wrap gap-2">
+              {tags.map(tag => (
+                <Tag tag={tag} />
+              ))}
+            </div>
+          )}
+        </div>
+      )
+    }
+    <div class="mt-1 text-base leading-6 text-black/88 dark:text-white/85">
+      <a href={`/${entry.collection}/${entry.id}`}>
+        <span class="absolute inset-0"></span>
+        {entry.data.title}
+
+        {
+          /*
+          The hover panel sits behind the text (-z-10) and is inset
+          beyond the link's own box, the way flo-bit does it. The card
+          root is the positioning context, so the panel covers the
+          whole entry.
+        */
+        }
+        <div
+          class="bg-base-200/30 dark:bg-base-800/30 pointer-events-none absolute -inset-2 -z-10 scale-95 rounded-2xl opacity-0 transition-all duration-150 group-hover:scale-100 group-hover:opacity-100 md:-inset-4"
+        >
+        </div>
+      </a>
+    </div>
+    <p class="mt-2 text-sm leading-[1.5714] text-black/65 dark:text-white/65">
+      {entry.data.description}
+    </p>
+  </div>
+</div>

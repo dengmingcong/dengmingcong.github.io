@@ -26,6 +26,22 @@ jobs:
         uses: actions/checkout@v7
       - name: Install, build, and upload your site
         uses: withastro/action@v6
+        env:
+          # Giscus credentials. They are not secrets — the values are
+          # embedded in the page anyway — but they live in the
+          # repository's Actions variables rather than in the source,
+          # so that switching repository or category is a settings
+          # change rather than a commit.
+          PUBLIC_GISCUS_REPO: ${{ vars.PUBLIC_GISCUS_REPO }}
+          PUBLIC_GISCUS_REPO_ID: ${{ vars.PUBLIC_GISCUS_REPO_ID }}
+          PUBLIC_GISCUS_CATEGORY: ${{ vars.PUBLIC_GISCUS_CATEGORY }}
+          PUBLIC_GISCUS_CATEGORY_ID: ${{ vars.PUBLIC_GISCUS_CATEGORY_ID }}
+          # The Umami website id. Same arrangement as the Giscus
+          # credentials above: not a secret, and it lives in the
+          # repository's Actions variables rather than in the source,
+          # so that pointing the site at a different Umami website is
+          # a settings change rather than a commit.
+          PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.PUBLIC_UMAMI_WEBSITE_ID }}
         with:
           # The Astro project lives at the repository root.
           path: .

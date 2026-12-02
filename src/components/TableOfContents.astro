@@ -1,0 +1,390 @@
+---
+import TableOfContentsHeading from "./TableOfContentsHeading.astro";
+import BackToTop from "./BackToTop.astro";
+
+/*
+  Table of contents.
+
+  Unlike Astro Micro's upstream version — which renders a collapsible
+  `<details>` block above the article — this renders a sidebar beside
+  the article that follows the reader's scroll position.
+
+  The markup is identical in both cases: a `<nav>` wrapping a list of
+  anchors. The scroll-following behaviour lives in the script below and
+  works off the `data-toc-active` attribute, which is toggled on the
+  currently active link.
+
+  This component is rendered twice on an article page: once as the
+  desktop sidebar and once inside the panel of the bar used on narrow
+  viewports. Both instances carry the same `data-toc-nav` marker and the
+  script initialises every one of them.
+*/
+
+export interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+type Props = {
+  headings: Heading[];
+  /*
+    Whether to show the "目录" title above the list.
+
+    The floating sidebar needs it — it has no other label, and the
+    reader has to be able to tell what the column of entries is. The
+    collapsible block does not: its `<summary>` already says "目录",
+    and showing the title a second time directly underneath reads as a
+    mistake.
+  */
+  showTitle?: boolean;
+  /*
+    Whether to show the back-to-top button.
+
+    Only the floating sidebar has it. There the table of contents is
+    a column beside the text that stays in view for the whole length
+    of the page, so a button at its end is always within reach, and it
+    tells the reader who has just finished a section that they can get
+    back to the top.
+
+    The collapsible block is not like that. It is folded away by
+    default and opens in the article's header, at the top of the page;
+    a button at the bottom of it would be a long way down the article
+    to get to the top of the article. On a phone the reader can simply
+    scroll back.
+  */
+  showBackToTop?: boolean;
+};
+
+const { headings, showTitle = true, showBackToTop = true } = Astro.props;
+
+/*
+  Build a two-level tree: `h2` entries are top level, everything deeper
+  hangs off the closest preceding heading one level up.
+
+  Headings whose parent depth is missing (a document that jumps from `h2`
+  straight to `h4`) would otherwise crash on `parentHeadings.get(...)`, so
+  they are promoted to the top level instead.
+*/
+function buildToc(headings: Heading[]) {
+  const toc: (Heading & { subheadings: Heading[] })[] = [];
+  const parentHeadings = new Map<
+    number,
+    Heading & { subheadings: Heading[] }
+  >();
+
+  for (const h of headings) {
+    const heading = { ...h, subheadings: [] };
+    parentHeadings.set(heading.depth, heading);
+
+    const parent = parentHeadings.get(heading.depth - 1);
+    if (heading.depth === 2 || parent === undefined) {
+      toc.push(heading);
+    } else {
+      parent.subheadings.push(heading);
+    }
+  }
+
+  return toc;
+}
+
+const toc = buildToc(headings);
+---
+
+{
+  toc.length > 0 && (
+    <nav aria-label="目录" data-toc-nav class="text-sm leading-relaxed">
+      {showTitle && (
+        <p class="mb-3 font-semibold text-black/88 dark:text-white/85">目录</p>
+      )}
+      <ul data-toc-list class="overscroll-contain pb-2">
+        {toc.map(heading => (
+          <TableOfContentsHeading heading={heading} />
+        ))}
+      </ul>
+      {/*
+      The back-to-top button sits at the bottom of the table of contents.
+
+      It used to live in the footer, above the copyright line. The table
+      of contents is the only thing in the page that knows where the
+      reader is — it tracks the scroll position — so putting the button
+      at its end means the reader who has just finished a section sees
+      it exactly where they are looking.
+
+      It is inside the table of contents rather than after it so that the
+      two scroll together when the list is long: the list is capped and
+      scrolls on its own, and a button outside it would be pinned to the
+      panel while the list moved under it.
+      */}
+      {showBackToTop && (
+        <div class="mt-4 border-t border-black/10 pt-3 dark:border-white/15">
+          <BackToTop />
+        </div>
+      )}
+    </nav>
+  )
+}
+
+<script>
+  /*
+    Scroll-following table of contents.
+
+    The active entry is the last heading whose top edge has reached the
+    reading line.
+
+    The line sits just below the fixed header, so a heading counts as
+    "current" the moment it comes to rest at the top of the content
+    area — which is exactly where it lands when the reader clicks a
+    table-of-contents entry. Clicking an entry and scrolling to that
+    spot therefore agree on which heading is active.
+
+    A plain `IntersectionObserver` is not enough on its own: headings
+    that are taller than the viewport never intersect the observed band,
+    and the observer fires in an order that does not match document
+    order. The observer is therefore used only to maintain a set of
+    headings that are currently in view, and the active entry is
+    recomputed from that set on every change.
+  */
+  /*
+    The reading line.
+
+    A heading counts as "current" once its top edge has come to rest
+    below this line, which is where it lands when the reader clicks a
+    table-of-contents entry. Clicking an entry and scrolling to that
+    spot therefore agree on which heading is active.
+
+    The line is measured rather than declared, because the number of
+    fixed bars above the article depends on the viewport: the site
+    header is always there, and on narrow viewports the article's own
+    table-of-contents bar is stacked under it.
+
+    It is measured once at setup and again on resize, since the bars
+    change height when the viewport does — the site header's own
+    layout wraps to a second row on a narrow screen.
+  */
+  function measureReadingLine(): number {
+    /*
+      The site header, which is a direct child of the body. The
+      selector is specific rather than a bare `header`, because the
+      Astro dev toolbar renders headers of its own.
+    */
+    const header = document.querySelector<HTMLElement>("body > header");
+    const headerHeight = header?.getBoundingClientRect().height ?? 0;
+
+    const bar = document.querySelector<HTMLElement>("[data-toc-mobile]");
+    /*
+      The bar is fixed, so it is measured even when it is off screen
+      — `getBoundingClientRect` gives its height either way. It is
+      only counted when it is actually shown, which is the case below
+      80rem.
+    */
+    const barHeight =
+      bar && window.matchMedia("(width < 80rem)").matches
+        ? bar.getBoundingClientRect().height
+        : 0;
+
+    /*
+      A little further down than the bars themselves, so that a
+      heading which has just cleared them still counts as the one
+      being read.
+    */
+    return headerHeight + barHeight + 12;
+  }
+
+  let readingLine = 0;
+
+  let cleanups: (() => void)[] = [];
+
+  /**
+   * Wire up one table of contents. The page has two — a desktop
+   * sidebar and the panel in the narrow-viewport bar — and each needs
+   * its own observer and scroll listener.
+   */
+  function initToc(nav: HTMLElement) {
+    const links = Array.from(
+      nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')
+    );
+    if (links.length === 0) return;
+
+    const list = nav.querySelector<HTMLElement>("[data-toc-list]");
+
+    const headings = links
+      .map(link => {
+        const id = decodeURIComponent(link.hash.slice(1));
+        const heading = document.getElementById(id);
+        return heading ? { id, heading, link } : undefined;
+      })
+      .filter(
+        (
+          item
+        ): item is {
+          id: string;
+          heading: HTMLElement;
+          link: HTMLAnchorElement;
+        } => item !== undefined
+      );
+
+    if (headings.length === 0) return;
+
+    // Headings currently intersecting the band below the header.
+    const visible = new Set<string>();
+    let activeId: string | null = null;
+
+    function resolveActive(): string | null {
+      const root = document.documentElement;
+      const atBottom =
+        root.scrollTop + window.innerHeight >= root.scrollHeight - 2;
+
+      // At the very bottom of the document the last heading is the one
+      // being read, even if it is still below the reading line.
+      if (atBottom) {
+        return headings[headings.length - 1]?.id ?? null;
+      }
+
+      // The last heading that has reached the reading line is the
+      // section the reader is in.
+      let current: string | null = null;
+      for (const { id, heading } of headings) {
+        if (heading.getBoundingClientRect().top > readingLine) break;
+        current = id;
+      }
+
+      if (current !== null) return current;
+
+      // No heading has reached the reading line yet — the reader is
+      // still in the preamble above the first heading. The first heading
+      // is the one they are about to read, so it gets the highlight.
+      const first = headings[0];
+      if (first && first.heading.getBoundingClientRect().top > 0) {
+        return first.id;
+      }
+
+      // The reader has scrolled past every heading without the document
+      // being at its end — fall back to whichever heading is on screen.
+      return (
+        headings.find(({ heading }) => visible.has(heading.id))?.id ?? null
+      );
+    }
+
+    function update() {
+      const id = resolveActive();
+      if (id === activeId) return;
+      activeId = id;
+
+      for (const { id: linkId, link } of headings) {
+        const isActive = linkId === id;
+        link.toggleAttribute("data-toc-active", isActive);
+        if (isActive) {
+          link.setAttribute("aria-current", "true");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      }
+
+      // Keep the active entry visible when the list itself is scrollable.
+      const activeLink = headings.find(({ id: linkId }) => linkId === id)?.link;
+      if (activeLink && list && list.scrollHeight > list.clientHeight) {
+        const linkTop = activeLink.offsetTop;
+        const linkBottom = linkTop + activeLink.offsetHeight;
+
+        if (linkTop < list.scrollTop) {
+          list.scrollTop = linkTop;
+        } else if (linkBottom > list.scrollTop + list.clientHeight) {
+          list.scrollTop = linkBottom - list.clientHeight;
+        }
+      }
+    }
+
+    const observer = new IntersectionObserver(
+      entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            visible.add(entry.target.id);
+          } else {
+            visible.delete(entry.target.id);
+          }
+        }
+        update();
+      },
+      {
+        // A band that starts just below the fixed header and runs to the
+        // bottom of the viewport.
+        rootMargin: `-${readingLine}px 0px -70% 0px`,
+        threshold: 0,
+      }
+    );
+
+    for (const { heading } of headings) {
+      observer.observe(heading);
+    }
+
+    let frame = 0;
+    const schedule = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        update();
+      });
+    };
+
+    window.addEventListener("scroll", schedule, { passive: true });
+
+    /*
+      The reading line is measured again when the viewport changes,
+      because the site header's height depends on it — the header's
+      layout wraps to a second row on a narrow screen.
+
+      The observer's `rootMargin` is fixed at the time it is created,
+      so a change to the reading line means the observer has to be
+      rebuilt. That is done by tearing the whole table of contents
+      down and setting it up again, which `initAllTocs` does.
+    */
+    let resizeTimer = 0;
+    const onResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        const next = measureReadingLine();
+        if (next === readingLine) return;
+        readingLine = next;
+        initAllTocs();
+      }, 200);
+    };
+
+    window.addEventListener("resize", onResize);
+    update();
+
+    cleanups.push(() => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", onResize);
+      window.clearTimeout(resizeTimer);
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    });
+  }
+
+  function initAllTocs() {
+    for (const cleanup of cleanups) cleanup();
+    cleanups = [];
+
+    /*
+      The reading line is measured before any observer is created,
+      because the observer's `rootMargin` is fixed at the time it is
+      built.
+    */
+    readingLine = measureReadingLine();
+
+    for (const nav of document.querySelectorAll<HTMLElement>(
+      "[data-toc-nav]"
+    )) {
+      initToc(nav);
+    }
+  }
+
+  document.addEventListener("astro:page-load", initAllTocs);
+  document.addEventListener("astro:before-swap", () => {
+    for (const cleanup of cleanups) cleanup();
+    cleanups = [];
+  });
+
+  initAllTocs();
+</script>

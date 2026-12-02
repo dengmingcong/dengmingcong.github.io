@@ -1,0 +1,52 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@layouts/Layout.astro";
+import Container from "@components/Container.astro";
+import ArrowCard from "@components/ArrowCard.astro";
+import BackToPrevious from "@components/BackToPrevious.astro";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog", ({ data }) => !data.draft);
+  const tags = [...new Set(posts.flatMap(post => post.data.tags ?? []))];
+
+  return tags.map(tag => ({
+    params: { id: tag },
+    props: {
+      posts: posts.filter(post => post.data.tags?.includes(tag)),
+    },
+  }));
+}
+
+const { id } = Astro.params;
+const { posts } = Astro.props;
+
+const sortedPosts = posts.sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+---
+
+<Layout
+  title={`标签：${id}`}
+  description={`标签为「${id}」的文章。`}
+  active="tags"
+>
+  <Container>
+    <aside data-pagefind-ignore>
+      <div class="space-y-10">
+        <BackToPrevious href="/tags">所有标签</BackToPrevious>
+        <h1 class="animate font-semibold text-black/88 dark:text-white/85">
+          标签为「{id}」的文章
+        </h1>
+        <ul class="animate flex flex-col gap-8">
+          {
+            sortedPosts.map(post => (
+              <li>
+                <ArrowCard entry={post} />
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </aside>
+  </Container>
+</Layout>

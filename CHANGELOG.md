@@ -2,6 +2,124 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## Unreleased
+
+### ⚠ BREAKING CHANGES
+
+- 博客主题从 AstroPaper **整体替换**为 [Astro Micro](https://github.com/trevortylerlee/astro-micro)（MIT）。AstroPaper 的全部组件、样式、工具函数与配置均已删除，无残留。
+- 文章 URL 从 `/posts/<slug>/` 变为 `/blog/<slug>/`。站点尚未对外发布，**不提供旧路径重定向** —— 旧的 `/posts/<slug>/` 返回 404。
+- 内容目录从 `src/content/posts/<slug>.md` 变为 `src/content/blog/<slug>/index.md`，frontmatter 字段 `pubDatetime` 改名为 `date`。
+- 移除了 AstroPaper 独有功能：归档页移植、动态 OG 图、「编辑此页」、分享按钮、图片放大预览。
+- 移除了「阅读次数统计」与「Projects 栏目」。
+
+### Feat
+
+- 顶栏导航改造：Blog、Tags、About、Archives 四个文字项 + 主题、搜索两个图标项，样式取自 flo-bit/blog-template，各栏目页自动高亮当前项。
+- 文章目录（TOC）从正文上方的折叠块改为**浮在正文右侧**，随滚动高亮当前章节，窄屏时回退为折叠块。
+- 页脚联系入口改用 flo-bit 造型的 GitHub / 邮件 / RSS 图标。
+- 新增 `/archives/` 归档页，按年份分组。
+- 搜索改为顶栏放大镜按钮弹出的对话框（无独立 `/search/` 页面），Pagefind UI 按需动态加载，首屏不再下载 570KB 的搜索包。
+- 新增 `/tags/` 与 `/tags/<标签>/` 标签页。
+
+### Change
+
+- **顶栏导航的字重从 600 改为 500**。flo-bit 的 `font-semibold` 是给拉丁文设计的
+  —— Inter 有真的 600 字重。换成中文后，Noto Sans SC 的 600 在 15px 下笔画撑
+  不开：汉字本来就密，粗体的细横笔画被填死，「档」的彐与「关」的横糊成灰块。
+  中文粗体要 18px 以上才好看，而导航放大到 18.75px 就会比站点标题还大。
+
+  500 正好在中间：比 400 有分量，笔画又还撑得开。**500 必须真的发出来** ——
+  只发 400 和 600 时，浏览器请求 500 会落到 400 字面（实测渲染出的像素完全
+  相同），`font-medium` 会悄悄地变成 `font-normal`。现在
+  `@fontsource/noto-sans-sc` 的 400 / 500 / 600 三档都发。
+
+  代价是正文里声明了 500 的地方一起变成 500：typography 插件给正文链接、引用块、
+  `kbd` 设的 500（此前一直靠「回落到 400」显示成 400），以及标签胶囊、目录折叠
+  标题。这是可接受的取舍。
+
+  字体体积随之上升：最重的一篇文章从 951KB 到 **1226KB，超出原定的 1MB 预算**。
+  压回 1MB 只有两条路 —— 导航退回 400，或正文链接退回 400。
+
+  层级不再靠字号差（16.875px vs 15px，一像素之差肉眼难辨），而是靠**字重差**
+  —— 站点标题粗、导航略粗，一眼可辨。激活态仍由颜色区分，与 flo-bit 一致
+  （它的激活项与常态项字重相同）。
+
+  顺带修正三处过期的注释：`Head.astro` 与 `global.css` 都说中文「只发 400、
+  600 由浏览器合成」，实际 400 与 600 都发了（产物里有 114 个 600 的
+  `@font-face`），合成的是 500。
+
+- **站点标题从 `dengmingcong` 改为 `邓明聪`**。页脚版权、`<title>`、RSS 频道名
+  跟着变；GitHub 用户名与域名不变。
+
+- **导航文字放大一档**：`text-sm`（13.125px）→ `text-base`（15px），与正文同号。
+  flo-bit 的模板用 `text-sm`，但那是按 16px 根字号量的，本站根字号是 15px，
+  `text-sm` 只有 13.125px —— 比正文还小，读起来像附注。站点标题相应提到
+  `text-lg`（16.875px），保住「标题 > 导航」的层级。顶栏高度从 78.75px 变成
+  82.5px，仍在 `scroll-padding-top`（90px）与 sticky 目录面板的 `top: 6rem`
+  （90px）之下，实测锚点落点 90px、顶栏底 83px，标题不被遮挡。
+
+- **日期加 `tracking-[0.06em]`**。日期是混排：数字走 Inter（窄、字距紧），年月日走
+  Noto Sans SC（全角），数字紧贴全角字，「2026年」糊成一团。字距把数字与汉字
+  之间的缝匀开；只加在数字一侧的细空格更糟 —— 缝会变成不对称的。
+
+- **界面整体汉化**。顶栏（博客 / 标签 / 关于 / 归档 + 主题 / 搜索）、目录、搜索弹窗、
+  页脚、列表页标题、返回按钮、404 页全部改成中文，`src/content/info/` 下的
+  `intro.mdx` 与 `about.mdx` 整篇翻译。没有引入 i18n 层 —— 文案直接写在各个
+  `.astro` 文件里。约定：
+
+  - 专有名词保留英文：GitHub、RSS、Astro、Python、Markdown 等
+  - URL 路径不变：`/blog/` `/tags/` `/about/` `/archives/`
+  - `<html lang="zh-CN">`、RSS 的 `<language>zh-cn</language>`、Giscus 的
+    `data-lang="zh-CN"`
+  - 搜索弹窗的 30 条 Pagefind 文案全部翻译；搜索词用「」包住，中文与西文都读得通
+
+- 日期格式从 `Nov 23, 2026` / `2026/11/23` 改为 **`2026年11月23日`**，时区固定为
+  `Asia/Shanghai`。frontmatter 的时间戳是午夜 UTC，不锁时区的话，在格林尼治以西
+  的构建机上会被显示成前一天 —— 同一个仓库换个地方构建就差一天。
+
+- 阅读时长改为按**汉字数**估算（约 400 字/分钟），英文按词数算（约 200 词/分钟），
+  文案从 `N min read` 改为 `阅读约 N 分钟`。原来的按空格分词对中文无效 ——
+  汉字之间没有空格，每篇文章都算成 1 分钟。
+
+- 顶栏导航改为**三组**布局：站点标题（左）、文字导航（Blog / Tags / About / Archives，中）、图标导航（主题 / 搜索，右），参照 flo-bit/blog-template 的分组方式。
+
+- **归档从图标改为文字**，从右侧图标列挪到中间的文字导航里，顶栏现在是 Blog → Tags → About → Archives 四个文字项 + 主题 / 搜索两个图标。文字比图标读得快，「Archives」也比一个收纳盒图形更直接。
+
+- 文字导航的间距收紧：`sm:gap-x-8`（30px）→ `sm:gap-x-5`（18.75px），窄屏 `gap-x-3`（11.25px）→ `gap-x-2.5`（9.375px）。flo-bit 的模板用 40px，多一项之后那样太散。
+
+- 375px 下标题、四项文字导航与两个图标放不下同一行，图标换到第二行并靠右对齐（`ml-auto`）。换行不改 DOM 顺序，键盘焦点顺序仍与视觉顺序一致。
+
+- 主题切换从页脚移到顶栏，收成**单个按钮**：点击在浅色 / 深色之间切换，图标是太阳 / 月亮两个，由 CSS 按 `dark` 类决定显示哪一个 —— 与 flo-bit 一致。读者手动选择之前跟随系统偏好。页脚的联系图标改为靠右排列（版权在左），同样对齐 flo-bit 的页脚。
+
+- 主色从 Tailwind 的 `cyan` 改为自建的青松绿 `#0f766e`。整套色阶以品牌色为 700 档：50–600 混白、800–950 混黑。品牌色在深色底只有 3.3:1，所以深色模式用 500 档（5.8:1），浅色模式用 700 档（5.0:1），hover 用 600 档（4.6:1）。
+
+- 正文根字号从 16px 改为 **15px**（FR-056）。16px 会覆盖读者自己的浏览器字号偏好，正文渲染得比 SegmentFault 等中文站点偏大；15px 下正文为 15px / 26.25px，与 SegmentFault 一致。全站尺寸都是 rem，标题、间距、目录位置同步缩放。
+
+- 字体方案全部更换为 Google 开源字体，字体栈里**去掉了本机 CJK 字体**：
+
+  | 用途 | 原 | 现 |
+  | --- | --- | --- |
+  | 西文 | Geist Sans | Inter Variable |
+  | 代码 | Geist Mono | Fira Code |
+  | 中文 | Noto Sans SC（400 + 600） | Noto Sans SC（仅 400） |
+
+  改用可变字体后英文有了**真实的斜体字形**（原静态 Geist 根本没有 italic 文件），配合全局 `font-synthesis-style: none` 确保汉字不会被合成倾斜。
+
+- 依赖升级到 Astro 7（`astro check` 纳入构建流程），Markdown 处理器改用 Astro 7 默认的 Sätteri 管线。
+- 中文字体按使用频率分片下发，浏览器只下载当前页面用到的分片。实测首屏字体体积 47KB（`/about/`）至 960KB（最长的文章），均在 1MB 预算内。
+
+### Fix
+
+- 顶栏的主题切换与搜索按钮在鼠标悬浮时不换指针。链接带 `href` 时浏览器默认给手型指针，`<button>` 继承的却是 `cursor: auto`（普通箭头），纯图标按钮因此看不出能不能点。现在全局 `button:not(:disabled) { cursor: pointer }`，复制代码、回到顶部等运行时创建的按钮也一并覆盖。
+
+- `hello-world` 一文里写的「内容写在 `src/content/posts/` 下」实际是 `src/content/blog/`，「主题切换跟随系统，也支持手动选择」也过时了（现在是顶栏一个按钮手动切换）。两处一并改对。
+
+- `cjk-typography-test` 一文说代码块用 JetBrains Mono，实际早就换成了 Fira Code。
+
+- `ArrowCard` 用 `<time>` 包了 `FormattedDate`，而后者自己也渲染 `<time>` ——
+  `<time>` 不能嵌套 `<time>`，是无效 HTML。改成 `FormattedDate` 接收 `class`、
+  自己渲染 `<time>`。
+
 ## v7.2.1 (2026-11-21)
 
 ### Fix

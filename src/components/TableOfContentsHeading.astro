@@ -1,0 +1,28 @@
+---
+import type { Heading } from "./TableOfContents.astro";
+
+type Props = {
+  heading: Heading & { subheadings: Heading[] };
+};
+
+const { heading } = Astro.props;
+---
+
+<li class="mt-2 first:mt-0">
+  <a
+    href={`#${heading.slug}`}
+    data-toc-entry
+    class="block text-black/88 transition-colors duration-200 ease-in-out hover:text-black dark:text-white/85 dark:hover:text-white"
+  >
+    {heading.text}
+  </a>
+  {
+    heading.subheadings.length > 0 && (
+      <ul class="mt-2">
+        {heading.subheadings.map((subheading: Heading) => (
+          <Astro.self heading={{ ...subheading, subheadings: [] }} />
+        ))}
+      </ul>
+    )
+  }
+</li>

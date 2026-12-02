@@ -1,30 +1,58 @@
 ---
-import type { HTMLAttributes } from "astro/types";
-import Socials from "./Socials.astro";
-import { useTranslations } from "@/i18n";
+import Container from "@components/Container.astro";
+import { SITE, SOCIALS } from "@consts";
+import SocialIcon from "@components/SocialIcon.astro";
 
-type Props = {
-  noMarginTop?: boolean;
-} & HTMLAttributes<"footer">;
-
-const { noMarginTop = false, class: className, ...attrs } = Astro.props;
-
-const t = useTranslations(Astro.currentLocale);
-const currentYear = new Date().getFullYear();
+/*
+  The icons that have a shape in `SocialIcon`. A `SOCIALS` entry without
+  one is skipped, so an unconfigured link never leaves a blank square
+  behind (FR-041).
+*/
+const ICON_NAMES = ["GitHub", "Email", "RSS"];
+const socials = SOCIALS.filter(social => ICON_NAMES.includes(social.NAME));
 ---
 
-<footer
-  class:list={["app-layout", { "mt-auto": !noMarginTop }, className]}
-  {...attrs}
->
-  <div
-    class="border-border flex flex-col items-center justify-between border-t py-6 sm:flex-row-reverse sm:py-4"
-  >
-    <Socials />
-    <div class="my-2 flex flex-col items-center whitespace-nowrap sm:flex-row">
-      <span>{t.footer.copyright} &#169; {currentYear}</span>
-      <span class="hidden sm:inline">&nbsp;|&nbsp;</span>
-      <span>{t.footer.allRightsReserved}</span>
+<footer class="animate">
+  <Container>
+    {
+      /*
+      The copyright sits on the left and the contact icons on the right,
+      which is flo-bit/blog-template's footer layout. The theme toggle
+      used to be a third group here; it lives in the header now.
+
+      The back-to-top button used to sit above the copyright line, too.
+      It lives at the bottom of the table of contents now — see
+      `TableOfContents.astro`.
+    */
+    }
+    <div class="flex items-center justify-between">
+      <div class="md:order-1">
+        &copy; {new Date().getFullYear()} • {SITE.TITLE}
+      </div>
+
+      {
+        socials.length > 0 && (
+          <div class="flex items-center gap-1.5 md:order-2">
+            {socials.map(social => (
+              <a
+                href={social.HREF}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-black/65 transition-colors duration-300 ease-in-out hover:text-black/88 dark:text-white/65 dark:hover:text-white/85"
+              >
+                {/*
+                  The icon is decorative — the link's accessible name comes
+                  from the text below it, which only screen readers see.
+                  `LABEL` is the Chinese name where there is one; `NAME`
+                  is the fallback for GitHub and RSS, which stay in English.
+                */}
+                <span class="sr-only">{social.LABEL ?? social.NAME}</span>
+                <SocialIcon name={social.NAME} />
+              </a>
+            ))}
+          </div>
+        )
+      }
     </div>
-  </div>
+  </Container>
 </footer>

@@ -10,27 +10,49 @@ Manage the background server with `astro dev stop`, `astro dev status`, and `ast
 
 ## Project
 
-Personal blog built with [AstroPaper](https://github.com/satnaing/astro-paper).
-Site config lives in `astro-paper.config.ts` — read it before changing site
-metadata, features, social links or share links.
+Personal blog built with [Astro Micro](https://github.com/trevortylerlee/astro-micro).
+Site config lives in `src/consts.ts` — read it before changing site metadata,
+social links or page descriptions.
 
-UI strings live in `src/i18n/lang/en.ts` (English is the only locale). Keep the
-interface in English when adding new strings. Article content under
-`src/content/posts/` is written in Chinese and should stay that way.
+The interface is in Chinese, as is the article content under `src/content/blog/`.
+Both should stay that way. Proper nouns — GitHub, RSS, Astro, Python, Markdown
+and the like — keep their English spelling. Article URLs are `/blog/<slug>`,
+matching the article's file name. They carry no trailing slash — Astro Micro
+upstream writes its links that way, and `astro.config.ts` sets
+`trailingSlash: "never"` with `build.format: "file"` so GitHub Pages serves
+them without a redirect.
+
+## Project layout
+
+```text
+src/
+├── components/     # UI components (Astro Micro based)
+├── consts.ts       # SITE / HOME / BLOG / SOCIALS
+├── content/
+│   ├── blog/       # articles — one file per article, `<slug>.md`
+│   └── info/       # about page
+├── content.config.ts  # the `blog` collection schema
+├── layouts/        # Layout.astro, PostLayout.astro
+├── lib/utils.ts    # cn() / formatDate() / readingTime()
+├── pages/          # routes
+└── styles/global.css  # Tailwind 4 + @theme fonts
+```
+
+Path alias `@/*` maps to `./src/*`.
 
 ## Upgrading the theme
 
-AstroPaper is consumed as a source fork, not a dependency. To pull in upstream
+Astro Micro is consumed as a source fork, not a dependency. To pull in upstream
 changes:
 
 ```bash
-git remote add upstream https://github.com/satnaing/astro-paper.git
+git remote add upstream https://github.com/trevortylerlee/astro-micro.git
 git fetch upstream
 git diff upstream/main -- src/
 ```
 
-Files in `src/custom/`, `astro-paper.config.ts` and `src/i18n/lang/en.ts` are
-ours and rarely conflict.
+Files in `src/components/`, `src/pages/` and `src/consts.ts` are heavily
+customised and will conflict — resolve those by hand.
 
 ## Documentation
 

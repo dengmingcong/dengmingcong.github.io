@@ -1,0 +1,297 @@
+---
+import "../styles/global.css";
+import { ClientRouter } from "astro:transitions";
+
+/*
+  Latin webfont.
+
+  Inter is a variable font, which buys two things the static Geist
+  could not offer:
+
+    - One file covers the whole 100–900 weight range, so the nine
+      separate `@fontsource/geist-sans/NNN.css` imports collapse into
+      one. A variable file is roughly the size of a single static one.
+    - It ships a real italic. `wght-italic.css` declares the italic
+      axis with its own `unicode-range`, limited to the Latin ranges,
+      so a Han character can never match the italic face. That is what
+      keeps Chinese upright while English is genuinely slanted —
+      there is no synthetic skew anywhere.
+
+  The `unicode-range` on the Latin faces also stops Inter's Latin
+  glyphs from being offered to characters the CJK font should own.
+*/
+import "@fontsource-variable/inter/wght.css";
+import "@fontsource-variable/inter/wght-italic.css";
+
+/*
+  Monospace webfont.
+
+  Fira Code, variable. One file covers the whole 300–700 weight range
+  the code blocks use.
+
+  It ships no italic axis, which is deliberate rather than an
+  oversight: a code comment in italics is a rare thing to want, and
+  the synthetic oblique the browser would substitute for a missing
+  italic face is exactly the kind of fake slant `font-synthesis-style`
+  is set to avoid. A comment in an emphasised span stays upright.
+*/
+import "@fontsource-variable/fira-code/wght.css";
+
+/*
+  Chinese webfont.
+
+  400, 500 and 600 are shipped. The CJK face is split into ~120
+  frequency-ordered chunks, and each weight carries its own complete
+  set of them, so the three weights together are three times the files
+  — but the `unicode-range` on each chunk means the browser only
+  downloads the ones holding characters actually present on the page.
+  Measured worst case (the longest article): 951KB of fonts, inside the
+  1MB budget in SC-006.
+
+  Shipping the real 600 matters more for Chinese than it does for
+  Latin. The browser can fake a bold Latin weight by smearing the
+  outline, which reads as bold. A smeared Han glyph instead fills in
+  its thin horizontal strokes and turns grey — so a synthesised 600
+  looks *worse* than a real one, not indistinguishable from it.
+
+  500 sits between the two: enough weight to give the navigation some
+  presence, not so much that the strokes start to fill in. It has to be
+  shipped explicitly — with only 400 and 600 available, a request for
+  500 lands on the 400 face (verified: the rendered pixels are
+  identical), so `font-medium` would silently be `font-normal`.
+
+  The package's own CSS already sets `font-display: swap` and
+  `unicode-range`, so the browser only fetches the chunks that contain
+  characters actually present on the page.
+
+  There is no system CJK fallback in the stack any more. Noto Sans SC
+  covers the whole CJK Unified Ideographs block, so a fallback would
+  only ever be reached for glyphs the webfont genuinely lacks — and
+  silently switching to a different typeface mid-paragraph is worse
+  than a missing glyph.
+*/
+import "@fontsource/noto-sans-sc/400.css";
+import "@fontsource/noto-sans-sc/500.css";
+import "@fontsource/noto-sans-sc/600.css";
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+}
+
+/*
+  The canonical URL.
+
+  `build.format: "file"` writes every page as `<path>.html`, so Astro's
+  URL carries the extension — `/blog/hello-world.html` — while the URL
+  the site is actually served at does not. Canonical and social metadata
+  have to name the URL a reader can visit, so the extension comes off
+  here. `/index.html` is the site root.
+*/
+const canonicalURL = new URL(
+  Astro.url.pathname.replace(/\.html$/, "").replace(/^\/index$/, "/"),
+  Astro.site
+);
+
+const { title, description, image = "/og-default.jpg" } = Astro.props;
+---
+
+<!-- Global Metadata -->
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta name="generator" content={Astro.generator} />
+
+<!-- Canonical URL -->
+<link rel="canonical" href={canonicalURL} />
+
+<!-- Primary Meta Tags -->
+<title>{title}</title>
+<meta name="title" content={title} />
+<meta name="description" content={description} />
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content="website" />
+<meta property="og:url" content={canonicalURL} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={new URL(image, canonicalURL)} />
+
+<!-- Twitter -->
+<meta property="twitter:card" content="summary_large_image" />
+<meta property="twitter:url" content={canonicalURL} />
+<meta property="twitter:title" content={title} />
+<meta property="twitter:description" content={description} />
+<meta property="twitter:image" content={new URL(image, canonicalURL)} />
+
+<!--
+  PageFind.
+
+  The search UI is loaded by `PageFind.astro` via `@pagefind/default-ui`.
+  The legacy `/pagefind/pagefind-ui.{css,js}` files that Astro Micro's
+  upstream `Head.astro` linked are deliberately NOT loaded here — they are
+  a second, older copy of the same UI and were adding ~140KB to every
+  page.
+-->
+
+<ClientRouter />
+
+<script is:inline>
+  function init() {
+    preloadTheme();
+    animate();
+    addCopyCodeButtons();
+    setGiscusTheme();
+
+    const backToPrev = document.getElementById("back-to-prev");
+    backToPrev?.addEventListener("click", () => window.history.back());
+
+    /*
+      The theme toggle lives in the header, which is persisted across
+      client-side navigations — the same DOM node survives, so binding
+      the listener on every navigation would stack them up. The flag on
+      the element keeps the binding to a single listener.
+
+      The button flips between the light and the dark theme, flo-bit's
+      behaviour. The icons are swapped by CSS (`dark:hidden` /
+      `dark:block`), so this handler only has to flip the theme.
+    */
+    const themeToggle = document.getElementById("theme-toggle");
+    if (themeToggle && !themeToggle.dataset.themeBound) {
+      themeToggle.dataset.themeBound = "true";
+      themeToggle.addEventListener("click", () => {
+        const isDark = document.documentElement.classList.contains("dark");
+        localStorage.setItem("theme", isDark ? "light" : "dark");
+        toggleTheme(!isDark);
+      });
+    }
+
+    window
+      .matchMedia("(prefers-color-scheme: dark)")
+      .addEventListener("change", event => {
+        /*
+          Follow the system until the reader picks a theme themselves —
+          there is no "follow the system" button, so an unset value is
+          what "following the system" looks like.
+        */
+        if (!localStorage.theme) {
+          toggleTheme(event.matches);
+        }
+      });
+  }
+
+  function animate() {
+    const animateElements = document.querySelectorAll(".animate");
+
+    animateElements.forEach((element, index) => {
+      setTimeout(() => {
+        element.classList.add("show");
+      }, index * 100);
+    });
+  }
+
+  function toggleTheme(dark) {
+    const css = document.createElement("style");
+
+    css.appendChild(
+      document.createTextNode(
+        `* {
+             -webkit-transition: none !important;
+             -moz-transition: none !important;
+             -o-transition: none !important;
+             -ms-transition: none !important;
+             transition: none !important;
+          }
+        `
+      )
+    );
+
+    document.head.appendChild(css);
+
+    if (dark) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+
+    window.getComputedStyle(css).opacity;
+    document.head.removeChild(css);
+
+    setGiscusTheme();
+  }
+
+  function preloadTheme() {
+    const userTheme = localStorage.theme;
+
+    if (userTheme === "light" || userTheme === "dark") {
+      toggleTheme(userTheme === "dark");
+      return;
+    }
+
+    /*
+      No stored choice — the site follows the system preference, and
+      keeps following it until the reader picks a theme themselves.
+
+      A "system" value is left over from the three-state toggle, which
+      is gone; it is dropped here so the media query listener below
+      keeps working.
+    */
+    localStorage.removeItem("theme");
+    toggleTheme(window.matchMedia("(prefers-color-scheme: dark)").matches);
+  }
+
+  function addCopyCodeButtons() {
+    let copyButtonLabel = "📋";
+    let codeBlocks = Array.from(document.querySelectorAll("pre"));
+
+    async function copyCode(codeBlock, copyButton) {
+      const codeText = codeBlock.innerText;
+      const buttonText = copyButton.innerText;
+      const textToCopy = codeText.replace(buttonText, "");
+
+      await navigator.clipboard.writeText(textToCopy);
+      copyButton.innerText = "✅";
+
+      setTimeout(() => {
+        copyButton.innerText = copyButtonLabel;
+      }, 2000);
+    }
+
+    for (let codeBlock of codeBlocks) {
+      const wrapper = document.createElement("div");
+      wrapper.style.position = "relative";
+
+      const copyButton = document.createElement("button");
+      copyButton.innerText = copyButtonLabel;
+      copyButton.classList = "copy-code";
+
+      codeBlock.setAttribute("tabindex", "0");
+      codeBlock.appendChild(copyButton);
+
+      codeBlock.parentNode.insertBefore(wrapper, codeBlock);
+      wrapper.appendChild(codeBlock);
+
+      copyButton?.addEventListener("click", async () => {
+        await copyCode(codeBlock, copyButton);
+      });
+    }
+  }
+
+  const setGiscusTheme = () => {
+    const giscus = document.querySelector(".giscus-frame");
+
+    const isDark = document.documentElement.classList.contains("dark");
+
+    if (giscus) {
+      const url = new URL(giscus.src);
+      url.searchParams.set("theme", isDark ? "dark" : "light");
+      giscus.src = url.toString();
+    }
+  };
+
+  document.addEventListener("DOMContentLoaded", () => init());
+  document.addEventListener("astro:after-swap", () => init());
+  preloadTheme();
+</script>

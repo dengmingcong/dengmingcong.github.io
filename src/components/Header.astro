@@ -1,226 +1,341 @@
 ---
-import { getRelativeLocaleUrl } from "astro:i18n";
-import IconUnderline from "@/assets/icons/IconUnderline.svg";
-import IconMenuDeep from "@/assets/icons/IconMenuDeep.svg";
-import IconArchive from "@/assets/icons/IconArchive.svg";
-import IconSunHigh from "@/assets/icons/IconSunHigh.svg";
-import IconSearch from "@/assets/icons/IconSearch.svg";
-import IconMoon from "@/assets/icons/IconMoon.svg";
-import IconX from "@/assets/icons/IconX.svg";
-import LinkButton from "./LinkButton.astro";
-import { stripBase, stripLocale } from "@/utils/withBase";
-import { useTranslations } from "@/i18n";
-import config from "@/config";
+import Container from "@components/Container.astro";
+import HeaderLink from "@components/HeaderLink.astro";
+import { SITE } from "@consts";
 
-const { site, features } = config;
+/*
+  Which navigation entry is the current one. Passed in by each page
+  explicitly rather than derived from the path, so `/blog` and
+  `/blog/<slug>` both report `blog` without prefix-matching ambiguity.
+*/
+type Active = "home" | "blog" | "tags" | "about" | "archive" | undefined;
 
-const locale = Astro.currentLocale ?? config.site.lang;
-const t = useTranslations(locale);
-
-// Strip the base prefix so isActive comparisons work regardless of deploy subdirectory.
-// e.g. with base "/blog": "/blog/posts/slug" → "/posts/slug"
-const relativePath = stripBase(Astro.url.pathname);
-const pathWithoutTrailingSlash =
-  relativePath.endsWith("/") && relativePath !== "/"
-    ? relativePath.slice(0, -1)
-    : relativePath;
-
-const currentPath = stripLocale(pathWithoutTrailingSlash, locale);
-
-const isActive = (path: string) => {
-  const currentPathArray = currentPath.split("/").filter(p => p.trim());
-  const pathArray = path.split("/").filter(p => p.trim());
-  return currentPath === path || currentPathArray[0] === pathArray[0];
+type Props = {
+  active?: Active;
 };
+
+const { active } = Astro.props;
 ---
 
-<a
-  id="skip-to-content"
-  href="#main-content"
-  class="bg-background text-accent absolute inset-s-16 -top-full z-50 px-3 py-2 backdrop-blur-lg transition-all focus:top-4"
->
-  {t.a11y.skipToContent}
-</a>
+<header transition:persist="astro-header">
+  <Container>
+    {
+      /*
+      Two zones on a golden-ratio split:
 
-<header
-  class="app-layout flex flex-col items-center justify-between sm:flex-row"
->
-  <div
-    class="border-border bg-background relative flex w-full items-baseline justify-between border-b py-4 sm:items-center sm:py-6"
-  >
-    <a
-      href={getRelativeLocaleUrl(locale, "")}
-      class="absolute py-1 text-xl leading-8 font-semibold whitespace-nowrap sm:static sm:my-auto sm:text-2xl sm:leading-none"
+        ① the site title (38.2%)        ② the navigation (61.8%)
+
+      The navigation is a single group of six items — 博客, 标签, 关于,
+      归档, then the theme toggle and the search button. The four text
+      links and the two icons are not separated into sub-groups; they
+      are one row of peers sharing one even spacing.
+
+      The split is the golden section. The container is a fixed 600px
+      (40rem); after the container padding and the 24px gap between the
+      two zones, the navigation column is 553.5 × 0.618 ≈ 342px.
+
+      The six items total 168px of content (four 30px Han labels and two
+      24px icons), so the 342px column has 174px of slack, divided into
+      five equal gaps of ≈34.8px. `justify-between` does that division
+      for free — the spacing is equal by construction, so there is no
+      magic number to keep in sync with the font size.
+
+      A word for 归档 rather than an archive glyph: it reads faster, and
+      it keeps the six items the same kind of thing — a clickable target
+      the eye can land on, rather than a mix of words and pictograms.
+
+      Because the group is right-aligned and evenly spaced, the text
+      links sit to the right of the row's centre — the four labels run
+      from x ≈ 235 to ≈ 461 in the 578px content box, so their centre
+      is at ≈ 348 against the row's own centre of ≈ 289. Centring the
+      group instead would have put the labels at 289 and made the nav
+      read as centred rather than right-weighted.
+
+      Type size: the nav links are `text-base` (15px), the same as the
+      body copy. flo-bit puts them at `text-sm`, but that was measured
+      against a 16px root; here the root is 15px, so `text-sm` lands at
+      13.125px — smaller than the body text and small enough to read as
+      an afterthought. The site title is `text-lg` (16.875px) to keep the
+      hierarchy the size bump would otherwise flatten.
+
+      Weight: the nav links are `font-normal`, not flo-bit's
+      `font-semibold`. Han characters are dense, and Noto Sans SC's Bold
+      needs roughly 18px before its strokes have room to separate — at
+      15px the thin horizontal strokes fill in and the glyphs turn into
+      grey blobs (「档」's 彐 and 「关」's horizontals are the worst
+      offenders). Regular weight keeps every stroke a pixel wide at this
+      size. Medium was tried and rejected: it thickens the horizontal
+      strokes just enough to start closing up at 15px, without buying
+      any extra weight in the hierarchy.
+
+      The hierarchy does not suffer: flo-bit kept both the title and the
+      nav at semibold and relied on a one-pixel size difference to tell
+      them apart, which is hard to see. Here the title is bold and the
+      nav is regular, so the two read apart at a glance. The active nav
+      entry is distinguished by colour, not by weight — flo-bit's
+      behaviour too.
+
+      Narrow viewports get a second row. The title and six items do not
+      fit on one line at 375px, so the navigation wraps below the title
+      and is pushed to the right edge — `ml-auto` on the group. Without
+      it the items would land under the title on the left, which reads
+      as a mistake rather than a layout. The golden split only applies
+      from `sm` up; below that the row is a plain two-line flex wrap
+      with the items evenly spaced by `justify-between`.
+    */
+    }
+    <div
+      class="flex flex-wrap items-center gap-x-2 gap-y-2 sm:grid sm:grid-cols-[38.2fr_61.8fr] sm:gap-x-6"
     >
-      {site.title}
-    </a>
-    <nav
-      id="nav-menu"
-      class="flex w-full flex-col items-center sm:ms-2 sm:flex-row sm:justify-end sm:space-x-4 sm:py-0"
-    >
-      <button
-        id="menu-btn"
-        class="focus-outline self-end p-2 sm:hidden"
-        aria-label={t.a11y.openMenu}
-        aria-expanded="false"
-        aria-controls="menu-items"
-        data-label-open={t.a11y.openMenu}
-        data-label-close={t.a11y.closeMenu}
+      {/* ① The site title, which doubles as the "Home" entry. */}
+      <div class="flex items-center">
+        {
+          /*
+          No horizontal padding on the link. The title has to line up with
+          the left edge of the content column below it, and the column's
+          first glyph starts exactly at the container's content edge. Any
+          horizontal padding here — `px-1` (3.75px) or `sm:px-1.5` (5.625px)
+          — pushes the title's ink to the right of that edge, and the two
+          then read as misaligned columns. The vertical padding stays: it
+          is what gives the title its click target and keeps the baseline
+          clear of the header's edge.
+        */
+        }
+        <a
+          href="/"
+          class="group flex items-center gap-x-2 py-1.5 text-3xl"
+          aria-current={active === "home" ? "page" : undefined}
+        >
+          <span class="sr-only">回到首页</span>
+          <span
+            class:list={[
+              "text-lg font-semibold transition-colors duration-300 ease-in-out",
+              active === "home"
+                ? "text-accent-700 dark:text-accent-500"
+                : "text-black/88 dark:text-white/85",
+            ]}>{SITE.TITLE}</span
+          >
+        </a>
+      </div>
+
+      {/* ② The navigation — six items, evenly spaced. */}
+      <nav
+        class="ml-auto flex w-full items-center justify-between gap-x-3 gap-y-2 sm:ml-0 sm:w-auto sm:flex-nowrap"
+        aria-label="主导航"
       >
-        <IconX id="close-icon" class="hidden" />
-        <IconMenuDeep id="menu-icon" />
-      </button>
-      <ul
-        id="menu-items"
-        class="[&>li>a]:hover:text-accent mt-4 hidden w-44 grid-cols-2 place-content-center gap-2 sm:mt-0 sm:flex sm:w-auto sm:gap-x-5 sm:gap-y-0 sm:[&>li]:h-8 [&>li>a]:block [&>li>a]:px-4 [&>li>a]:py-3 [&>li>a]:text-center [&>li>a]:font-medium sm:[&>li>a]:px-2 sm:[&>li>a]:py-1"
-      >
-        <li class="col-span-2">
-          <a
-            href={getRelativeLocaleUrl(locale, "posts")}
-            class:list={{ "active-nav": isActive("/posts") }}
-          >
-            {t.nav.posts}
-          </a>
-        </li>
-        <li class="col-span-2">
-          <a
-            href={getRelativeLocaleUrl(locale, "tags")}
-            class:list={{ "active-nav": isActive("/tags") }}
-          >
-            {t.nav.tags}
-          </a>
-        </li>
-        <li class="col-span-2">
-          <a
-            href={getRelativeLocaleUrl(locale, "about")}
-            class:list={{ "active-nav": isActive("/about") }}
-          >
-            {t.nav.about}
-          </a>
-        </li>
+        <HeaderLink
+          href="/blog"
+          active={active === "blog"}
+          aria-current={active === "blog" ? "page" : undefined}
+          class="text-base leading-[1.5714] font-normal"
+        >
+          博客
+        </HeaderLink>
+        <HeaderLink
+          href="/tags"
+          active={active === "tags"}
+          aria-current={active === "tags" ? "page" : undefined}
+          class="text-base leading-[1.5714] font-normal"
+        >
+          标签
+        </HeaderLink>
+        <HeaderLink
+          href="/about"
+          active={active === "about"}
+          aria-current={active === "about" ? "page" : undefined}
+          class="text-base leading-[1.5714] font-normal"
+        >
+          关于
+        </HeaderLink>
+        <HeaderLink
+          href="/archives"
+          active={active === "archive"}
+          aria-current={active === "archive" ? "page" : undefined}
+          class="text-base leading-[1.5714] font-normal"
+        >
+          归档
+        </HeaderLink>
+
+        {/* The icon links — theme, search. */}
         {
-          features.showArchives && (
-            <li class="col-span-2">
-              <LinkButton
-                href={getRelativeLocaleUrl(locale, "archives")}
-                class:list={[
-                  "focus-outline flex size-full justify-center p-3 sm:relative sm:size-8 sm:p-0",
-                  { "active-nav": isActive("/archives") },
-                ]}
-                title={t.nav.archives}
-                aria-label={t.nav.archives}
-              >
-                <IconArchive class="hidden sm:absolute sm:top-1/2 sm:left-1/2 sm:block sm:size-6 sm:-translate-x-1/2 sm:-translate-y-1/2" />
-                <span class="sm:sr-only">{t.nav.archives}</span>
-                {isActive("/archives") && (
-                  <IconUnderline
-                    aria-hidden="true"
-                    class="scale-125 max-sm:hidden sm:absolute sm:bottom-0 sm:w-6"
-                  />
-                )}
-              </LinkButton>
-            </li>
-          )
+          /*
+          The theme toggle. It used to sit in the footer; flo-bit's
+          template puts it in the header next to the other icon links,
+          which is where the eye expects it once the icons are grouped.
+          flo-bit also puts the toggle before the search button, and so
+          does this.
+
+          One button, like flo-bit's: clicking flips between the light
+          and the dark theme. Before the first click the site follows
+          the system preference, flo-bit's behaviour; after that the
+          reader's choice sticks.
+
+          The two icons are swapped by CSS — the `dark:` variant of the
+          `hidden` and `block` utilities — not by JavaScript. The markup
+          is flo-bit's, and because the stylesheet decides which icon
+          shows, the button can never show both at once, however fast
+          the theme changes.
+        */
         }
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="切换主题"
+          class="flex items-center text-black/88 transition-colors duration-300 ease-in-out hover:text-black/65 dark:text-white/85 dark:hover:text-white/65"
+        >
+          <span class="sr-only">切换主题</span>
+
+          <svg
+            id="theme-icon-light"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="block size-6 dark:hidden"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+
+          <svg
+            id="theme-icon-dark"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="hidden size-6 dark:block"
+            aria-hidden="true"
+          >
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
         {
-          features.search !== false && (
-            <li class="col-span-1 flex items-center justify-center">
-              <LinkButton
-                href={getRelativeLocaleUrl(locale, "search")}
-                class:list={["focus-outline relative size-8"]}
-                title={t.nav.search}
-                aria-label={t.nav.search}
-              >
-                <IconSearch class="absolute top-1/2 left-1/2 size-6 -translate-x-1/2 -translate-y-1/2" />
-                <span class="sr-only">{t.nav.search}</span>
-                {isActive("/search") && (
-                  <IconUnderline
-                    aria-hidden="true"
-                    class="absolute bottom-0 w-6 scale-125 max-sm:inset-s-2"
-                  />
-                )}
-              </LinkButton>
-            </li>
-          )
+          /*
+          Search — opens the Pagefind modal. Not a link: there is no
+          separate search page, the modal is the only search surface.
+        */
         }
-        {
-          features.lightAndDarkMode && (
-            <li class="col-span-1 flex items-center justify-center">
-              <button
-                id="theme-btn"
-                class="focus-outline hover:[&>svg]:stroke-accent relative size-12 p-4 sm:size-8"
-                title={t.a11y.toggleTheme}
-                aria-label="auto"
-                aria-live="polite"
-              >
-                <IconMoon class="absolute top-[50%] left-[50%] translate-[-50%] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-                <IconSunHigh class="absolute top-[50%] left-[50%] translate-[-50%] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
-              </button>
-            </li>
-          )
-        }
-      </ul>
-    </nav>
-  </div>
+        <button
+          id="magnifying-glass"
+          type="button"
+          aria-label="搜索"
+          class="flex items-center text-black/88 transition-colors duration-300 ease-in-out hover:text-black/65 dark:text-white/85 dark:hover:text-white/65"
+        >
+          <span class="sr-only">搜索</span>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="size-6"
+            aria-hidden="true"
+          >
+            <path
+              d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
+            >
+            </path>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </Container>
 </header>
 
 <script>
-  function toggleNav() {
-    const menuBtn = document.querySelector<HTMLButtonElement>("#menu-btn");
-    const menuItems = document.querySelector("#menu-items");
-    const menuIcon = document.querySelector("#menu-icon");
-    const closeIcon = document.querySelector("#close-icon");
+  /*
+    The header is persisted across client-side navigations, so the server
+    rendered active state belongs to the page that was loaded first. This
+    recomputes it after every navigation.
 
-    if (!menuBtn || !menuItems || !menuIcon || !closeIcon) return;
+    The mapping mirrors the `active` prop each page passes:
+      /blog/…  → blog       /tags/… → tags
+      /about/… → about     /archives/… → archive
+      /        → home      (the site title, left of the nav)
+  */
+  const SECTION_BY_PATH: [string, string][] = [
+    ["/blog", "/blog"],
+    ["/tags", "/tags"],
+    ["/about", "/about"],
+    ["/archives", "/archives"],
+  ];
 
-    const openLabel = menuBtn.dataset.labelOpen ?? "Open menu";
-    const closeLabel = menuBtn.dataset.labelClose ?? "Close menu";
+  const ACTIVE_CLASSES = ["text-accent-700", "dark:text-accent-500"];
+  const INACTIVE_CLASSES = ["text-black/88", "dark:text-white/85"];
 
-    menuBtn.addEventListener("click", () => {
-      const openMenu = menuBtn.getAttribute("aria-expanded") === "true";
+  const TITLE_ACTIVE_CLASSES = ["text-accent-700", "dark:text-accent-500"];
+  const TITLE_INACTIVE_CLASSES = ["text-black/88", "dark:text-white/85"];
 
-      menuBtn.setAttribute("aria-expanded", openMenu ? "false" : "true");
-      menuBtn.setAttribute("aria-label", openMenu ? openLabel : closeLabel);
+  function updateActiveState() {
+    const path = window.location.pathname;
+    const isHome = path === "/";
 
-      menuItems.classList.toggle("hidden");
-      menuItems.classList.toggle("grid");
-      menuIcon.classList.toggle("hidden");
-      closeIcon.classList.toggle("hidden");
-    });
-  }
+    const activeHref = SECTION_BY_PATH.find(([prefix]) =>
+      path.startsWith(prefix)
+    )?.[1];
 
-  function handleSkipToContent() {
-    const skipLink = document.getElementById("skip-to-content");
-    if (!skipLink) return;
-    skipLink.addEventListener("click", e => {
-      if (
-        e.defaultPrevented ||
-        e.metaKey ||
-        e.ctrlKey ||
-        e.shiftKey ||
-        e.button !== 0
-      )
-        return;
-      e.preventDefault();
-      const target = document.getElementById("main-content");
-      if (target) {
-        target.setAttribute("tabindex", "-1");
-        target.addEventListener(
-          "blur",
-          () => target.removeAttribute("tabindex"),
-          {
-            once: true,
-          }
-        );
-        target.focus();
-        target.scrollIntoView();
+    for (const link of document.querySelectorAll<HTMLAnchorElement>(
+      "header nav a[href]"
+    )) {
+      const href = link.getAttribute("href") ?? "";
+      const isActive = activeHref !== undefined && href === activeHref;
+
+      for (const cls of ACTIVE_CLASSES) {
+        link.classList.toggle(cls, isActive);
       }
-    });
+      for (const cls of INACTIVE_CLASSES) {
+        link.classList.toggle(cls, !isActive);
+      }
+
+      if (isActive) {
+        link.setAttribute("aria-current", "page");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    }
+
+    /*
+      The site title doubles as the "Home" entry. It lives outside the
+      `<nav>`, so it needs its own inactive classes — the nav links use
+      the base-900/50 palette, the title uses base-950/50.
+    */
+    const title = document.querySelector<HTMLElement>(
+      "header a[href='/'] span:not(.sr-only)"
+    );
+    if (title) {
+      for (const cls of TITLE_ACTIVE_CLASSES) {
+        title.classList.toggle(cls, isHome);
+      }
+      for (const cls of TITLE_INACTIVE_CLASSES) {
+        title.classList.toggle(cls, !isHome);
+      }
+
+      const titleLink = title.closest("a");
+      if (isHome) {
+        titleLink?.setAttribute("aria-current", "page");
+      } else {
+        titleLink?.removeAttribute("aria-current");
+      }
+    }
   }
 
-  toggleNav();
-  document.addEventListener("astro:after-swap", toggleNav);
-
-  handleSkipToContent();
-  document.addEventListener("astro:after-swap", handleSkipToContent);
+  updateActiveState();
+  document.addEventListener("astro:after-swap", updateActiveState);
 </script>
