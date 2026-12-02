@@ -919,34 +919,47 @@
 }
 
 /*
-  The list carries the track line. It is on the list rather than on the
-  `<nav>` so that the line stops where the entries stop, rather than
-  running past the last one under the "back to top" button.
+  The list carries no padding of its own.
 
-  The list's own padding is dropped. The line is drawn on the list's
-  border, at the border box's edge, while the entries are drawn in
-  its content box — so any padding would leave the entries sitting
-  that much further right than the line, and the indicator bar would
-  float in the gap instead of riding on the track.
+  The padding is dropped so that the line and the entries stay
+  together: the line is drawn on the list's border, at the border
+  box's edge, while the entries are drawn in its content box — so
+  any padding would leave the entries sitting that much further
+  right than the line, and the indicator bar would float in the gap
+  instead of riding on the track.
 
-  The collapsible table of contents is inside the article, so it
-  inherits the typography plugin's list padding; it has to be undone
-  here for the line and the entries to stay together.
+  Neither table of contents sits inside the article, so neither
+  inherits the typography plugin's list padding; the reset is here
+  so that it stays that way.
 */
 [data-toc-nav] [data-toc-list] {
-  border-inline-start: 1px solid var(--toc-track);
   padding-inline-start: 0;
+}
+
+/*
+  The track line belongs to the desktop sidebar alone.
+
+  The narrow-viewport panel does without it, and so without the
+  indicator bar that rides on it. The bar is what makes the position
+  legible in the sidebar: the reader's eye travels down a long
+  column of small text, and a shape says "here" before the words do.
+  In the panel there is no such travel — the list is short, it opens
+  right under the reader's thumb, and the current entry is the one
+  the bar's own title is already showing.
+
+  Starlight's mobile table of contents marks the current entry the
+  same way: colour and a tick, with no line beside it.
+*/
+.toc-floating [data-toc-nav] [data-toc-list] {
+  border-inline-start: 1px solid var(--toc-track);
 }
 
 /*
   No bullets, and no stray padding.
 
-  The collapsible table of contents sits inside the article, so it
-  inherits the typography plugin's list styling — which gives every
-  list a bullet, and pads the list and its items. A bullet in front of
-  every entry is a second marker competing with the bar that says
-  which entry is current, and the reader has to work out which of the
-  two to look at.
+  A bullet in front of every entry is a second marker competing with
+  the accent colour that says which entry is current, and the reader
+  has to work out which of the two to look at.
 
   The padding has to go as well. The track line is drawn on the list's
   border and the entries are drawn inside it, so any padding on the
@@ -983,8 +996,11 @@
   It hangs on the track line: `inset-inline-start` is negative by the
   width of the line, so the bar's inner edge sits exactly on the
   track and it covers it rather than sitting beside it.
+
+  Like the track, it is the desktop sidebar's alone — see the note
+  on the track line above.
 */
-[data-toc-nav] a[data-toc-active]::before {
+.toc-floating [data-toc-nav] a[data-toc-active]::before {
   content: "";
   position: absolute;
   inset-inline-start: -1px;
@@ -1029,8 +1045,24 @@
   this the bar would be indented too — away from the track, and no
   longer on the line the other bars sit on.
 */
-[data-toc-nav] ul ul a[data-toc-active]::before {
+.toc-floating [data-toc-nav] ul ul a[data-toc-active]::before {
   inset-inline-start: calc(-1 * var(--toc-indent) - 1px);
+}
+
+/*
+  The entries in the narrow-viewport panel.
+
+  They have no track to sit beside and no bar to make room for, so
+  the padding that the sidebar's entries need on their left is not
+  needed here: the text starts at the panel's own edge, on the same
+  vertical line as the prose below.
+
+  The second-level entries keep their indent — the hierarchy still
+  has to be readable — but it is measured from the panel's edge now
+  rather than from a track that is no longer there.
+*/
+.toc-mobile__dropdown a[data-toc-entry] {
+  padding-inline-start: 0;
 }
 
 /*
