@@ -139,8 +139,8 @@ plan.md「已知偏差」第 3 条）。「博客列表／归档／标签」三�
 描述是 404 自己的文案，不是站点描述。
 
 - [X] T019 [US4] 改 `src/consts.ts` 第 5 行的 `SITE.DESCRIPTION`：由「关于 Python、自动化测试与工程实践的技术笔记。」改为「邓明聪的个人博客 —— 软件测试工程师，做接口自动化测试；工作之外用 AI 做自己的产品。」（**作者确认的措辞**，取自作者自己关于页 frontmatter 里那句话，只在前面补「的个人博客」）。FR-006 点名「技术笔记」是要替换掉的泛化描述；措辞只用已确认的真实信息，不引入任何新的经历或项目（research.md 决策 8.4）。两点实施期修订：① 旧措辞里的 **Python 不再出现** —— 它来自被替换掉的占位简介，作者定稿的简介与关于页都没提它；② 盘点引用点发现 `SITE.DESCRIPTION` **不是全站默认描述**（`Layout.astro` 的 `description` 是必填 prop，5 个固定页面都用自己的文案），T023 之后它只剩 RSS 频道描述一处 —— 所以这句要读起来像一句订阅源副标题（research.md 决策 8.5）
-- [ ] T020 [US4] 改 `src/consts.ts` 第 13 行的 `HOME.DESCRIPTION`：由与 `SITE.DESCRIPTION` 相同改为「邓明聪的个人博客。这里写 Python、自动化测试与 API 工具方面的实践与思考。」
-- [ ] T021 [US4] 改 `src/consts.ts` 第 18 行的 `BLOG.DESCRIPTION`：由「收集我感兴趣的主题下的文章。」改为「Python、自动化测试与 API 工具方面的文章与实践笔记。」
+- [X] T020 [US4] 改 `src/consts.ts` 第 14 行的 `HOME.DESCRIPTION`：由与 `SITE.DESCRIPTION` 相同的旧措辞改为与 T019 确认后的 `SITE.DESCRIPTION` **完全相同**（「邓明聪的个人博客 —— 软件测试工程师，做接口自动化测试；工作之外用 AI 做自己的产品。」）—— 作者选择两句保持一致。影响范围：首页的 3 个 meta 标签（`description` / `og:description` / `twitter:description`），即搜索结果摘要与分享卡片预览
+- [X] T021 [US4] 改 `src/consts.ts` 第 20 行的 `BLOG.DESCRIPTION`：由「收集我感兴趣的主题下的文章。」改为「接口自动化测试的实践与思考，以及用 AI 做自己的产品。」影响范围：博客列表页的 3 个 meta 标签 —— 该页可见内容只有导航栏的「博客」与一个文章列表，描述要自己说清「这里放什么」
 - [ ] T022 [US4] 在 `src/consts.ts` 新增 `export const NOT_FOUND: Metadata = { TITLE: "404", DESCRIPTION: "你访问的页面不存在，或者已经被移除。" };`。`Metadata` 类型在该文件第 1 行已导入。依据章程「新增界面文案写入 `src/consts.ts`」；404 页此前借用 `SITE.DESCRIPTION`，与页面实际内容不符（FR-012）
 - [ ] T023 [US4] 改 `src/pages/404.astro` 第 8 行：`<Layout title="404" description={SITE.DESCRIPTION}>` 改为 `<Layout title={NOT_FOUND.TITLE} description={NOT_FOUND.DESCRIPTION}>`，并把第 5 行的 import 从 `{ SITE }` 改为 `{ NOT_FOUND }`
 - [ ] T024 [P] [US4] 更新 `docs/configuration.md` 第 8 行：`src/consts.ts` 代码块里的 `DESCRIPTION: "关于 Python、自动化测试与工程实践的技术笔记。"` 同步成 T019 之后的值；`NUM_PROJECTS_ON_HOMEPAGE` 那一行及其「残留：projects 集合已移除，此项无人读取」的注记**保持不动**（删它是显式非目标第 3 条）

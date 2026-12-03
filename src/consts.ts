@@ -11,12 +11,13 @@ export const SITE: Site = {
 
 export const HOME: Metadata = {
   TITLE: "首页",
-  DESCRIPTION: "关于 Python、自动化测试与工程实践的技术笔记。",
+  DESCRIPTION:
+    "邓明聪的个人博客 —— 软件测试工程师，做接口自动化测试；工作之外用 AI 做自己的产品。",
 };
 
 export const BLOG: Metadata = {
   TITLE: "博客",
-  DESCRIPTION: "收集我感兴趣的主题下的文章。",
+  DESCRIPTION: "接口自动化测试的实践与思考，以及用 AI 做自己的产品。",
 };
 
 /*
