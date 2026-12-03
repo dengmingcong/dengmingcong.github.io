@@ -138,7 +138,7 @@ plan.md「已知偏差」第 3 条）。「博客列表／归档／标签」三�
 这类泛化模板描述；`dist/rss.xml` 的频道标题与描述与站点身份一致；404 页的
 描述是 404 自己的文案，不是站点描述。
 
-- [ ] T019 [US4] 改 `src/consts.ts` 第 5 行的 `SITE.DESCRIPTION`：由「关于 Python、自动化测试与工程实践的技术笔记。」改为「邓明聪的个人博客，记录 Python、自动化测试与 API 工具方面的实践与思考。」FR-006 点名「技术笔记」是要替换掉的泛化描述；措辞只用已确认的真实信息，不引入任何新的经历或项目（research.md 决策 8.4）
+- [X] T019 [US4] 改 `src/consts.ts` 第 5 行的 `SITE.DESCRIPTION`：由「关于 Python、自动化测试与工程实践的技术笔记。」改为「邓明聪的个人博客 —— 软件测试工程师，做接口自动化测试；工作之外用 AI 做自己的产品。」（**作者确认的措辞**，取自作者自己关于页 frontmatter 里那句话，只在前面补「的个人博客」）。FR-006 点名「技术笔记」是要替换掉的泛化描述；措辞只用已确认的真实信息，不引入任何新的经历或项目（research.md 决策 8.4）。两点实施期修订：① 旧措辞里的 **Python 不再出现** —— 它来自被替换掉的占位简介，作者定稿的简介与关于页都没提它；② 盘点引用点发现 `SITE.DESCRIPTION` **不是全站默认描述**（`Layout.astro` 的 `description` 是必填 prop，5 个固定页面都用自己的文案），T023 之后它只剩 RSS 频道描述一处 —— 所以这句要读起来像一句订阅源副标题（research.md 决策 8.5）
 - [ ] T020 [US4] 改 `src/consts.ts` 第 13 行的 `HOME.DESCRIPTION`：由与 `SITE.DESCRIPTION` 相同改为「邓明聪的个人博客。这里写 Python、自动化测试与 API 工具方面的实践与思考。」
 - [ ] T021 [US4] 改 `src/consts.ts` 第 18 行的 `BLOG.DESCRIPTION`：由「收集我感兴趣的主题下的文章。」改为「Python、自动化测试与 API 工具方面的文章与实践笔记。」
 - [ ] T022 [US4] 在 `src/consts.ts` 新增 `export const NOT_FOUND: Metadata = { TITLE: "404", DESCRIPTION: "你访问的页面不存在，或者已经被移除。" };`。`Metadata` 类型在该文件第 1 行已导入。依据章程「新增界面文案写入 `src/consts.ts`」；404 页此前借用 `SITE.DESCRIPTION`，与页面实际内容不符（FR-012）
