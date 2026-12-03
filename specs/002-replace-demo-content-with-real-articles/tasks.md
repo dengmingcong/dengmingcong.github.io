@@ -39,7 +39,7 @@ plan.md「已知偏差」第 3 条）。「博客列表／归档／标签」三�
 「构建是绿的」都要能归因到具体改动，而不是本来就有的问题。
 
 - [X] T001 [P] 跑 `pnpm build`，记录改动前的产物基线到本次会话汇报 —— 页面清单（14 个 HTML）、`dist/rss.xml` 的条目数、Pagefind 的索引页数。这份「之前」用来和 US3/US4 的「之后」对照
-- [ ] T002 [P] 跑 `pnpm lint` 与 `pnpm format:check`，确认基线无告警，并记录到本次会话汇报
+- [X] T002 [P] 跑 `pnpm lint` 与 `pnpm format:check`，确认基线无告警，并记录到本次会话汇报
 
 ---
 
@@ -50,8 +50,8 @@ plan.md「已知偏差」第 3 条）。「博客列表／归档／标签」三�
 
 **⚠️ CRITICAL**: 本阶段完成前不要开始任何用户故事的实现。
 
-- [ ] T003 [P] 验证「0 篇文章」是合法的构建状态：把 `src/content/blog/` 下的 6 个文件临时移到仓库外的目录，跑 `pnpm build`，确认构建成功、产物是 6 个 HTML 页面、`dist/rss.xml` 是合法的空订阅源（`<channel>` 存在、`<item>` 为 0 个），然后**原样恢复**。把这一步的操作步骤记入本次会话汇报 —— US2 与 US3 的验收会复用它
-- [ ] T004 [P] 通读并摘录代码库既有的「没有内容就不渲染」写法，记入本次会话汇报：`src/pages/blog/[...id].astro` 的 `headings.length > 0`、`src/components/ArrowCard.astro` 的 `tags.length > 0`、`src/components/Footer.astro` 的 `socials.length > 0`、`src/components/TableOfContentsMobile.astro` 的 `headings.length > 0`。US2 的两处判断沿用同一写法，不引入新模式（research.md 决策 3）
+- [X] T003 [P] 验证「0 篇文章」是合法的构建状态：把 `src/content/blog/` 下的 6 个文件临时移到仓库外的目录，跑 `pnpm build`，确认构建成功、产物是 6 个 HTML 页面、`dist/rss.xml` 是合法的空订阅源（`<channel>` 存在、`<item>` 为 0 个），然后**原样恢复**。把这一步的操作步骤记入本次会话汇报 —— US2 与 US3 的验收会复用它
+- [X] T004 [P] 通读并摘录代码库既有的「没有内容就不渲染」写法，记入本次会话汇报：`src/pages/blog/[...id].astro` 的 `headings.length > 0`、`src/components/ArrowCard.astro` 的 `tags.length > 0`、`src/components/Footer.astro` 的 `socials.length > 0`、`src/components/TableOfContentsMobile.astro` 的 `headings.length > 0`。US2 的两处判断沿用同一写法，不引入新模式（research.md 决策 3）
 
 **Checkpoint**: 基线已固定，「0 篇」已验证可行，空集合写法已对齐
 
@@ -70,7 +70,7 @@ plan.md「已知偏差」第 3 条）。「博客列表／归档／标签」三�
 的 frontmatter 文字完全一致；把 `src/content/info/intro.mdx` 移走再构建，
 首页仍构建成功、页面上没有任何报错文字。
 
-- [ ] T005 [US1] 改写 `src/content/info/intro.mdx`：删掉演示正文（「这里是我的技术笔记本……文章和界面都是中文的」）；保留 frontmatter 的 `title: "简介"` 与 `description: "首页显示的简短介绍。"`；正文留空，放一段 `{/* ... */}` 写作提示 —— 提示作者写「我是谁／关注什么方向／这个站是干什么的」，并注明页面上的文案不得出现「示例」「测试」「占位」「待补充」。`{/* ... */}` 在 MDX 里不进入渲染产物（research.md 决策 2 已实测）
+- [X] T005 [US1] 改写 `src/content/info/intro.mdx`：删掉演示正文（「这里是我的技术笔记本……文章和界面都是中文的」）；保留 frontmatter 的 `title: "简介"` 与 `description: "首页显示的简短介绍。"`；正文留空，放一段 `{/* ... */}` 写作提示 —— 提示作者写「我是谁／关注什么方向／这个站是干什么的」，并注明页面上的文案不得出现「示例」「测试」「占位」「待补充」。`{/* ... */}` 在 MDX 里不进入渲染产物（research.md 决策 2 已实测）
 - [ ] T006 [US1] 改写 `src/content/info/about.mdx`：删掉「## 这里有什么」整节及其下的条目清单（FR-005 明确禁止目录式结构）；按三段重建正文 —— 「## 背景」「## 关注方向」「## 联系方式」；「联系方式」一节填入站上已有的真实信息 —— `[GitHub](https://github.com/dengmingcong)` 与 `[邮件](mailto:mc.deng@outlook.com)`；「背景」与「关注方向」各留一段 `{/* ... */}` 写作提示，正文待作者填写。保留 frontmatter 的 `title` 与 `description` 字段
 - [ ] T007 [US1] 改 `src/pages/about.astro` 第 18 行：`<Layout title="关于" description="关于 邓明聪 与这个博客。" active="about">` 里的硬编码 description 改为 `description={about.data.description}`（`about` 变量已在该文件第 9 行取得：`pages.find(page => page.id === "about")`）；`title="关于"` 保持不动。理由：让关于页的元描述与作者写的内容同源（FR-012）
 - [ ] T008 [US1] 改 `src/components/Intro.astro` 第 15–17 行：把 `if (!intro) { throw new Error("src/content/info/intro.mdx is missing"); }` 改为缺失时不抛错、不渲染简介块（`<article class="space-y-4">` 不输出）；文件存在但正文为空时照常渲染空 article。对应规格 Edge Cases「简介缺失：首页应给出可读的提示，而不是整页构建失败」—— 本项目的「提示」就是「那一块不渲染」，不新增任何文案
@@ -154,7 +154,7 @@ plan.md「已知偏差」第 3 条）。「博客列表／归档／标签」三�
 **Purpose**: 影响多个故事的整体门禁与收尾。
 
 - [ ] T026 [P] 跑 `pnpm lint` 与 `pnpm format:check`，确认无告警（章程「开发工作流」第 6 步的门禁）
-- [ ] T027 [P] 跑 `pnpm build` 并做一次全量产物核对：产物是 6 个 HTML 页面 + `rss.xml` + `robots.txt` + `sitemap-*.xml`，Pagefind 索引 6 页；用 `grep -rno -E "示例|测试|占位|待补充|这里有什么|演示" dist/` 确认 0 命中（quickstart 第四关）
+- [ ] T027 [P] 跑 `pnpm build` 并做一次全量产物核对：产物是 6 个 HTML 页面 + `rss.xml` + `robots.txt` + `sitemap-*.xml`，Pagefind 索引 6 页；按 `quickstart.md` 第四关跑两档措辞扫描 —— 精确档（`示例文章|正文组件示例|排版测试|测试文章|这篇是草稿|这里有什么|待补充|占位`）必须 0 命中，宽泛档（`示例|测试|占位|待补充|演示`）排除「自动化测试」等技术领域词后每条都需人工判读
 - [ ] T028 按 `quickstart.md` 第九关做浅色与深色模式的目视检查：首页、博客列表、归档、标签、关于、404 六个页面 × 两种模式，确认 0 篇时没有异常留白或塌陷（章程「开发工作流」第 6 步：涉及用户可见改动的页面须在两种模式下均渲染正确）
 - [ ] T029 按逻辑分组提交本次改动（删除演示文章 / 文案改写 / 代码修复 / 文档同步），提交信息用中文 Conventional Commits，格式对齐既有提交。是否推送并合并到 `main`（会触发 GitHub Actions 部署）由作者单独决定 —— 本轮站点是 0 篇文章的状态
 
