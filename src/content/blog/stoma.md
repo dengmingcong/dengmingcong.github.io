@@ -5,15 +5,15 @@ date: 2026-12-03
 tags: ["stoma", "projects"]
 ---
 
-本文介绍自己开发的接口自动化测试框架，实现了 IDE 自动联想接口的请求和响应参数，解决了写自动化脚本时不得不一边打开接口文档，一边打开 IDE 的难题。
+本文介绍自己开发的 Python 接口自动化测试框架，它实现了 IDE 自动联想请求和响应参数，解决了写自动化脚本时不得不一边打开接口文档，一边打开 IDE 的难题。
 
 ## 背景
 
 ---
 
-我做了几年接口自动化测试工程师，写脚本时有一个痛点始终困扰着我，就是每次要调用一个复杂接口或者要对响应断言，不得不左边屏幕的浏览器打开接口文档，右边屏幕操作 IDE。
+我做了几年接口自动化测试工程师，写脚本时有一个痛点始终困扰着我，就是每次要调用一个复杂接口，或者要对响应断言，都不得不左边用浏览器打开接口文档，右边在 IDE 里写代码。
 
-特别是一个项目结束去做新项目，新项目需要调用之前项目的接口，回忆的噩梦更加苦不堪言。
+特别是一个项目结束后去做新项目，新项目需要调用之前项目的接口，回忆的噩梦更加苦不堪言。
 
 举个例子，脚本需要调用查询用户接口：
 
@@ -35,17 +35,17 @@ assert resp.json()["user"]["firstName"] == "John"
 
 ---
 
-后来工作中发现使用 [飞书开放接口 SDK](https://github.com/larksuite/oapi-sdk-python) 调用飞书接口实现自动化任务比直接用 `requests` 调用飞书接口顺畅得多，因为 SDK 中包含了接口的请求和响应参数，IDE 能自动联想（AI 也能更好地理解接口），于是我想只要像飞书这样，把接口文档封装成类型化的客户端，就可以解决我的难题了。
+后来在工作中发现，用 [飞书开放接口 SDK](https://github.com/larksuite/oapi-sdk-python) 调用飞书接口实现自动化任务，比直接用 `requests` 调用顺畅得多。因为 SDK 里包含了接口的请求和响应参数，IDE 能自动联想（AI 也能更好地理解接口）。于是我想，只要像飞书这样，把接口文档封装成类型化的客户端，就可以解决我的难题了。
 
-基于此，我开发了一个用于定义类型化 HTTP 接口的 Python 框架，为任意开放接口实现类似飞书 SDK 的类型化客户端。
-
-Stoma 的核心是「代码即协议」，接口定义是 Python 对象，利用 Python 类型系统实现 IDE 自动补全。
+基于此，我开发了一个用于定义类型化 HTTP 接口的 Python 框架，把接口文档封装成类型化的客户端，效果就像飞书 SDK 那样。
 
 
 > [!NOTE]
-> GitHub 地址：[Stoma](https://github.com/dengmingcong/stoma)，技术实现受 [fastapi](https://fastapi.tiangolo.com/) 启发。
+> GitHub 地址：[Stoma](https://github.com/dengmingcong/stoma)，技术实现受 [FastAPI](https://fastapi.tiangolo.com/) 启发。
 
 ### 定义接口
+
+Stoma 的核心是「代码即协议」，接口定义是 Python 对象，利用 Python 类型系统实现 IDE 自动补全。
 
 在 Stoma 里这样定义接口：
 
@@ -87,8 +87,8 @@ class GetUserByName(APIRoute):
         )
 ```
 
-* 接口定义包含了所有的请求参数，IDE 可以自动联想。
-* 不止请求参数，Stoma 利用 Python 范型特性定义了响应协议（`ResponseSpec`），每个 HTTP 状态码都有自己独立的、可静态推导的响应类型，IDE 同样可以自动联想。
+- 接口定义包含了所有的请求参数，IDE 可以自动联想。
+- 不止请求参数，Stoma 利用 Python 泛型特性定义了响应协议（`ResponseSpec`），每个 HTTP 状态码都有自己独立的、可静态推导的响应类型，IDE 同样可以自动联想。
 
 ### 调用接口
 
@@ -109,7 +109,7 @@ with sync_playwright() as p:
 
 IDE 能自动联想请求参数以及指定状态码对应的响应参数，参数名写错了 IDE 也能立即通知用户。
 
-<img style="border-radius: 8px;" src="https://raw.githubusercontent.com/dengmingcong/stoma/master/docs/assets/readme/autocomplete.gif" alt="IDE 自动联想接口参数" />
+<img style="border-radius: 8px;" src="https://raw.githubusercontent.com/dengmingcong/stoma/master/docs/assets/readme/autocomplete.gif" alt="IDE 自动联想接口参数" loading="lazy" decoding="async" />
 
 ### 底层是 Playwright
 
@@ -125,7 +125,7 @@ Stoma 底层基于 Playwright [APIRequestContext](https://playwright.dev/python/
 stoma openapi.yaml -o petstore --prefix /api/v3
 ```
 
-<img style="border-radius: 8px;" alt="stoma CLI 生成接口代码" src="https://raw.githubusercontent.com/dengmingcong/stoma/master/docs/assets/readme/cli.gif" />
+<img style="border-radius: 8px;" alt="stoma CLI 生成接口代码" src="https://raw.githubusercontent.com/dengmingcong/stoma/master/docs/assets/readme/cli.gif" loading="lazy" decoding="async" />
 
 ## 文档
 
