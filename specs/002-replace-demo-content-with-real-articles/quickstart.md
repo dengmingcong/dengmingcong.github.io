@@ -177,16 +177,21 @@ grep -rnoE ".{0,14}(示例|测试|占位|待补充|演示).{0,14}" dist/ \
 **同时扫源码里的演示文章残留**（FR-001 / SC-001）：
 
 ```bash
-ls src/content/blog/                                  # 应为空
+ls src/content/blog/                                  # 只应有 _template.md
 grep -rn "hello-world\|markdown-vs-mdx\|cjk-typography-test\|article-structure-guide\|body-components-example\|draft-example" \
      src/ docs/ || echo "无残留 ✓"
 ```
 
-**预期**：内容目录为空；源码与文档里无残留引用。
+**预期**：内容目录里只有 `_template.md`（文章模板，作者中途追加的需求，Phase 7）；
+源码与文档里无残留引用。
 
 > `src/components/Head.astro`、`src/components/PageFind.astro`、
 > `astro.config.ts` 里的注释本轮已从 `hello-world` 换成 `<slug>` 通用写法，
 > 所以上面这条扫描应当干净。
+>
+> `docs/fonts.md` 的字体体积表里**会**命中那 4 个演示文章的路径 —— 那是
+> 有意保留的：那张表测量的就是这些页面，数字是字体预算的历史参考，表下
+> 已注明「测量对象是已删除的演示文章」。
 
 ---
 
@@ -373,6 +378,9 @@ grep -rn "hello-world\|markdown-vs-mdx\|cjk-typography-test\|article-structure-g
 ```
 
 **预期**：`文档与注释已同步 ✓`。
+
+> 同第四关：`docs/fonts.md` 的字体体积表里会命中那 4 个演示文章的路径 ——
+> 有意保留，那张表测量的就是这些页面。
 
 **逐项人工核对**：
 
