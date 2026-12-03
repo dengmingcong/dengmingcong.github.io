@@ -14,7 +14,8 @@ contracts/content-contract.md, quickstart.md
 `quickstart.md` 中对应的验证步骤独立验收。
 
 **Organization**: 任务按**用户故事**切分 —— 每个故事是一个可构建、可验证的
-完整增量。共 29 个任务。
+完整增量。共 31 个任务（29 个来自 spec.md 的四个用户故事，2 个是作者中途追加的
+文章模板，见 Phase 7）。
 
 **本轮交付形态**：站内 **0 篇文章**（真实文章的撰写是后续独立的一轮，见
 plan.md「已知偏差」第 3 条）。「博客列表／归档／标签」三个入口在 0 篇时
@@ -149,7 +150,23 @@ plan.md「已知偏差」第 3 条）。「博客列表／归档／标签」三�
 
 ---
 
-## Phase 7: Polish & Cross-Cutting Concerns
+## Phase 7: 文章模板（作者中途追加）
+
+**Purpose**: 给作者一个可以直接复制的新文章骨架 —— frontmatter 的每个字段、
+正文结构、提示框与表格的写法都在里面。模板本身不出现在站点上。
+
+**追加说明**: 这一阶段是作者在 US4 之前追加的需求，不属于 spec.md 里的四个
+用户故事，因此用 `[TPL]` 标记而不挂 `[Story]`。它只动内容集合的加载规则、
+`src/content/blog/` 下的一个文件与文档，不影响任何已有页面的渲染。
+
+- [X] T030 [TPL] 加文章模板：新建 `src/content/blog/_template.md` —— frontmatter 五个字段（`title` / `description` / `date` / `tags` / `draft`）各带一行说明，正文骨架含 `h2` / `h3` 目录提示、提示框、宽表格、代码块、列表、引用块与一份动笔前的自查清单；改 `src/content.config.ts` 的 `blog` 集合，把 glob 模式从 `"**/*.{md,mdx}"` 改成 `["**/*.{md,mdx}", "!**/_*"]` —— 否定规则让 `_` 开头的文件不进集合，模板借此隐身，同目录的私有笔记同理；删掉 `src/content/blog/.gitkeep`（目录里现在有真实文件，不再需要占位）；同步 `docs/content.md`（新增「文章模板」与「下划线开头的文件不进集合」两小节）与 `AGENTS.md`（项目结构与模板说明）
+- [X] T031 [TPL] 验证模板：`pnpm build` 后确认产物仍是 6 个页面、`dist/blog/` 不存在、订阅源 0 条、搜索索引里没有模板文字、页面可见文本里没有「模板」；对照实验 —— 临时放一篇正常文章 `zz-probe.md` 与一篇下划线文章 `_zz-probe.md`，确认正常文章照常生成页面并进订阅源与标签页，下划线文章三处都没有；验证完删掉两个探针并重建
+
+**Checkpoint**: 作者复制一个文件就能开始写新文章，模板不会出现在站点上
+
+---
+
+## Phase 8: Polish & Cross-Cutting Concerns
 
 **Purpose**: 影响多个故事的整体门禁与收尾。
 
@@ -171,7 +188,7 @@ plan.md「已知偏差」第 3 条）。「博客列表／归档／标签」三�
   - US2 → `src/pages/index.astro`、`src/pages/tags/index.astro`、`src/components/TagCloud.astro`
   - US3 → `src/content/blog/*`、`docs/content.md`、`docs/fonts.md`、`src/components/Head.astro`、`src/components/PageFind.astro`、`astro.config.ts`
   - US4 → `src/consts.ts`、`src/pages/404.astro`、`docs/configuration.md`
-- **Polish (Phase 7)**: 依赖四个故事全部完成
+- **Polish (Phase 8)**: 依赖四个故事全部完成
 
 ### User Story Dependencies
 

@@ -17,6 +17,34 @@ draft: false # true 则不进入生产构建
 正文内容…
 ```
 
+## 文章模板
+
+`src/content/blog/_template.md` 是文章模板 —— frontmatter 的每个字段、正文的
+结构骨架、提示框与表格的写法都在里面。写新文章从它复制：
+
+```bash
+cp src/content/blog/_template.md src/content/blog/<slug>.md
+```
+
+复制之后要改的：`title`、`description`、`date`、`tags`，以及正文。模板里的
+示例段落（提示框、表格、代码块、清单）用不上就删掉，只留自己的内容。
+
+### 下划线开头的文件不进集合
+
+文件名以 `_` 开头的文件**不会进入内容集合** —— 既不生成页面，也不进订阅源、
+标签页和搜索索引。`src/content.config.ts` 的 glob 模式里有一条否定规则
+`**/_*` 负责这件事：
+
+```ts
+loader: glob({
+  pattern: ["**/*.{md,mdx}", "!**/_*"],
+  base: "./src/content/blog",
+}),
+```
+
+`_template.md` 靠这条规则隐身，同一个目录也可以放自己的私有笔记
+（`_笔记.md`）。要发布就把下划线去掉。
+
 ## frontmatter 字段
 
 schema 定义在 `src/content.config.ts`，用 Zod 校验。
