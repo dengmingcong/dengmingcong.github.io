@@ -629,6 +629,30 @@
   }
 
   /*
+    The divider.
+
+    The typography plugin gives `hr` a 3em margin on both sides — 45px
+    each, at the 15px body size. But it also zeroes the top margin of
+    whatever comes straight after a heading (`h2 + *`, and the same for
+    h3 and h4), and a divider in an article is exactly that: it follows
+    the `## heading` it belongs to. So the top margin was dropped and
+    the bottom one was kept, and the line ended up with 11px above it
+    and 45px below it — the whitespace all ended up on one side.
+
+    The margin is set on both sides here instead, at the same 1em the
+    rest of the article uses for block spacing, so the divider is
+    symmetric and sits in the Ant Design rhythm rather than three times
+    outside it.
+
+    The selector needs the extra type to outrank the plugin's `h2 + *`
+    rule, which only reaches specificity 0,0,0,1 because the plugin
+    writes its own rules inside `:where()`.
+  */
+  article hr {
+    margin-block: 1em;
+  }
+
+  /*
     The scroll container around a table.
 
     `rehypeTableWrapper` wraps every table in a `div.table-wrapper`, so
