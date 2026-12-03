@@ -2,7 +2,7 @@
 
 在 `src/content/blog/` 下新建 `<slug>.md` 或 `<slug>.mdx`，文件名即 URL slug。
 
-> 文件名与 URL 一一对应：`src/content/blog/hello-world.md` → `/blog/hello-world/`
+> 文件名与 URL 一一对应：`src/content/blog/<slug>.md` → `/blog/<slug>`
 
 ```markdown
 ---
@@ -16,6 +16,48 @@ draft: false # true 则不进入生产构建
 
 正文内容…
 ```
+
+## 文章模板
+
+`src/content/blog/_template.md` 是文章模板 —— 复制它就能开始写：
+
+```bash
+cp src/content/blog/_template.md src/content/blog/<slug>.md
+```
+
+模板只有四个 frontmatter 字段和一段空正文，**复制之后不需要删任何东西** ——
+把字段填上，正文直接写：
+
+```yaml
+title: "" # 文章标题
+description: "" # 一句话摘要
+date: 2026-12-03T00:00:00.000Z # 发布日期
+tags: [] # 标签数组
+```
+
+- `date` **留空会变成 1970年1月1日** —— `z.coerce.date()` 把空值当成时间原点。
+  模板里放了一个具体日期，照着改成自己的
+- 模板里**没有 `draft` 字段** —— 复制出来的文章直接就是发布状态，`pnpm dev`
+  里立刻能看到。要把某篇文章暂时藏起来，在它的 frontmatter 里补一行
+  `draft: true`（见下面的「草稿」一节）
+- 提示框、表格、目录这些正文组件的写法不在模板里 —— 见本文后面的「正文组件」
+  与「文章目录（TOC）」两节
+
+### 下划线开头的文件不进集合
+
+文件名以 `_` 开头的文件**不会进入内容集合** —— 既不生成页面，也不进订阅源、
+标签页和搜索索引。`src/content.config.ts` 的 glob 模式里有一条否定规则
+`**/_*` 负责这件事：
+
+```ts
+loader: glob({
+  pattern: ["**/*.{md,mdx}", "!**/_*"],
+  base: "./src/content/blog",
+}),
+```
+
+`_template.md` 靠这条规则隐身，同一个目录也可以放自己的私有笔记
+（`_笔记.md`）。要发布就把下划线去掉。
 
 ## frontmatter 字段
 
@@ -84,8 +126,15 @@ Invalid input: expected string, received undefined
 `draft: true` 的文章不会出现在生产构建中，也不会进 RSS、站点地图和搜索索引。
 
 过滤逻辑写在各个列表页里（`.filter(post => !post.data.draft)`），**dev 与 build
-走的是同一套代码** —— 所以 `pnpm dev` 下草稿同样看不到。仓库里的
-`draft-example` 就是用来验证这条过滤逻辑的。
+走的是同一套代码** —— 所以 `pnpm dev` 下草稿同样看不到。
+
+`draft` 是可选字段：不写就等于 `draft: false`，文章直接发布。文章模板
+（`_template.md`）里没有这一行，复制出来的文章都是发布状态；要临时藏起
+一篇，在它的 frontmatter 里补 `draft: true` 即可。
+
+仓库里目前没有草稿文件。要验证这条过滤逻辑，临时在 `src/content/blog/` 下
+放一篇 `draft: true` 的文章，`pnpm build` 后确认 `dist/` 里没有它的页面、
+订阅源与标签页也没有它的条目，验证完删掉即可。
 
 ## 标签
 
@@ -104,10 +153,9 @@ Invalid input: expected string, received undefined
 
 ## 正文组件
 
-正文里可以用两种专门的组件。完整示例见
-[正文组件示例：提示框与表格](https://dengmingcong.github.io/blog/body-components-example)。
+正文里可以用两种专门的组件。
 
-**提示框**用引用块加 `[!类型]` 标记：
+**提示框**用引用块加 `[!类型]` 标记，标记必须写在引用块的第一行：
 
 ```markdown
 > [!NOTE]
@@ -116,16 +164,67 @@ Invalid input: expected string, received undefined
 
 五种类型，标题是中文：
 
-| 标记           | 标题 |
-| -------------- | ---- |
-| `[!NOTE]`      | 提示 |
-| `[!TIP]`       | 技巧 |
-| `[!IMPORTANT]` | 重要 |
-| `[!WARNING]`   | 警告 |
-| `[!CAUTION]`   | 注意 |
+| 标记           | 标题 | 用在哪                 |
+| -------------- | ---- | ---------------------- |
+| `[!NOTE]`      | 提示 | 需要读者留意的补充说明 |
+| `[!TIP]`       | 技巧 | 可以照着做的小窍门     |
+| `[!IMPORTANT]` | 重要 | 不看会出问题的地方     |
+| `[!WARNING]`   | 警告 | 容易踩的坑             |
+| `[!CAUTION]`   | 注意 | 有副作用的操作，慎用   |
+
+五种一起用，整段复制到文章里就能渲染：
+
+```markdown
+> [!NOTE]
+> 提示用来补充一段话。
+
+> [!TIP]
+> 技巧和提示的区别：提示是「你应该知道」，技巧是「你可以这样做」。
+
+> [!IMPORTANT]
+> 重要的东西会用同样的青色，但标题更重一些。
+
+> [!WARNING]
+> 警告用琥珀色 —— 通常是「这样写能跑，但会在某个边界情况炸掉」。
+
+> [!CAUTION]
+> 注意是最后一级：真的会造成不可逆后果的操作。
+```
+
+提示框里能放正常的 Markdown 内容 —— 列表、代码块都行：
+
+````markdown
+> [!NOTE]
+> 提示框里能放正常的 Markdown 内容：
+>
+> - 列表项
+> - 另一个列表项
+>
+> 也可以放代码：
+>
+> ```js
+> console.log("在提示框里");
+> ```
+````
 
 **表格**是标准 Markdown 表格，不需要特殊写法。每个表格会被包进一个可横向
 滚动的容器，所以宽表格在窄屏上滚动的是表格本身，不会把整页撑出横向滚动条。
+
+```markdown
+| 名称 | 说明 |
+| ---- | ---- |
+| A    | 内容 |
+```
+
+列多的时候，窄屏上滚的是表格本身，页面不会横向溢出：
+
+| 站点       | 技术栈   | 部署         | 搜索         | 评论       |
+| ---------- | -------- | ------------ | ------------ | ---------- |
+| Astro      | Astro 7  | GitHub Pages | Pagefind     | Giscus     |
+| Eleventy   | Eleventy | GitHub Pages | Pagefind     | utterances |
+| Next.js    | Next.js  | Vercel       | Algolia      | 自建       |
+| VuePress   | Vue 3    | Netlify      | Algolia      | Giscus     |
+| Docusaurus | React    | GitHub Pages | Algolia      | 自建       |
 
 > 两者都由 Markdown 插件生成：`rehype-callouts` 与
 > `src/utils/rehypeTableWrapper.ts`。因为用的是 unified 插件，

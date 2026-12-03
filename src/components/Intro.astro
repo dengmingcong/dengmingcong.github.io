@@ -7,18 +7,22 @@ import { getCollection, render } from "astro:content";
   It lives in `src/content/info/intro.mdx` rather than being hardcoded in
   the page, so the homepage and the about page read from one source and
   cannot drift apart.
+
+  A missing `intro.mdx` is not a build failure. The block simply does not
+  render, and the page carries on without it — a readable page beats a
+  broken build, which is what the spec's edge case "简介缺失" asks for.
 */
 
 const pages = await getCollection("info");
 const intro = pages.find(page => page.id === "intro");
 
-if (!intro) {
-  throw new Error("src/content/info/intro.mdx is missing");
-}
-
-const { Content } = await render(intro);
+const { Content } = intro ? await render(intro) : { Content: undefined };
 ---
 
-<article class="space-y-4">
-  <Content />
-</article>
+{
+  Content && (
+    <article class="space-y-4">
+      <Content />
+    </article>
+  )
+}

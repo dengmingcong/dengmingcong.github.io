@@ -2,7 +2,8 @@ import type { Metadata, Site, Socials } from "@types";
 
 export const SITE: Site = {
   TITLE: "邓明聪",
-  DESCRIPTION: "关于 Python、自动化测试与工程实践的技术笔记。",
+  DESCRIPTION:
+    "邓明聪的个人博客 —— 软件测试工程师，做接口自动化测试；工作之外用 AI 做自己的产品。",
   EMAIL: "mc.deng@outlook.com",
   NUM_POSTS_ON_HOMEPAGE: 5,
   NUM_PROJECTS_ON_HOMEPAGE: 3,
@@ -10,12 +11,18 @@ export const SITE: Site = {
 
 export const HOME: Metadata = {
   TITLE: "首页",
-  DESCRIPTION: "关于 Python、自动化测试与工程实践的技术笔记。",
+  DESCRIPTION:
+    "邓明聪的个人博客 —— 软件测试工程师，做接口自动化测试；工作之外用 AI 做自己的产品。",
 };
 
 export const BLOG: Metadata = {
   TITLE: "博客",
-  DESCRIPTION: "收集我感兴趣的主题下的文章。",
+  DESCRIPTION: "接口自动化测试的实践与思考，以及用 AI 做自己的产品。",
+};
+
+export const NOT_FOUND: Metadata = {
+  TITLE: "404",
+  DESCRIPTION: "你访问的页面不存在，或者已经被移除。",
 };
 
 /*

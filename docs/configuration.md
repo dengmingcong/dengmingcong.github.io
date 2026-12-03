@@ -5,7 +5,8 @@
 ```ts
 export const SITE: Site = {
   TITLE: "邓明聪",
-  DESCRIPTION: "关于 Python、自动化测试与工程实践的技术笔记。",
+  DESCRIPTION:
+    "邓明聪的个人博客 —— 软件测试工程师，做接口自动化测试；工作之外用 AI 做自己的产品。",
   EMAIL: "mc.deng@outlook.com",
   NUM_POSTS_ON_HOMEPAGE: 5,
   NUM_PROJECTS_ON_HOMEPAGE: 3, // 残留：projects 集合已移除，此项无人读取
@@ -31,7 +32,8 @@ export const SOCIALS: Socials = [
 ## 界面语言
 
 界面与文章都是**中文**，没有 i18n 层 —— 文案写在各个 `.astro` 文件里，
-页面的标题与描述则集中在 `src/consts.ts` 的 `SITE` / `HOME` / `BLOG`。
+页面的标题与描述则集中在 `src/consts.ts` 的 `SITE` / `HOME` / `BLOG` /
+`NOT_FOUND`。
 
 - 专有名词保留英文：GitHub、RSS、Astro、Python、Markdown 等
 - URL 路径保留英文：`/blog/` `/tags/` `/about/` `/archives/`

@@ -22,6 +22,11 @@ upstream writes its links that way, and `astro.config.ts` sets
 `trailingSlash: "never"` with `build.format: "file"` so GitHub Pages serves
 them without a redirect.
 
+`src/content/blog/_template.md` is the article template — copy it to start a
+new post. Files whose name starts with `_` never enter the collection
+(`src/content.config.ts` excludes them with a `!**/_*` negation), so the
+template itself never shows up on the site.
+
 ## Project layout
 
 ```text
@@ -30,6 +35,7 @@ src/
 ├── consts.ts       # SITE / HOME / BLOG / SOCIALS
 ├── content/
 │   ├── blog/       # articles — one file per article, `<slug>.md`
+│   │               #   `_template.md` is the template (never published)
 │   └── info/       # about page
 ├── content.config.ts  # the `blog` collection schema
 ├── layouts/        # Layout.astro, PostLayout.astro

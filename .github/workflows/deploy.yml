@@ -4,19 +4,16 @@ on:
   # Trigger the workflow every time you push to the `main` branch.
   push:
     branches: [main]
+  # Run the build on pull requests too, so a PR can be checked before it
+  # is merged. Only the build runs — the deploy job below skips itself
+  # for anything that is not a push.
+  pull_request:
   # Allows you to run this workflow manually from the Actions tab on GitHub.
   workflow_dispatch:
 
-# Allow this job to clone the repo and create a page deployment.
+# Allow this job to clone the repo.
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-# Allow one concurrent deployment. Skip pending runs in the same branch.
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
   build:
@@ -38,9 +35,9 @@ jobs:
           PUBLIC_GISCUS_CATEGORY_ID: ${{ vars.PUBLIC_GISCUS_CATEGORY_ID }}
           # The Umami website id. Same arrangement as the Giscus
           # credentials above: not a secret, and it lives in the
-          # repository's Actions variables rather than in the source,
-          # so that pointing the site at a different Umami website is
-          # a settings change rather than a commit.
+          # repository's Actions variables rather than in the source, so
+          # that pointing the site at a different Umami website is a
+          # settings change rather than a commit.
           PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.PUBLIC_UMAMI_WEBSITE_ID }}
         with:
           # The Astro project lives at the repository root.
@@ -54,7 +51,26 @@ jobs:
 
   deploy:
     needs: build
+    # Only a push to `main` deploys. On a pull request the build above
+    # is the check that matters; deploying from a PR would publish
+    # whatever the branch happens to contain.
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    # The deployment needs the Pages token, and an OIDC token to
+    # authenticate with it. They are granted here rather than at the
+    # workflow level, so that the build job — which also runs on pull
+    # requests — does not carry them.
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    # Allow one concurrent deployment. Skip pending runs in the same
+    # branch. The group is on this job rather than on the workflow, so
+    # that a pull request's build does not queue in front of a
+    # deployment that is waiting to go out.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

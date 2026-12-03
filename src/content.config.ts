@@ -5,7 +5,14 @@ import { glob } from "astro/loaders";
 // Only the `blog` collection is enabled. Astro Micro ships a `projects`
 // collection as well, but this site does not use it (FR-027).
 const blog = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog" }),
+  // The second pattern is a negation: files whose name starts with `_`
+  // never enter the collection. That is what keeps `_template.md` — the
+  // template the author copies from — off the site, and it gives the
+  // author a place for private notes that must not be published.
+  loader: glob({
+    pattern: ["**/*.{md,mdx}", "!**/_*"],
+    base: "./src/content/blog",
+  }),
   schema: z.object({
     title: z.string(),
     description: z.string(),

@@ -2,10 +2,10 @@
 import Layout from "@layouts/Layout.astro";
 import Container from "@components/Container.astro";
 import BackToPrevious from "@components/BackToPrevious.astro";
-import { SITE } from "@consts";
+import { NOT_FOUND } from "@consts";
 ---
 
-<Layout title="404" description={SITE.DESCRIPTION}>
+<Layout title={NOT_FOUND.TITLE} description={NOT_FOUND.DESCRIPTION}>
   <Container>
     <div class="mt-16 grid place-items-center gap-3">
       <h4
