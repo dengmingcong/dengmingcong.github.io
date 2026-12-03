@@ -55,16 +55,34 @@ const { Content, headings } = await render(post);
         <BackToPrevious href="/blog">返回博客</BackToPrevious>
       </div>
       <div class="my-10 space-y-3">
-        <div
-          class="animate flex flex-col items-center gap-4 text-xs md:flex-row md:items-center"
-        >
+        {
+          /*
+          The date, the reading time and the tags.
+
+          This was a column below `md` and a row from `md` up, which
+          meant the three sat on three lines on every phone and on any
+          tablet narrower than 768px — even though they only need about
+          330px, which fits well inside a phone.
+
+          `flex-wrap` lets the row decide for itself: it stays on one
+          line whenever there is room and folds onto a second line when
+          there is not. That is the right rule here because the width
+          it depends on is not a constant — the tags differ from post
+          to post, so a breakpoint wide enough for one article's tags
+          is too narrow for another's.
+
+          The row is left-aligned, as it has been from `md` up, and the
+          title above it is left-aligned too.
+        */
+        }
+        <div class="animate flex flex-wrap items-center gap-4 text-xs">
           <div class="font-base shrink-0">
             <FormattedDate date={post.data.date} />
           </div>
           {
             post.body && (
               <div class="font-base flex shrink-0 items-center gap-4">
-                <span class="leading-4 max-[47.99rem]:hidden">&bull;</span>
+                <span class="leading-4">&bull;</span>
                 <span>{readingTime(post.body)}</span>
               </div>
             )
