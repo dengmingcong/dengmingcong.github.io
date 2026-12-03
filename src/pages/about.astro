@@ -15,7 +15,7 @@ if (!about) {
 const { Content } = await render(about);
 ---
 
-<Layout title="关于" description="关于 邓明聪 与这个博客。" active="about">
+<Layout title="关于" description={about.data.description} active="about">
   <Container>
     <aside data-pagefind-ignore>
       <div class="space-y-10">
