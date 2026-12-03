@@ -20,23 +20,32 @@ const posts = (await getCollection("blog"))
           <Intro />
         </section>
 
-        <section class="space-y-4">
-          <h2
-            class="animate font-semibold text-black/88 dark:text-white/85"
-            id="recent-posts"
-          >
-            最近文章
-          </h2>
-          <ul class="not-prose animate flex flex-col gap-8">
-            {
-              posts.map(post => (
-                <li>
-                  <ArrowCard entry={post} />
-                </li>
-              ))
-            }
-          </ul>
-        </section>
+        {
+          /*
+            No posts, no section. The heading and an empty list would
+            otherwise leave a stray 「最近文章」 on the homepage with
+            nothing under it.
+          */
+        }
+        {
+          posts.length > 0 && (
+            <section class="space-y-4">
+              <h2
+                class="animate font-semibold text-black/88 dark:text-white/85"
+                id="recent-posts"
+              >
+                最近文章
+              </h2>
+              <ul class="not-prose animate flex flex-col gap-8">
+                {posts.map(post => (
+                  <li>
+                    <ArrowCard entry={post} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
       </div>
     </aside>
   </Container>

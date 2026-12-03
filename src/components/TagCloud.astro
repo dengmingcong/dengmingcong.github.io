@@ -2,7 +2,13 @@
 import { getCollection } from "astro:content";
 import Tag from "@components/Tag.astro";
 
-const allPosts = await getCollection("blog");
+/*
+  The drafts are filtered out here for the same reason the tag pages
+  filter them: a tag that only a draft carries has no page behind it,
+  so the chip would link to a 404. The count on the tag index comes
+  from the filtered set too, so the two agree.
+*/
+const allPosts = (await getCollection("blog")).filter(post => !post.data.draft);
 const allTags = [
   ...new Set(allPosts.flatMap(post => post.data.tags ?? [])),
 ].sort();

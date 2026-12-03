@@ -27,9 +27,20 @@ const tags = [...new Set(posts.flatMap(post => post.data.tags ?? []))].sort();
         <div class="animate">
           <TagCloud />
         </div>
-        <p class="animate text-sm text-black/65 dark:text-white/65">
-          共 {tags.length} 个标签
-        </p>
+        {
+          /*
+            No tags, no count. 「共 0 个标签」 would be the only thing
+            left on the page, and it describes the state of the site
+            rather than its content.
+          */
+        }
+        {
+          tags.length > 0 && (
+            <p class="animate text-sm text-black/65 dark:text-white/65">
+              共 {tags.length} 个标签
+            </p>
+          )
+        }
       </div>
     </aside>
   </Container>

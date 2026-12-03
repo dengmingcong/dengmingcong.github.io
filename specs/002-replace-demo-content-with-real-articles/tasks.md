@@ -74,7 +74,7 @@ plan.md「已知偏差」第 3 条）。「博客列表／归档／标签」三�
 - [X] T006 [US1] 改写 `src/content/info/about.mdx`：删掉「## 这里有什么」整节及其下的条目清单（FR-005 明确禁止目录式结构）；按三段重建正文 —— 「## 背景」「## 关注方向」「## 联系方式」；「联系方式」一节填入站上已有的真实信息 —— `[GitHub](https://github.com/dengmingcong)` 与 `[邮件](mailto:mc.deng@outlook.com)`；「背景」与「关注方向」各留一段 `{/* ... */}` 写作提示，正文待作者填写。保留 frontmatter 的 `title` 与 `description` 字段
 - [X] T007 [US1] 改 `src/pages/about.astro` 第 18 行：`<Layout title="关于" description="关于 邓明聪 与这个博客。" active="about">` 里的硬编码 description 改为 `description={about.data.description}`（`about` 变量已在该文件第 9 行取得：`pages.find(page => page.id === "about")`）；`title="关于"` 保持不动。理由：让关于页的元描述与作者写的内容同源（FR-012）
 - [X] T008 [US1] 改 `src/components/Intro.astro` 第 15–17 行：把 `if (!intro) { throw new Error("src/content/info/intro.mdx is missing"); }` 改为缺失时不抛错、不渲染简介块（`<article class="space-y-4">` 不输出）；文件存在但正文为空时照常渲染空 article。对应规格 Edge Cases「简介缺失：首页应给出可读的提示，而不是整页构建失败」—— 本项目的「提示」就是「那一块不渲染」，不新增任何文案
-- [ ] T009 [US1] 验证 US1：改 `src/content/info/about.mdx` 的 frontmatter `description` 为一句临时文案后 `pnpm build`，确认 `dist/about.html` 的 `<meta name="description">` 同步变化（证明 T007 生效）；再把 `src/content/info/intro.mdx` 临时移走重建，确认构建成功、`dist/index.html` 里没有任何报错文字；两次验证后恢复原状
+- [X] T009 [US1] 验证 US1：改 `src/content/info/about.mdx` 的 frontmatter `description` 为一句临时文案后 `pnpm build`，确认 `dist/about.html` 的 `<meta name="description">` 同步变化（证明 T007 生效）；再把 `src/content/info/intro.mdx` 临时移走重建，确认构建成功、`dist/index.html` 里没有任何报错文字；两次验证后恢复原状
 
 **Checkpoint**: 首页与关于页的结构就绪，作者可以直接往里写；构建在任何状态下都是绿的
 
@@ -94,10 +94,10 @@ plan.md「已知偏差」第 3 条）。「博客列表／归档／标签」三�
 唯一标签的 `draft: true` 文章构建 —— 标签云里不出现该草稿的标签，且
 `/tags/<该标签>` 没有对应路由。
 
-- [ ] T010 [P] [US2] 改 `src/pages/index.astro`：把「最近文章」整个 section（第 23–39 行的 `<section class="space-y-4">`，含其内的 `<h2 id="recent-posts">` 与 `<ul>`）改为仅在 `posts.length > 0` 时渲染。写法沿用 `src/pages/blog/[...id].astro` 的 `length > 0` 判断，不引入新模式。0 篇时首页只剩导航、简介与页脚
-- [ ] T011 [P] [US2] 改 `src/pages/tags/index.astro` 第 30–32 行：把「共 {tags.length} 个标签」那一行改为仅在 `tags.length > 0` 时渲染。0 个标签时标签页只剩导航、返回链接与页脚
-- [ ] T012 [US2] 改 `src/components/TagCloud.astro` 第 5 行：`const allPosts = await getCollection("blog");` 补上草稿过滤 `.filter(post => !post.data.draft)`，与 `src/pages/tags/index.astro` 第 8 行、`src/pages/tags/[...id].astro` 第 9 行对齐。**这是缺陷修复**：改之前，草稿独有的标签会出现在标签云里，而 `/tags/<该标签>` 路由并不生成 —— 生产构建下那个链接是 404，且标签页的「共 N 个标签」与实际显示的胶囊数对不上（research.md 决策 6）
-- [ ] T013 [US2] 验证 US2：若 `src/content/blog/` 仍有文件，先按 T003 的做法临时移出（若 US3 已完成则直接构建），`pnpm build` 后确认 `dist/index.html` 不含「最近文章」、`dist/tags.html` 不含「共 0 个标签」、`dist/archives.html` 不含「篇文章」；再放一篇带唯一标签 `临时标签` 的 `draft: true` 文章构建，确认 `dist/tags.html` 不含「临时标签」；两次验证后恢复原状
+- [X] T010 [P] [US2] 改 `src/pages/index.astro`：把「最近文章」整个 section（第 23–39 行的 `<section class="space-y-4">`，含其内的 `<h2 id="recent-posts">` 与 `<ul>`）改为仅在 `posts.length > 0` 时渲染。写法沿用 `src/pages/blog/[...id].astro` 的 `length > 0` 判断，不引入新模式。0 篇时首页只剩导航、简介与页脚
+- [X] T011 [P] [US2] 改 `src/pages/tags/index.astro` 第 30–32 行：把「共 {tags.length} 个标签」那一行改为仅在 `tags.length > 0` 时渲染。0 个标签时标签页只剩导航、返回链接与页脚
+- [X] T012 [US2] 改 `src/components/TagCloud.astro` 第 5 行：`const allPosts = await getCollection("blog");` 补上草稿过滤 `.filter(post => !post.data.draft)`，与 `src/pages/tags/index.astro` 第 8 行、`src/pages/tags/[...id].astro` 第 9 行对齐。**这是缺陷修复**：改之前，草稿独有的标签会出现在标签云里，而 `/tags/<该标签>` 路由并不生成 —— 生产构建下那个链接是 404，且标签页的「共 N 个标签」与实际显示的胶囊数对不上（research.md 决策 6）
+- [X] T013 [US2] 验证 US2：若 `src/content/blog/` 仍有文件，先按 T003 的做法临时移出（若 US3 已完成则直接构建），`pnpm build` 后确认 `dist/index.html` 不含「最近文章」、`dist/tags.html` 不含「共 0 个标签」、`dist/archives.html` 不含「篇文章」；再放一篇带唯一标签 `临时标签` 的 `draft: true` 文章构建，确认 `dist/tags.html` 不含「临时标签」；两次验证后恢复原状
 
 **Checkpoint**: 四个入口在 0 篇时表现正确；标签集合只来自发布文章
 
