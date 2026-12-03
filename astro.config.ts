@@ -31,18 +31,18 @@ export default defineConfig({
   site: "https://dengmingcong.github.io/",
 
   /*
-    URLs carry no trailing slash — `/blog/hello-world`, not
-    `/blog/hello-world/`. Astro Micro upstream writes its links this
+    URLs carry no trailing slash — `/blog/<slug>`, not
+    `/blog/<slug>/`. Astro Micro upstream writes its links this
     way, and the two are different URLs by RFC 3986 (the slashed form
     ends in an empty path segment), so one of them has to be picked and
     the other redirected away.
 
     `build.format: "file"` is what makes this work on GitHub Pages.
-    The default `"directory"` writes `blog/hello-world/index.html`,
-    and Pages serves that as `/blog/hello-world/` — it redirects the
+    The default `"directory"` writes `blog/<slug>/index.html`,
+    and Pages serves that as `/blog/<slug>/` — it redirects the
     extensionless form to the slashed one, which is the opposite of
     what we want. With `"file"` the page is written as
-    `blog/hello-world.html`, and Pages serves it at `/blog/hello-world`
+    `blog/<slug>.html`, and Pages serves it at `/blog/<slug>`
     directly, no redirect.
   */
   trailingSlash: "never",

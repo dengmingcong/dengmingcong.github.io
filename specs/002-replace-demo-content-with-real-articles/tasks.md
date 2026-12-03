@@ -115,11 +115,11 @@ plan.md「已知偏差」第 3 条）。「博客列表／归档／标签」三�
 6 个旧 URL 全部返回 404，且响应体是站点的 404 页（含「页面不存在」）而不是
 服务器默认错误页；仓库内（`CHANGELOG.md` 除外）搜不到任何演示 slug 的引用。
 
-- [ ] T014 [US3] 更新 `docs/content.md` 三处：① 「正文组件」一节（第 105–133 行）补上一个可运行的提示框示例（覆盖 `> [!NOTE]`、`> [!TIP]`、`> [!IMPORTANT]`、`> [!WARNING]`、`> [!CAUTION]` 五种标记的写法）与一个宽表格示例，并把该节开头「完整示例见 [正文组件示例：提示框与表格](https://dengmingcong.github.io/blog/body-components-example)」的链接改为指向本文节 —— 那篇文章将被删除，链接会 404（research.md 决策 5）；② 第 5 行的文件名示例由 `src/content/blog/hello-world.md` → `/blog/hello-world/` 改为 `src/content/blog/<slug>.md` → `/blog/<slug>`；③ 第 88 行「仓库里的 `draft-example` 就是用来验证这条过滤逻辑的」改为说明当前行为 —— 草稿在 `pnpm dev` 与 `pnpm build` 下都不显示（过滤逻辑写在各个列表页里，两条链路走同一套代码），并说明仓库里目前没有草稿文件
-- [ ] T015 [US3] 删除 6 个演示文章文件（`git rm`）：`src/content/blog/hello-world.md`、`src/content/blog/markdown-vs-mdx.md`、`src/content/blog/cjk-typography-test.md`、`src/content/blog/article-structure-guide.md`、`src/content/blog/body-components-example.md`、`src/content/blog/draft-example.md`。内容保留在 git 历史里，需要时用 `git show HEAD:src/content/blog/<slug>.md` 取回（FR-001 / SC-001）
-- [ ] T016 [P] [US3] 更新 `docs/fonts.md`：在字体体积表（第 45–55 行）下方加一行说明 —— 表中 4 个文章页面的测量对象是已删除的演示文章，数字仅作字体预算的历史参考，真实文章落地后需重测。表里的 URL 是纯文本不是链接，不需要改
-- [ ] T017 [P] [US3] 把源码注释里的演示 slug 换成通用写法（只改注释文字，不改行为）：`src/components/Head.astro` 第 87 行的 `/blog/hello-world.html`、`src/components/PageFind.astro` 第 119 行的 `/blog/hello-world`、`astro.config.ts` 第 34、41、45 行的三处 `/blog/hello-world` —— 全部改为 `/blog/<slug>`
-- [ ] T018 [US3] 验证 US3：`pnpm build` 后确认 `src/content/blog/` 为空、`dist/` 下无 `blog/` 目录、`dist/rss.xml` 无 `<item>`、Pagefind 索引里没有演示文章标题；`pnpm preview --port 4321` 后用 curl 确认 `/blog/hello-world`、`/blog/markdown-vs-mdx`、`/blog/cjk-typography-test`、`/blog/article-structure-guide`、`/blog/body-components-example`、`/blog/draft-example` 全部返回 404，且响应体含「页面不存在」（FR-014，无重定向）
+- [X] T014 [US3] 更新 `docs/content.md` 三处：① 「正文组件」一节（第 105–133 行）补上一个可运行的提示框示例（覆盖 `> [!NOTE]`、`> [!TIP]`、`> [!IMPORTANT]`、`> [!WARNING]`、`> [!CAUTION]` 五种标记的写法）与一个宽表格示例，并把该节开头「完整示例见 [正文组件示例：提示框与表格](https://dengmingcong.github.io/blog/body-components-example)」的链接改为指向本文节 —— 那篇文章将被删除，链接会 404（research.md 决策 5）；② 第 5 行的文件名示例由 `src/content/blog/hello-world.md` → `/blog/hello-world/` 改为 `src/content/blog/<slug>.md` → `/blog/<slug>`；③ 第 88 行「仓库里的 `draft-example` 就是用来验证这条过滤逻辑的」改为说明当前行为 —— 草稿在 `pnpm dev` 与 `pnpm build` 下都不显示（过滤逻辑写在各个列表页里，两条链路走同一套代码），并说明仓库里目前没有草稿文件
+- [X] T015 [US3] 删除 6 个演示文章文件（`git rm`）：`src/content/blog/hello-world.md`、`src/content/blog/markdown-vs-mdx.md`、`src/content/blog/cjk-typography-test.md`、`src/content/blog/article-structure-guide.md`、`src/content/blog/body-components-example.md`、`src/content/blog/draft-example.md`。内容保留在 git 历史里，需要时用 `git show HEAD:src/content/blog/<slug>.md` 取回（FR-001 / SC-001）
+- [X] T016 [P] [US3] 更新 `docs/fonts.md`：在字体体积表（第 45–55 行）下方加一行说明 —— 表中 4 个文章页面的测量对象是已删除的演示文章，数字仅作字体预算的历史参考，真实文章落地后需重测。表里的 URL 是纯文本不是链接，不需要改
+- [X] T017 [P] [US3] 把源码注释里的演示 slug 换成通用写法（只改注释文字，不改行为）：`src/components/Head.astro` 第 87 行的 `/blog/hello-world.html`、`src/components/PageFind.astro` 第 119 行的 `/blog/hello-world`、`astro.config.ts` 第 34、41、45 行的三处 `/blog/hello-world` —— 全部改为 `/blog/<slug>`
+- [X] T018 [US3] 验证 US3：`pnpm build` 后确认 `src/content/blog/` 为空、`dist/` 下无 `blog/` 目录、`dist/rss.xml` 无 `<item>`、Pagefind 索引里没有演示文章标题；`pnpm preview --port 4321` 后用 curl 确认 `/blog/hello-world`、`/blog/markdown-vs-mdx`、`/blog/cjk-typography-test`、`/blog/article-structure-guide`、`/blog/body-components-example`、`/blog/draft-example` 全部返回 404，且响应体含「页面不存在」（FR-014，无重定向）
 
 **Checkpoint**: 站内 0 篇演示文章，产物与旧链接都已核对
 
@@ -154,7 +154,7 @@ plan.md「已知偏差」第 3 条）。「博客列表／归档／标签」三�
 **Purpose**: 影响多个故事的整体门禁与收尾。
 
 - [ ] T026 [P] 跑 `pnpm lint` 与 `pnpm format:check`，确认无告警（章程「开发工作流」第 6 步的门禁）
-- [ ] T027 [P] 跑 `pnpm build` 并做一次全量产物核对：产物是 6 个 HTML 页面 + `rss.xml` + `robots.txt` + `sitemap-*.xml`，Pagefind 索引 6 页；按 `quickstart.md` 第四关跑两档措辞扫描 —— 精确档（`示例文章|正文组件示例|排版测试|测试文章|这篇是草稿|这里有什么|待补充|占位`）必须 0 命中，宽泛档（`示例|测试|占位|待补充|演示`）排除「自动化测试」等技术领域词后每条都需人工判读
+- [ ] T027 [P] 跑 `pnpm build` 并做一次全量产物核对：产物是 6 个 HTML 页面 + `rss.xml` + `robots.txt` + `sitemap-*.xml`，Pagefind 索引 6 页；按 `quickstart.md` 第四关跑两档措辞扫描 —— 精确档（`示例文章|正文组件示例|排版测试|测试文章|这篇是草稿|这里有什么|待补充|占位`）必须 0 命中，宽泛档用 `grep -rnoE ".{0,14}(示例|测试|占位|待补充|演示).{0,14}" dist/` 带上下文扫，每条命中都需人工判读是技术领域词还是违规
 - [ ] T028 按 `quickstart.md` 第九关做浅色与深色模式的目视检查：首页、博客列表、归档、标签、关于、404 六个页面 × 两种模式，确认 0 篇时没有异常留白或塌陷（章程「开发工作流」第 6 步：涉及用户可见改动的页面须在两种模式下均渲染正确）
 - [ ] T029 按逻辑分组提交本次改动（删除演示文章 / 文案改写 / 代码修复 / 文档同步），提交信息用中文 Conventional Commits，格式对齐既有提交。是否推送并合并到 `main`（会触发 GitHub Actions 部署）由作者单独决定 —— 本轮站点是 0 篇文章的状态
 

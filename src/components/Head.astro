@@ -84,7 +84,7 @@ interface Props {
   The canonical URL.
 
   `build.format: "file"` writes every page as `<path>.html`, so Astro's
-  URL carries the extension — `/blog/hello-world.html` — while the URL
+  URL carries the extension — `/blog/<slug>.html` — while the URL
   the site is actually served at does not. Canonical and social metadata
   have to name the URL a reader can visit, so the extension comes off
   here. `/index.html` is the site root.
