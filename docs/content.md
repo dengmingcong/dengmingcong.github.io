@@ -25,7 +25,7 @@ draft: false # true 则不进入生产构建
 cp src/content/blog/_template.md src/content/blog/<slug>.md
 ```
 
-模板只有五个 frontmatter 字段和一段空正文，**复制之后不需要删任何东西** ——
+模板只有四个 frontmatter 字段和一段空正文，**复制之后不需要删任何东西** ——
 把字段填上，正文直接写：
 
 ```yaml
@@ -33,13 +33,13 @@ title: "" # 文章标题
 description: "" # 一句话摘要
 date: 2026-12-03T00:00:00.000Z # 发布日期
 tags: [] # 标签数组
-draft: true # true 是草稿，dev 与 build 下都不显示
 ```
 
 - `date` **留空会变成 1970年1月1日** —— `z.coerce.date()` 把空值当成时间原点。
   模板里放了一个具体日期，照着改成自己的
-- `draft: true` 的文章在 `pnpm dev` 里**也看不到**（dev 与 build 走同一套过滤），
-  想边写边预览就改成 `false`
+- 模板里**没有 `draft` 字段** —— 复制出来的文章直接就是发布状态，`pnpm dev`
+  里立刻能看到。要把某篇文章暂时藏起来，在它的 frontmatter 里补一行
+  `draft: true`（见下面的「草稿」一节）
 - 提示框、表格、目录这些正文组件的写法不在模板里 —— 见本文后面的「正文组件」
   与「文章目录（TOC）」两节
 
@@ -127,6 +127,10 @@ Invalid input: expected string, received undefined
 
 过滤逻辑写在各个列表页里（`.filter(post => !post.data.draft)`），**dev 与 build
 走的是同一套代码** —— 所以 `pnpm dev` 下草稿同样看不到。
+
+`draft` 是可选字段：不写就等于 `draft: false`，文章直接发布。文章模板
+（`_template.md`）里没有这一行，复制出来的文章都是发布状态；要临时藏起
+一篇，在它的 frontmatter 里补 `draft: true` 即可。
 
 仓库里目前没有草稿文件。要验证这条过滤逻辑，临时在 `src/content/blog/` 下
 放一篇 `draft: true` 的文章，`pnpm build` 后确认 `dist/` 里没有它的页面、
