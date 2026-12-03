@@ -20,6 +20,11 @@ export const BLOG: Metadata = {
   DESCRIPTION: "接口自动化测试的实践与思考，以及用 AI 做自己的产品。",
 };
 
+export const NOT_FOUND: Metadata = {
+  TITLE: "404",
+  DESCRIPTION: "你访问的页面不存在，或者已经被移除。",
+};
+
 /*
   `NAME` is the machine key — it picks the icon in `SocialIcon` and the
   filter in `Footer`, so it stays English and stable. `LABEL` is what the
