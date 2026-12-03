@@ -159,7 +159,7 @@ plan.md「已知偏差」第 3 条）。「博客列表／归档／标签」三�
 用户故事，因此用 `[TPL]` 标记而不挂 `[Story]`。它只动内容集合的加载规则、
 `src/content/blog/` 下的一个文件与文档，不影响任何已有页面的渲染。
 
-- [X] T030 [TPL] 加文章模板：新建 `src/content/blog/_template.md` —— frontmatter 五个字段（`title` / `description` / `date` / `tags` / `draft`）各带一行说明，正文骨架含 `h2` / `h3` 目录提示、提示框、宽表格、代码块、列表、引用块与一份动笔前的自查清单；改 `src/content.config.ts` 的 `blog` 集合，把 glob 模式从 `"**/*.{md,mdx}"` 改成 `["**/*.{md,mdx}", "!**/_*"]` —— 否定规则让 `_` 开头的文件不进集合，模板借此隐身，同目录的私有笔记同理；删掉 `src/content/blog/.gitkeep`（目录里现在有真实文件，不再需要占位）；同步 `docs/content.md`（新增「文章模板」与「下划线开头的文件不进集合」两小节）与 `AGENTS.md`（项目结构与模板说明）
+- [X] T030 [TPL] 加文章模板：新建 `src/content/blog/_template.md` —— 只有五个 frontmatter 字段（`title` / `description` / `date` / `tags` / `draft`）和一段空正文，复制后**不需要删任何东西**，填上字段直接写（作者的明确要求：初版模板带了正文示例与自查清单，作者简化成纯骨架）。`date` 给的是具体日期而不是空值 —— `z.coerce.date()` 把空值当成时间原点，留空会静默变成 1970年1月1日。改 `src/content.config.ts` 的 `blog` 集合，把 glob 模式从 `"**/*.{md,mdx}"` 改成 `["**/*.{md,mdx}", "!**/_*"]` —— 否定规则让 `_` 开头的文件不进集合，模板借此隐身，同目录的私有笔记同理；删掉 `src/content/blog/.gitkeep`（目录里现在有真实文件，不再需要占位）；同步 `docs/content.md`（新增「文章模板」与「下划线开头的文件不进集合」两小节）与 `AGENTS.md`（项目结构与模板说明）
 - [X] T031 [TPL] 验证模板：`pnpm build` 后确认产物仍是 6 个页面、`dist/blog/` 不存在、订阅源 0 条、搜索索引里没有模板文字、页面可见文本里没有「模板」；对照实验 —— 临时放一篇正常文章 `zz-probe.md` 与一篇下划线文章 `_zz-probe.md`，确认正常文章照常生成页面并进订阅源与标签页，下划线文章三处都没有；验证完删掉两个探针并重建
 
 **Checkpoint**: 作者复制一个文件就能开始写新文章，模板不会出现在站点上

@@ -19,15 +19,29 @@ draft: false # true 则不进入生产构建
 
 ## 文章模板
 
-`src/content/blog/_template.md` 是文章模板 —— frontmatter 的每个字段、正文的
-结构骨架、提示框与表格的写法都在里面。写新文章从它复制：
+`src/content/blog/_template.md` 是文章模板 —— 复制它就能开始写：
 
 ```bash
 cp src/content/blog/_template.md src/content/blog/<slug>.md
 ```
 
-复制之后要改的：`title`、`description`、`date`、`tags`，以及正文。模板里的
-示例段落（提示框、表格、代码块、清单）用不上就删掉，只留自己的内容。
+模板只有五个 frontmatter 字段和一段空正文，**复制之后不需要删任何东西** ——
+把字段填上，正文直接写：
+
+```yaml
+title: "" # 文章标题
+description: "" # 一句话摘要
+date: 2026-12-03T00:00:00.000Z # 发布日期
+tags: [] # 标签数组
+draft: true # true 是草稿，dev 与 build 下都不显示
+```
+
+- `date` **留空会变成 1970年1月1日** —— `z.coerce.date()` 把空值当成时间原点。
+  模板里放了一个具体日期，照着改成自己的
+- `draft: true` 的文章在 `pnpm dev` 里**也看不到**（dev 与 build 走同一套过滤），
+  想边写边预览就改成 `false`
+- 提示框、表格、目录这些正文组件的写法不在模板里 —— 见本文后面的「正文组件」
+  与「文章目录（TOC）」两节
 
 ### 下划线开头的文件不进集合
 
