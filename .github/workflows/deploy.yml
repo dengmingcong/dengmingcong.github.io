@@ -21,6 +21,17 @@ jobs:
     steps:
       - name: Checkout your repository using git
         uses: actions/checkout@v7
+        with:
+          # The full history, not the default depth of one.
+          #
+          # The sitemap's `lastmod` comes from the commit that last
+          # touched each article. A shallow clone cannot answer that: git
+          # only knows the commits it fetched, so it would report the
+          # build commit for every article — a timestamp that changes on
+          # every deploy, which is the one thing `lastmod` must not be.
+          # Google treats consistently inaccurate dates as a reason to
+          # ignore the field entirely.
+          fetch-depth: 0
       - name: Install, build, and upload your site
         uses: withastro/action@v6
         env:

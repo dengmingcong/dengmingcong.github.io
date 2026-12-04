@@ -10,6 +10,7 @@ import {
   transformerNotationWordHighlight,
 } from "@shikijs/transformers";
 import { rehypeTableWrapper } from "./src/utils/rehypeTableWrapper";
+import { readPostMeta } from "./scripts/post-meta";
 
 /*
   The callout titles are Chinese — the plugin's built-in ones are English
@@ -26,6 +27,33 @@ const CALLOUT_TITLES = {
   warning: "警告",
   caution: "注意",
 };
+
+/*
+  Read the blog's frontmatter once, here at the top of the config.
+
+  Two build-time consumers need it, and neither of them is a page: the
+  sitemap's `serialize` hook, and the length check that warns about
+  titles and descriptions that are too long. Astro's Content Collections
+  API is not reachable from either — the config is evaluated before the
+  content loader is initialised — so `scripts/post-meta.ts` reads the
+  files off disk instead.
+
+  Reading once and handing the result to both keeps the two answers
+  identical, which is the point: the sitemap's `lastmod` and the
+  article's `dateModified` have to describe the same moment.
+*/
+const posts = readPostMeta();
+
+/*
+  The same map, keyed by post id, injected into the app.
+
+  The article pages need the modification date too — for the structured
+  data's `dateModified`. `vite.define` is how a value computed while the
+  config is read reaches the components that render.
+*/
+const lastModifiedById = Object.fromEntries(
+  posts.map(post => [post.id, post.lastModified])
+);
 
 export default defineConfig({
   site: "https://dengmingcong.github.io/",
@@ -51,6 +79,9 @@ export default defineConfig({
   integrations: [mdx(), sitemap()],
   vite: {
     plugins: [tailwindcss()],
+    define: {
+      __POST_LAST_MODIFIED__: JSON.stringify(lastModifiedById),
+    },
   },
   markdown: {
     /*
