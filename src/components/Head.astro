@@ -75,8 +75,8 @@ import "@fontsource/noto-sans-sc/500.css";
 import "@fontsource/noto-sans-sc/600.css";
 
 import type { ArticleMeta } from "@types";
-import { SITE, SOCIALS } from "@consts";
-import type { Person, WebSite, WithContext } from "schema-dts";
+import { OG_IMAGE, SITE, SOCIALS } from "@consts";
+import type { BlogPosting, Person, WebSite, WithContext } from "schema-dts";
 
 interface Props {
   title: string;
@@ -109,7 +109,7 @@ const canonicalURL = new URL(
   Astro.site
 );
 
-const { title, description, image = "/og-default.jpg" } = Astro.props;
+const { title, description, image = OG_IMAGE.PATH, article } = Astro.props;
 
 /*
   Structured data.
@@ -158,10 +158,13 @@ function toJsonLd(node: unknown): string {
   `SearchAction` to target). `schema-dts` accepts both — leaving them out is a
   decision, not a type constraint (research.md D1b).
 */
+const siteID = new URL("#website", Astro.site).href;
+const personID = new URL("#person", Astro.site).href;
+
 const website: WithContext<WebSite> = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  "@id": new URL("#website", Astro.site).href,
+  "@id": siteID,
   url: new URL("/", Astro.site).href,
   name: SITE.TITLE,
   description: SITE.DESCRIPTION,
@@ -178,7 +181,7 @@ const github = SOCIALS.find(social => social.NAME === "GitHub");
 const person: WithContext<Person> = {
   "@context": "https://schema.org",
   "@type": "Person",
-  "@id": new URL("#person", Astro.site).href,
+  "@id": personID,
   name: SITE.TITLE,
   url: new URL("/about", Astro.site).href,
   email: SITE.EMAIL,
@@ -186,6 +189,56 @@ const person: WithContext<Person> = {
 };
 
 const structuredData: unknown[] = [website, person];
+
+/*
+  The article node, on article pages only.
+
+  Everything in it has to match what the reader can see on the page: the
+  headline is the post's own title, the description is the very string the
+  `<meta name="description">` tag carries, and the dates are the ones the page
+  and the sitemap quote. A search engine that finds a structured description
+  differing from the visible one learns to distrust the whole block.
+
+  `author` and `isPartOf` are references rather than copies of the author and
+  site objects — the two nodes they name are on this page already.
+
+  `mainEntityOfPage` carries the page's own address, which is the same string
+  the canonical link and the sitemap entry use, so the four places cannot
+  drift apart.
+
+  `publisher` is deliberately absent: Google's article documentation has no
+  such property, and adding one would put a fictional Organization into the
+  knowledge graph.
+
+  The image's `width` and `height` are strings. schema.org types them as
+  `QuantitativeValue | Text`, so `schema-dts` rejects a number; Google's parser
+  accepts either, and the string keeps the type check honest.
+*/
+if (article) {
+  const blogPosting: WithContext<BlogPosting> = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": `${canonicalURL.href}#article`,
+    headline: article.headline,
+    description,
+    image: {
+      "@type": "ImageObject",
+      url: new URL(OG_IMAGE.PATH, Astro.site).href,
+      width: String(OG_IMAGE.WIDTH),
+      height: String(OG_IMAGE.HEIGHT),
+      caption: OG_IMAGE.ALT,
+    },
+    datePublished: article.publishedTime,
+    dateModified: article.modifiedTime,
+    author: { "@id": personID },
+    mainEntityOfPage: { "@id": canonicalURL.href },
+    inLanguage: SITE.LANGUAGE,
+    keywords: article.tags,
+    isPartOf: { "@id": siteID },
+  };
+
+  structuredData.push(blogPosting);
+}
 ---
 
 <!-- Global Metadata -->
