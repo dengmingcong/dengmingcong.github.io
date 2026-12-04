@@ -130,6 +130,9 @@ Google 见到 4xx 本来就不会收录，`noindex` 标签严格来说是冗余�
 | `BlogPosting` | `headline`、`description`、`image`（`ImageObject`，含 `url`/`width`/`height`/`caption`）、`datePublished`、`dateModified`、`author`、`mainEntityOfPage`、`inLanguage`、`keywords`、`isPartOf` | `{page}#article` |
 | `BreadcrumbList` | `itemListElement`（三级：首页 → 博客 → 文章） | — |
 
+**`dateModified` 的值**与站点地图的 `lastmod` **完全相同** —— 「发布日期与最后提交
+时间中较晚的一个」。两者同源，不允许出现分歧。
+
 **不输出**：`BlogPosting.publisher` —— Google 的文章文档里没有这个属性（它属于旧的
 AMP／`NewsArticle` 富媒体要求）。
 
@@ -157,10 +160,19 @@ AMP／`NewsArticle` 富媒体要求）。
 | 收录范围 | 全部可索引页面 |
 | 不收录 | 404 页、500 页、草稿文章、非 HTML 资源 |
 | `<loc>` 形状 | 站点绝对地址、**无尾斜杠**、无文件扩展名 |
-| `<lastmod>` | **只有文章记录有**，值为该文章的发布日期；静态页记录**不得**出现该字段 |
+| `<lastmod>` | **只有文章记录有**，值为「该文章的发布日期」与「该文件最后一次 git 提交时间」中较晚的一个；静态页记录**不得**出现该字段 |
 | `<changefreq>` / `<priority>` | **不输出**（Google 忽略这两个字段） |
 
 **索引文件** `dist/sitemap-index.xml` 列出 `sitemap-0.xml`。
+
+**`lastmod` 与结构化数据的 `dateModified` MUST 是同一个值**（research.md D11）。
+两者来自 `readPostMeta()` 的同一个 `lastModified` 字段 —— 一个搜索引擎若从页面与
+站点地图里读到两个不同的「最后修改时间」，会开始不信任这个字段。
+
+**前提**：`lastmod` 依赖 git 历史，因此 CI 必须完整克隆
+（`actions/checkout` 的 `fetch-depth: 0`）。浅克隆里 git 会把文件归到构建提交，
+那是一个每次部署都变的时间戳 —— 比不写还糟。`readPostMeta()` 会检测这种情况：
+若文章的提交落在浅克隆的边界上，退回发布日期并打印告警。
 
 ---
 

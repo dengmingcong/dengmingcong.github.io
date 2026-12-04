@@ -159,6 +159,9 @@ interface Props {
 frontmatter，构造「路径 → 发布日期」的映射，通过 `@astrojs/sitemap` 的 `serialize`
 回调只给文章 URL 挂 `<lastmod>`。
 
+> **D11 补充**：取数的方式不变，但日期的来源换成了「发布日期与最后提交时间中较晚的
+> 一个」。见 D11。
+
 **为什么不能直接用 `getCollection()`**：实测过，三种方式全部不通。
 
 | 尝试 | 结果 |
@@ -412,6 +415,10 @@ Chrome 也是系统自带。
 **决策（作者已确认）**：**不加字段**。`dateModified` 与 `datePublished` 取同一个值
 （发布日期）。
 
+> **D11 取代**：「不加 `updated` 字段」这个决定**不变** —— 内容集合的 schema 依然不动。
+> 变的是 `dateModified` 的**取值来源**：不再是发布日期，而是「发布日期与最后提交时间
+> 中较晚的一个」。见 D11。
+
 **理由**：
 
 - 站内目前只有 **1 篇发布文章**、0 篇草稿，且没有「改过之后」这个状态 —— 两个
@@ -427,6 +434,86 @@ Chrome 也是系统自带。
 
 **因此**：`src/content.config.ts` 的 schema **不动**（章程「附加约束」里内容集合
 需要确认，而确认的结果是不动）。
+
+---
+
+## D11 · 文章的「最后修改时间」改用 git 的最后提交时间 ★ 已确认
+
+**决策（作者已确认，取代 D3 里「lastmod 取发布日期」那一半）**：
+
+- `lastmod` 与 `dateModified` 都取 **「发布日期」与「该文件最后一次 git 提交时间」中
+  较晚的一个**。
+- CI 改成完整克隆（`actions/checkout` 的 `fetch-depth: 0`）。
+- 两者**同源**：都由 `scripts/post-meta.ts` 的 `readPostMeta()` 一次算出。
+
+**理由**：
+
+**① 这是业界标准做法，不是自创的。** 检索到的两个独立来源，方案完全一致：
+
+- *Aulvem 的博客*（2026-05）：「`astro.config.mjs` evaluates before the content loader
+  is initialised. The Content Collections API simply isn't available when the config is
+  being read.」—— 与我们的 D3 实测一致。他同样用正则读 frontmatter 建「路径 → 日期」
+  映射喂给 `serialize`。
+- *Komal Nakrani*（2026-11）：直接给出两个选项 —— 「Option 1: dates from frontmatter」与
+  「**Option 2: dates from Git history**」，用的正是
+  `execFileSync('git', ['log', '-1', '--format=%cI', '--', file])`。
+
+**② 「取发布日期」这个方案有实测数据证明是最差的一种。**
+*brandonlazovic.dev*（2026-10）量化了 92 篇改过的文章：「This site's build sets each
+article's lastmod from an 'updated' date if the article has one, and **from its publish
+date otherwise**」—— 结果 **91 篇的 lastmod 是过期的**，中位数落后 53.5 天。他自己的
+比对方法也是「counted the edits from the **git history of each article file**」。
+
+**③ Google 明确认可「静态页不带 lastmod」。** 站点地图构建指南：「You can use a
+`lastmod` element for all the pages in your sitemap, **or just the ones you're
+confident about**. For instance, some site software may not be able to easily tell the
+last modification date of the homepage or a category page because **it just aggregates
+the other pages on the site**. In these cases **it's fine to leave out `lastmod` for
+those pages**.」—— 我们的 `/archives`、`/tags`、`/blog` 正是这种聚合页。
+
+**④ 「同源」是业界的最佳实践。** 同一篇文章的页面上可见的更新日期、结构化数据与站点
+地图，「Drive them from one field, so they cannot disagree」—— 与作者在补充会话里的
+决定一致。
+
+**⑤ 另有一条业界做法我们不采纳**：*corecited* 提到的「内容指纹」—— 存内容的哈希，
+哈希变了才动日期。它需要持久化状态，静态站没有地方存。
+
+**代价与已知不精确**：
+
+- Google 说的是「last **significant** modification」—— 改个错别字也算「改了」。git 的
+  提交时间对无关紧要的改动**略微高报**。这比「永远停在发布日期」好得多：前者只是偶尔
+  激进，后者是永远不报。
+- 依赖 git 历史。CI 的浅克隆会让 git 把文件归到最新提交 —— 那正是「每次部署都变」的
+  时间戳。**因此 CI 必须完整克隆**，见下。
+
+**浅克隆这个坑（实测）**：
+
+`actions/checkout@v7` 不写 `fetch-depth` 时默认深度 1。实测同一篇文章：
+
+```
+完整克隆 → 2026-12-04T22:46:01+08:00   ✓ 真的（那个提交改的就是它）
+深度 1   → 2026-12-04T22:46:04+08:00   ✗ HEAD 提交的时间
+```
+
+浅克隆里没有历史，git 无法知道这个文件上次是在哪个提交改的，只能归到它唯一知道的
+那个提交。**这不是我们的问题，是这个领域的经典坑** —— Komal Nakrani 的文章里写着
+「Most CI systems clone with a depth of one commit, so **every file appears to have
+changed in the latest commit**. Fetch the full history in GitHub Actions:
+`fetch-depth: 0`」。
+
+**防御措施**（不只是改 CI）：`readPostMeta()` 会读 `.git/shallow` 里记录的边界提交，
+若某篇文章的提交正好落在边界上，说明历史被截断 —— 此时**退回发布日期**并打印告警。
+用边界提交做判断而不是「仓库是不是浅克隆」，是因为浅克隆的边界可能在很早以前
+（本地仓库就是这样），那时的文件时间是准的，不该误报。
+
+**评估过但未选**：
+
+| 备选 | 未选的原因 |
+|---|---|
+| 给内容集合加 `updated` 字段，靠作者记得填 | 有实测：92 篇改过的文章里 91 篇的 lastmod 过期。靠人记的东西一定会漏 |
+| 文件修改时间（mtime） | CI 里 mtime 是检出时间，每次部署都变 |
+| 内容指纹 | 需要持久化状态，静态站无处存放 |
+| 只改 sitemap，结构化数据保持发布日期 | 两个「最后修改时间」互相矛盾，违背业界最佳实践 |
 
 ---
 

@@ -102,7 +102,8 @@ research.md D3 记录了三种走不通的尝试与实测通过的第四条。�
 
 | 触及点 | 改法 | 依据 |
 |---|---|---|
-| `astro.config.ts`（公共构建配置） | ① `sitemap()` 加 `serialize`（只给文章 URL 挂 `lastmod`）与 `namespaces`（关掉四个空命名空间）；② 引入 `readPostMeta()` 的调用与新的检查集成 | FR-028（只有文章页带 lastmod）。框架本身不排除 404（本就会排除），不需额外过滤。`namespaces` 是官方文档推荐的 XML 瘦身 |
+| `astro.config.ts`（公共构建配置） | ① `sitemap()` 加 `serialize`（只给文章 URL 挂 `lastmod`）与 `namespaces`（关掉四个空命名空间）；② 引入 `readPostMeta()` 的调用与新的检查集成；③ 用 `vite.define` 把每篇文章的最后修改时间注入页面 | FR-028（只有文章页带 lastmod）。框架本身不排除 404（本就会排除），不需额外过滤。`namespaces` 是官方文档推荐的 XML 瘦身。`vite.define` 是「配置期算出的值」到达组件的唯一途径 —— 站点地图与文章页要读同一个 `lastmod` |
+| `.github/workflows/deploy.yml`（部署工作流） | `actions/checkout` 加 `fetch-depth: 0` | **必须**。默认的深度 1 浅克隆里，git 无法回答「这个文件上次什么时候被改的」—— 它会把文件归到构建提交，那是一个每次部署都变的时间戳（research.md D11）。这是这个领域的经典坑，两份业界资料都提到了它 |
 | `src/components/Head.astro`（全站 meta 出口） | 补 `og:site_name` / `og:locale` / `og:image:alt` / `og:image:type` / `og:image:width` / `og:image:height` / `article:*` / `meta name="author"` / `robots` / `rel="sitemap"` / `rel="alternate"`（RSS）；`twitter:*` 从 `property` 改为 `name`；新增四份结构化数据（每类型一个 `<script>`）；**404 页不输出 canonical** | FR-005 ~ FR-025 的绝大部分落点。`Head.astro` 已是 meta 出口，改它而不是拆新组件 |
 | `src/layouts/Layout.astro` | 透传 `article` / `noindex`；新增 `documentTitle`（首页用它输出「邓明聪 · 个人博客」） | FR-003 / FR-008 ~ FR-010 / FR-031 |
 | `src/pages/index.astro`（固定页路由） | 传 `documentTitle` | FR-003 |
@@ -137,7 +138,7 @@ research.md D3 记录了三种走不通的尝试与实测通过的第四条。�
 
 | # | 规格要求 | 实际情况 | 原因 |
 |---|---|---|---|
-| 1 | FR-016：文章信息含「最后修改时间」 | `dateModified` 与 `datePublished` 取同一个值（发布日期） | 内容集合没有「最后修改时间」这个数据源。加 `updated` 字段要动内容集合 schema —— 作者确认不加（research.md D10）。未改过的文章不受影响；改过的文章该值偏旧 |
+| 1 | FR-021：文章信息含「最后修改时间」 | ~~`dateModified` 与 `datePublished` 取同一个值~~ → **已解决**：改为「发布日期与最后提交时间中较晚的一个」，与站点地图的 `lastmod` 同源 | 内容集合没有「最后修改时间」这个数据源，加 `updated` 字段要动 schema（作者确认不加，research.md D10）。改用 git 的最后提交时间解决 —— 业界标准做法，且有一篇实测文章证明「回落到发布日期」这个方案会让 92 篇改过的文章里 91 篇的 lastmod 过期（research.md D11） |
 | 2 | SC-002：每篇文章在搜索结果中显示作者、日期、摘要 | 本地无法验证 | 取决于搜索引擎是否采纳结构化数据。本地只能验证「结构化数据正确且无错」，不能验证搜索结果的呈现。校验方式：Google 富媒体搜索结果测试 / Schema.org 校验器 |
 
 **门禁结果**：无违反项（偏差已显式记录并取得作者确认）。Phase 1 设计完成后需重新检查。
@@ -214,13 +215,17 @@ src/
 
 scripts/
 ├── post-meta.ts                # ★ 新增：读 frontmatter，产出 PostMeta[]
-│                               #   （title / description / date / 路径），供 sitemap 与检查共用
+│                               #   （title / description / date / draft / lastModified），
+│                               #   供 sitemap、长度检查与页面共用
 ├── seo-checks.ts               # ★ 新增：Astro 集成，构建期对标题与摘要越界告警
 └── og-image.html               # ★ 新增：分享图的 HTML 源（无头 Chrome 渲染用）
 
 astro.config.ts                 # ★ 改：sitemap 加 serialize + namespaces；
-│                               #   引入 readPostMeta() 与 seoChecks() 集成
+│                               #   引入 readPostMeta() 与 seoChecks() 集成；
+│                               #   vite.define 注入每篇文章的最后修改时间
 package.json                    # ★ 改：新增 schema-dts（devDependency）
+.github/workflows/deploy.yml    # ★ 改：actions/checkout 加 fetch-depth: 0
+                                #   （浅克隆拿不到真实的最后修改时间）
 
 public/
 └── og-default.jpg              # ★ 替换：1200×630 的新图（原 5472×3072 / 1.4 MB）

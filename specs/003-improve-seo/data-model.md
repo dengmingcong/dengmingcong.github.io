@@ -83,8 +83,9 @@
 
 | 消费方 | 用到哪几个字段 |
 |---|---|
-| `sitemap({ serialize })` | `path`、`date` |
+| `sitemap({ serialize })` | `id`、`path`、`lastModified` |
 | `seo-checks` 集成（长度告警） | `id`、`title`、`description` |
+| 注入页面的 `__POST_LAST_MODIFIED__` | `id`、`lastModified` |
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
@@ -93,34 +94,47 @@
 | `title` | `string` | 原样取出，未做任何加工 |
 | `description` | `string` | 原样取出，未做任何加工 |
 | `date` | `Date` | frontmatter 的 `date`；无法解析的条目被跳过 |
+| `draft` | `boolean` | frontmatter 的 `draft`，为真则不发布 |
+| `lastModified` | `string` | ISO 8601。**发布日期与该文件最后一次 git 提交时间中较晚的一个**（research.md D11） |
 
 **读取规则**（与内容集合的 glob 规则对齐）：
 
 - 范围：`src/content/blog/**/*.{md,mdx}`
 - 排除：文件名以 `_` 开头的（`_template.md`）
-- frontmatter：`---` 包裹的第一段；只取 `title` / `description` / `date` 三个标量字段
+- frontmatter：`---` 包裹的第一段；只取 `title` / `description` / `date` / `draft`
+  四个标量字段
 - 日期容错：值两侧的引号会被剥掉；`2026-12-03` 与 `2026-12-03T00:00:00.000Z` 两种
   写法都能解析；解析失败则跳过该条目（**降级而非报错** —— 少一个 `lastmod`，
   不影响构建）
+- 草稿**会被读到**，但带 `draft: true` 标记 —— 站点地图不收草稿，长度检查要收
+  （FR-033 说「在文章被收录或发布前检查」，草稿正是发布前）
 
 > **不引入 YAML 依赖。** 本仓库在 pnpm 严格隔离下取不到 `yaml` / `js-yaml`
-> （实测 `require.resolve` 失败），frontmatter 里这三个字段都是标量，用定向提取
+> （实测 `require.resolve` 失败），frontmatter 里这几个字段都是标量，用定向提取
 > 足够。
+
+> **`lastModified` 的 git 时间有前提。** 浅克隆里 git 无法回答「这个文件上次什么时候
+> 被改的」—— 它会把文件归到它唯一知道的那个提交，也就是构建提交。`readPostMeta()`
+> 会读 `.git/shallow` 里记录的边界提交做判断：若某篇文章的提交正好落在边界上，
+> 就退回发布日期并打印告警。CI 侧靠 `actions/checkout` 的 `fetch-depth: 0` 根治。
 
 ### 2.2 `ArticleMeta` —— 从页面传给 `Head.astro` 的形状
 
 ```ts
 type ArticleMeta = {
   headline: string;        // 文章原标题（不含「| 站点名」后缀）
-  publishedTime: string;   // ISO 8601
-  modifiedTime: string;    // ISO 8601
+  publishedTime: string;   // ISO 8601，文章的发布日期
+  modifiedTime: string;    // ISO 8601，最后修改时间
   tags?: string[];
 };
 ```
 
-**`modifiedTime` 的取值**：`publishedTime` 的同一个值（研究决策 D10，作者已确认
-不加 `updated` 字段）。字段仍然输出 —— 搜索引擎读的是「最后修改时间」这个语义位，
-而不是两个值是否相等。
+**`modifiedTime` 的取值**：由 `__POST_LAST_MODIFIED__[post.id]` 给出 —— 即
+「发布日期与最后提交时间中较晚的一个」，与站点地图的 `lastmod` **同一个值**
+（research.md D11）。取不到时退回 `publishedTime`。
+
+**两者必须同源**：同一个搜索引擎若从页面的结构化数据与站点地图里读到两个不同的
+「最后修改时间」，会开始不信任这个字段。
 
 ### 2.3 `ArticleMeta` 的产生方式
 
@@ -134,8 +148,14 @@ type ArticleMeta = {
            │                                    └─→ BlogPosting / BreadcrumbList
            │
            └─→ import.meta.glob ─→ PostMeta[] ─┬─→ sitemap.serialize() → lastmod
-                                               └─→ seo-checks 集成 → 长度告警
+                             │                 ├─→ seo-checks 集成 → 长度告警
+                             │                 └─→ vite.define ─→ 文章页的 dateModified
+                             │
+                             └─→ git log → 最后提交时间
 ```
+
+**两处消费同一个 `lastModified`**：站点地图的 `lastmod` 与结构化数据的 `dateModified`
+读的是同一个值，不会打架。
 
 ---
 
