@@ -152,6 +152,7 @@ research.md D3 记录了三种走不通的尝试与实测通过的第四条。�
 | 1 | 分享卡片上的图写着「dengmingcong · 技术笔记」 | spec 002 把全站文案换成真实身份时，漏掉了这张图 —— 图里的字是**烧进位图**的，不在任何可检索的文本里，所以全文检索找不到 | `grep -rn 技术笔记 src/ public/` 命中 **0** 处；只有 `public/og-default.jpg` 的画面上有 | 换新图（FR-016 ~ FR-020） |
 | 2 | 站点地图的 `<urlset>` 挂着 `news` / `xhtml` / `image` / `video` 四个命名空间 | `@astrojs/sitemap` 默认全开，而本站没有新闻、没有多语言、没有图片页、没有视频 | `dist/sitemap-0.xml` 的根元素上有四个 `xmlns` | 用 `namespaces` 选项逐个关掉 |
 | 3 | 404 页输出 `<link rel="canonical" href="…/404">` | `Head.astro` 给每个页面都输出 canonical，包括 404 —— 而 `/404` 这个地址**并不存在** | 构建产物 `dist/404.html` 里有该标签 | 404 页抑制 canonical（research.md D6b） |
+| 4 | `pnpm format:check` 失败（`src/content/blog/stoma.md`） | spec 002 写文章时在 `> [!NOTE]` 前多敲了一个空行。Markdown 会折叠连续空行，所以**渲染出来完全一样**，只有 Prettier 看得出来 | `npx prettier --check src/content/blog/stoma.md` 报 warn；把改动 stash 掉后同样失败 —— 是既有问题，与本轮无关。CI 不跑 `format:check`（只跑 `pnpm build`），所以一直没被发现 | 删掉那个空行。渲染产物逐字不变（已实测） |
 
 ### Phase 1 后复核（设计完成后）
 
