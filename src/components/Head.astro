@@ -75,6 +75,8 @@ import "@fontsource/noto-sans-sc/500.css";
 import "@fontsource/noto-sans-sc/600.css";
 
 import type { ArticleMeta } from "@types";
+import { SITE, SOCIALS } from "@consts";
+import type { Person, WebSite, WithContext } from "schema-dts";
 
 interface Props {
   title: string;
@@ -129,17 +131,61 @@ const { title, description, image = "/og-default.jpg" } = Astro.props;
   any attribute other than `src`, and `type="application/ld+json"` already
   qualifies.
 
-  The list is empty on purpose. Each node is added by the task that owns it
-  (`WebSite` / `Person` / `BlogPosting` / `BreadcrumbList`), and every node is
-  typed where it is built — `WithContext<...>` from `schema-dts`. The list
-  itself stays untyped: `schema-dts` types `Person` as a union that includes a
-  bare string, which an `object[]` would reject.
+  The list holds one entry per top-level type. Every node is typed where it is
+  built — `WithContext<...>` from `schema-dts`, which makes a misspelled field
+  name or a missing `@context` a type error rather than something a crawler
+  discovers. The list itself stays untyped: `schema-dts` types `Person` as a
+  union that includes a bare string, which an `object[]` would reject.
 */
 function toJsonLd(node: unknown): string {
   return JSON.stringify(node).replace(/</g, "\\u003c");
 }
 
-const structuredData: unknown[] = [];
+/*
+  The two nodes every page carries: the site itself and its author.
+
+  Both are addressed by `@id`, so the article nodes can point at them
+  (`author: { "@id": … }`, `isPartOf: { "@id": … }`) instead of repeating the
+  author object in every article — the arrangement Google's profile-page
+  documentation uses. A reference only resolves when the node it names is on
+  the same page, which is why these two are emitted everywhere and not just on
+  `/about`.
+
+  The field sets are Google's current recommendations, not everything
+  schema.org allows. `publisher` is left out (it is not in Google's site-name
+  table) and so is `potentialAction` (the sitelinks search box was retired
+  globally on 2024-11-21, and this site has no search results page for a
+  `SearchAction` to target). `schema-dts` accepts both — leaving them out is a
+  decision, not a type constraint (research.md D1b).
+*/
+const website: WithContext<WebSite> = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": new URL("#website", Astro.site).href,
+  url: new URL("/", Astro.site).href,
+  name: SITE.TITLE,
+  description: SITE.DESCRIPTION,
+  inLanguage: SITE.LANGUAGE,
+};
+
+/*
+  `sameAs` carries the author's own GitHub profile and nothing else: no
+  `?tab=repositories` variants (redundant) and no repository URLs (a repository
+  is not a profile page for the same person).
+*/
+const github = SOCIALS.find(social => social.NAME === "GitHub");
+
+const person: WithContext<Person> = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "@id": new URL("#person", Astro.site).href,
+  name: SITE.TITLE,
+  url: new URL("/about", Astro.site).href,
+  email: SITE.EMAIL,
+  sameAs: github?.HREF,
+};
+
+const structuredData: unknown[] = [website, person];
 ---
 
 <!-- Global Metadata -->
