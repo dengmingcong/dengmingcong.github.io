@@ -64,6 +64,30 @@
 
 **已定案**：`schema-dts` 装成 **devDependency**（它只在类型检查期起作用，不进产物）。
 
+**API 细节（实测）**：包内**没有** `WithMeta<T>` —— 正确的写法是
+`WithContext<T>`（`export type WithContext<T extends JsonLdObject | string> = T & { "@context": "https://schema.org" }`），
+外加直接导出顶层类型 `WebSite` / `Person` / `BlogPosting` / `BreadcrumbList`。
+`WithContext<T>` 的好处是**强制要求 `@context`**，漏了会被 `astro check` 挡住。
+
+实测能抓住的错误：
+
+| 写错的地方 | `tsc` 的报错 |
+|---|---|
+| `desciption`（拼错） | `TS2561: Object literal may only specify known properties... Did you mean to write 'description'?` |
+| `"@type": "Artical"` | `TS2322: Type '"Artical"' is not assignable to type '"BlogPosting" \| "LiveBlogPosting"'` |
+| `datePublished: 20261204`（数字） | `TS2322: Type 'number' is not assignable to type 'SchemaValue<string, "datePublished">'` |
+| 漏 `@context` | `TS2322: Property '"@context"' is missing` |
+
+**一个需要注意的坑**：`image` 的 `width` / `height` **必须写成字符串**（`"1200"` / `"630"`）。
+schema.org 把这两个属性定义为 `QuantitativeValue | Text`，所以 `schema-dts` 会拒绝数字
+（`TS2322: Type 'number' is not assignable to type 'SchemaValue<string \| IdReference \| QuantitativeValue, "width">'`）。
+Google 的示例文档里写的是裸数字 `1200`，但它的解析器两种都认 —— 用字符串能让类型检查通过，
+又不改变搜索引擎读到的值。
+
+**它的局限**：`schema-dts` 保证的是 **schema.org 词表的有效性**，不是 **Google 推荐字段集**。
+它**允许** `publisher`（那是 schema.org 里合法的属性），也允许 `potentialAction` —— 这两个
+不输出，靠的是 D1b 的裁剪决定，不是类型约束。别把类型检查当成「Google 会满意」的保证。
+
 ### D1b · 字段集按 Google 当前的推荐表裁剪
 
 **决策**：四个类型的字段按 Google 现行文档的「推荐属性」表来定，**不硬塞 Google
