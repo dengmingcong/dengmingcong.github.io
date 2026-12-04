@@ -17,7 +17,7 @@ const { title, description, active } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang={SITE.LANGUAGE}>
   <head>
     <Head title={`${title} | ${SITE.TITLE}`} description={description} />
     <Analytics />
