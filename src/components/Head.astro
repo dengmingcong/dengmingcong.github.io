@@ -74,10 +74,23 @@ import "@fontsource/noto-sans-sc/400.css";
 import "@fontsource/noto-sans-sc/500.css";
 import "@fontsource/noto-sans-sc/600.css";
 
+import type { ArticleMeta } from "@types";
+
 interface Props {
   title: string;
   description: string;
   image?: string;
+  /*
+    The article metadata, on article pages. Its presence is what tells
+    the rest of this component that the page is an article.
+
+    Both this and `noindex` are accepted here and consumed further down
+    as each user story lands — the plumbing goes in first, the content
+    after, so that every story starts from a `<head>` that renders
+    exactly as it did before.
+  */
+  article?: ArticleMeta;
+  noindex?: boolean;
 }
 
 /*

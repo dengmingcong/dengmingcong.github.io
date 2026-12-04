@@ -5,21 +5,38 @@ import Footer from "@components/Footer.astro";
 import Pagefind from "@components/PageFind.astro";
 import Analytics from "@components/Analytics.astro";
 import { SITE } from "@consts";
+import type { ArticleMeta } from "@types";
 
 type Props = {
   title: string;
   description: string;
   /** Which navigation entry is the current one. */
   active?: "home" | "blog" | "tags" | "about" | "archive";
+  /**
+   * The complete `<title>`, when the page's title should not take the
+   * "页面标题 | 站点名" shape. The homepage uses it for
+   * 「邓明聪 · 个人博客」 — 「首页 | 邓明聪」 says nothing.
+   */
+  documentTitle?: string;
+  /** Present on article pages — see `ArticleMeta`. */
+  article?: ArticleMeta;
+  /** Ask crawlers not to index the page. */
+  noindex?: boolean;
 };
 
-const { title, description, active } = Astro.props;
+const { title, description, active, documentTitle, article, noindex } =
+  Astro.props;
 ---
 
 <!doctype html>
 <html lang={SITE.LANGUAGE}>
   <head>
-    <Head title={`${title} | ${SITE.TITLE}`} description={description} />
+    <Head
+      title={documentTitle ?? `${title} | ${SITE.TITLE}`}
+      description={description}
+      article={article}
+      noindex={noindex}
+    />
     <Analytics />
   </head>
   <body>

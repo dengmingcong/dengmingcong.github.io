@@ -24,6 +24,28 @@ export type Metadata = {
 };
 
 /**
+ * The article metadata an article page hands down to `Head`.
+ *
+ * Its presence is what marks a page as an article. With it, `og:type`
+ * becomes `article`, the `article:*` tags appear, and the `BlogPosting`
+ * and `BreadcrumbList` structured data is emitted.
+ */
+export type ArticleMeta = {
+  /** The article's own title — without the " | 站点名" suffix. */
+  headline: string;
+  /** The publish date, ISO 8601. */
+  publishedTime: string;
+  /**
+   * When the article last changed, ISO 8601.
+   *
+   * The same value the sitemap's `lastmod` carries, so the page and the
+   * sitemap cannot disagree about when the content changed.
+   */
+  modifiedTime: string;
+  tags?: string[];
+};
+
+/**
  * 全站共用的分享卡片配图。
  *
  * 它只被社交平台的爬虫拉取 —— 页面里只有 `og:image` 指向它，
