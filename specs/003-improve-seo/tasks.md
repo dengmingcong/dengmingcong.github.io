@@ -6,9 +6,22 @@ description: "提升站点 SEO 友好度 —— 任务清单"
 
 **Input**: `specs/003-improve-seo/` 下的设计文档（spec.md、plan.md、research.md、data-model.md、contracts/seo-contract.md、quickstart.md）
 
-**分支**: `003-improve-seo` · **日期**: 2026-12-04
+**分支**: `feature/003-improve-seo` · **日期**: 2026-12-04
 
-**格式**: `- [ ] [ID] [P?] [Story?] 描述（含文件路径）`
+**进度**: **1 / 26 完成** —— 下一个是 **T002**（Phase 1 Setup 的第二项）
+
+| 阶段 | 状态 | 任务 |
+|---|---|---|
+| Phase 1 Setup | 🔶 进行中 | T001 ✓ · T002 |
+| Phase 2 Foundational | ⬜ 未开始 | T003 · T004 |
+| Phase 3 US1 结构化数据（P1）🎯 MVP | ⬜ 未开始 | T005 · T006 · T007 · T008 |
+| Phase 4 US2 分享卡片（P1） | ⬜ 未开始 | T009 · T010 · T011 · T012 · T013 · T014 |
+| Phase 5 US3 面包屑（P2） | ⬜ 未开始 | T015 · T016 |
+| Phase 6 US4 索引清单（P2） | ⬜ 未开始 | T017 · T018 · T019 · T020 |
+| Phase 7 US5 标题摘要约束（P2） | ⬜ 未开始 | T021 · T022 · T023 |
+| Phase 8 Polish | ⬜ 未开始 | T024 · T025 · T026 |
+
+**格式**: `- [ ] [ID] [P?] [Story?] 描述（含文件路径）`（完成的任务勾成 `- [x]`）
 
 - **[P]**: 可与同阶段其它任务并行（文件不同、无依赖）
 - **[Story]**: 所属用户故事（US1 ~ US5）。Setup / Foundational / Polish 阶段**不带**故事标签
@@ -24,7 +37,7 @@ description: "提升站点 SEO 友好度 —— 任务清单"
 
 **目的**: 准备好本轮要用到的依赖与公共文案常量。
 
-- [ ] T001 [P] 在 `package.json` 的 `devDependencies` 中加入 `schema-dts@2.1.0`（执行 `pnpm add -D schema-dts@2.1.0`）；确认 `pnpm-lock.yaml` 同步更新且 `dependencies` 不变 —— 它是纯类型包（运行时零代码），只用于给结构化数据对象做字段名类型保障。验证：`node -e "console.log(require('./node_modules/schema-dts/package.json').version)"` 输出 `2.1.0`
+- [x] T001 [P] 在 `package.json` 的 `devDependencies` 中加入 `schema-dts@2.1.0`（执行 `pnpm add -D schema-dts@2.1.0`）；确认 `pnpm-lock.yaml` 同步更新且 `dependencies` 不变 —— 它是纯类型包（运行时零代码），只用于给结构化数据对象做字段名类型保障。验证：`node -e "console.log(require('./node_modules/schema-dts/package.json').version)"` 输出 `2.1.0`
 - [ ] T002 [P] 在 `src/consts.ts` 与 `src/types.ts` 中新增本轮共享常量：① 分享图常量（路径 `/og-default.jpg`、宽 `1200`、高 `630`、替代文字取 `SITE.DESCRIPTION` 的值 —— FR-019 要求它与站点对自身的描述一致）；② 站点语言 `zh-CN`（供 `inLanguage` 使用，`og:locale` 另按 Open Graph 协议写成 `zh_CN`）；③ 首页文档标题「邓明聪 · 个人博客」。新增界面文案一律写入 `src/consts.ts`（章程「附加约束」要求），类型定义放在 `src/types.ts`。验证：`pnpm check` 0 errors，且 `pnpm build` 的产物与改动前逐字一致
 
 ---

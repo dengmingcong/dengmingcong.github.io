@@ -1,6 +1,6 @@
 # Implementation Plan: 提升站点 SEO 友好度
 
-**Branch**: `003-improve-seo` | **Date**: 2026-12-04 | **Spec**: [spec.md](./spec.md)
+**Branch**: `feature/003-improve-seo` | **Date**: 2026-12-04 | **Spec**: [spec.md](./spec.md)
 
 **Input**: Feature specification from `specs/003-improve-seo/spec.md`
 

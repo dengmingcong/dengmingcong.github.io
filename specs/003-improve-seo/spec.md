@@ -1,6 +1,6 @@
 # Feature Specification: 提升站点 SEO 友好度
 
-**Feature Branch**: `003-improve-seo`
+**Feature Branch**: `feature/003-improve-seo`
 
 **Created**: 2026-12-04
 
