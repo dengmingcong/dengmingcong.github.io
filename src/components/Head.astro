@@ -112,6 +112,47 @@ const canonicalURL = new URL(
 const { title, description, image = OG_IMAGE.PATH, article } = Astro.props;
 
 /*
+  The card image, absolute. Social platforms fetch it on their own, from
+  wherever the page is shared — a relative path would mean nothing to them.
+
+  The author's own page, absolute too: `article:author` points at it, and so
+  does the `Person` node.
+*/
+const imageURL = new URL(image, canonicalURL).href;
+const authorURL = new URL("/about", Astro.site).href;
+
+/*
+  The social card.
+
+  `og:type` is what tells a platform whether it is sharing a page or an
+  article; a hardcoded "website" makes every article look like a landing page
+  in the card.
+
+  The image tags describe the site's one default card, so they are the same
+  on every page. The width and height let a platform lay the card out before
+  it has fetched the image, and the alt text is what a reader who cannot see
+  the image gets instead.
+
+  The Twitter tags use `name`, not `property`. X's own documentation asks for
+  `name`; Facebook's Open Graph asks for `property`. The two spellings are
+  not interchangeable, and X's parser ignores `property` — which is how the
+  image's alt text used to go missing. `twitter:site` and `twitter:creator`
+  are left out on purpose: they name accounts, and this site has no X
+  account.
+
+  The article tags say what kind of thing this page is, so they belong on
+  article pages only. Their two dates are the same ones the structured data
+  quotes.
+
+  A note on where these comments live: an HTML comment in a template reaches
+  the built page. A comment that spells out tag names — the article tags, the
+  two Twitter account tags — would then appear in the page's own text, where
+  a checker looking for "is this an article page" would find it on pages that
+  are not articles. The reasoning therefore lives up here, in the frontmatter,
+  where it is not rendered.
+*/
+
+/*
   Structured data.
 
   One `<script type="application/ld+json">` per top-level type, not a single
@@ -183,7 +224,7 @@ const person: WithContext<Person> = {
   "@type": "Person",
   "@id": personID,
   name: SITE.TITLE,
-  url: new URL("/about", Astro.site).href,
+  url: authorURL,
   email: SITE.EMAIL,
   sameAs: github?.HREF,
 };
@@ -257,18 +298,40 @@ if (article) {
 <meta name="description" content={description} />
 
 <!-- Open Graph / Facebook -->
-<meta property="og:type" content="website" />
+<meta property="og:type" content={article ? "article" : "website"} />
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={new URL(image, canonicalURL)} />
+<meta property="og:image" content={imageURL} />
+<meta property="og:image:alt" content={OG_IMAGE.ALT} />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:secure_url" content={imageURL} />
+<meta property="og:image:width" content={String(OG_IMAGE.WIDTH)} />
+<meta property="og:image:height" content={String(OG_IMAGE.HEIGHT)} />
+<meta property="og:site_name" content={SITE.TITLE} />
+<meta property="og:locale" content={SITE.LANGUAGE.replace("-", "_")} />
 
 <!-- Twitter -->
-<meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={canonicalURL} />
-<meta property="twitter:title" content={title} />
-<meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={new URL(image, canonicalURL)} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={canonicalURL} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageURL} />
+<meta name="twitter:image:alt" content={OG_IMAGE.ALT} />
+
+<!-- Article -->
+{
+  article && (
+    <>
+      <meta property="article:published_time" content={article.publishedTime} />
+      <meta property="article:modified_time" content={article.modifiedTime} />
+      <meta property="article:author" content={authorURL} />
+      {article.tags?.map(tag => (
+        <meta property="article:tag" content={tag} />
+      ))}
+    </>
+  )
+}
 
 {
   structuredData.map(node => (

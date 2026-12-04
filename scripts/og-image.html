@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>分享卡片配图</title>
+    <style>
+      /*
+        The site's one default card image, rendered once by headless Chrome
+        into `public/og-default.jpg`.
+
+        The fonts are the site's own, loaded straight out of `node_modules`
+        over `file://` — no network, and the Chinese glyphs are exactly the
+        ones the site itself uses, so a character cannot come out wrong. The
+        paths are relative to this file, which sits in `scripts/` one level
+        below the repository root.
+
+        The colours are the site's own: the deep blue of the favicon's dark
+        mode, its teal strokes, and one step of the accent scale for the
+        quieter marks. Nothing here is a new colour.
+      */
+      @font-face {
+        font-family: "Noto Sans SC";
+        src: url("../node_modules/@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-600-normal.woff2")
+          format("woff2");
+        font-weight: 600;
+        font-display: block;
+      }
+
+      @font-face {
+        font-family: "Inter";
+        src: url("../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
+          format("woff2");
+        font-weight: 100 900;
+        font-display: block;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: #0f172a;
+        font-family: "Inter", "Noto Sans SC", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: geometricPrecision;
+      }
+
+      .card {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /*
+        The mark: the favicon's rounded square, with the letter knocked out
+        of it in the background colour. The favicon draws the "d" as two
+        slanted strokes; here the word is set in the site's own Latin face,
+        so it reads the same way the site's headings do.
+      */
+      .mark {
+        width: 132px;
+        height: 132px;
+        border-radius: 33px;
+        background: #2dd4bf;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .mark span {
+        font-family: "Inter", sans-serif;
+        font-weight: 700;
+        font-size: 92px;
+        line-height: 1;
+        color: #0f172a;
+        /* A "d" has no descender, so it sits high in the box. */
+        transform: translateY(7px);
+      }
+
+      .rule {
+        width: 76px;
+        height: 2px;
+        margin: 42px 0 30px;
+        background: #5eead4;
+      }
+
+      h1 {
+        font-family: "Noto Sans SC", "Inter", sans-serif;
+        font-weight: 600;
+        font-size: 58px;
+        line-height: 1.2;
+        letter-spacing: 0.01em;
+        color: #f8fafc;
+      }
+
+      p {
+        margin-top: 22px;
+        font-family: "Noto Sans SC", "Inter", sans-serif;
+        font-weight: 600;
+        font-size: 25px;
+        line-height: 1.4;
+        letter-spacing: 0.06em;
+        color: #87bbb7;
+      }
+
+      /*
+        The decoration: a dot grid in one corner and the favicon's slanted
+        strokes in the other. Both sit well away from the text, so they read
+        as texture rather than as content — a card is often cropped.
+
+        The strokes are the favicon's own mark: two near-vertical lines
+        leaning the same way, which is what the little "d" in the favicon
+        is made of.
+      */
+      .dots {
+        position: absolute;
+        left: 58px;
+        bottom: 56px;
+        width: 186px;
+        height: 124px;
+        background-image: radial-gradient(
+          circle,
+          #87bbb7 1.7px,
+          transparent 1.8px
+        );
+        background-size: 23px 23px;
+        opacity: 0.5;
+      }
+
+      .strokes {
+        position: absolute;
+        right: 66px;
+        top: 62px;
+        width: 168px;
+        height: 168px;
+      }
+
+      .strokes i {
+        position: absolute;
+        display: block;
+        width: 4px;
+        height: 72px;
+        border-radius: 2px;
+        background: #5eead4;
+        transform: rotate(-14deg);
+      }
+
+      .strokes i:first-child {
+        top: 34px;
+        left: 58px;
+      }
+
+      .strokes i:last-child {
+        top: 56px;
+        left: 82px;
+        opacity: 0.55;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="dots"></div>
+      <div class="strokes"><i></i><i></i></div>
+
+      <div class="mark"><span>d</span></div>
+      <div class="rule"></div>
+
+      <h1>邓明聪 · 个人博客</h1>
+      <p>软件测试工程师 · 接口自动化测试 · 用 AI 做自己的产品</p>
+    </div>
+  </body>
+</html>
