@@ -108,6 +108,38 @@ const canonicalURL = new URL(
 );
 
 const { title, description, image = "/og-default.jpg" } = Astro.props;
+
+/*
+  Structured data.
+
+  One `<script type="application/ld+json">` per top-level type, not a single
+  `@graph`: Google's own examples are separate scripts, and the rich results
+  test reports per type — so what the author gets back reads "BlogPosting is
+  missing datePublished" rather than "node 3 in @graph is wrong" (research.md
+  D1). Cross-script `@id` references are standard practice, so the nodes stay
+  independent without duplicating the author object on every page.
+
+  Serialisation does exactly one thing: `<` becomes the six characters
+  `\u003c`, which is what stops a `</script>` inside a value from closing the
+  tag early. It is *not* HTML-entity escaping — `<script>` is a raw text
+  element, so entities in its content are never decoded, and an ASCII quote in
+  a title would reach a crawler as the literal `&quot;` (research.md D9).
+
+  `is:inline` is not written out: Astro implies it whenever a `<script>` carries
+  any attribute other than `src`, and `type="application/ld+json"` already
+  qualifies.
+
+  The list is empty on purpose. Each node is added by the task that owns it
+  (`WebSite` / `Person` / `BlogPosting` / `BreadcrumbList`), and every node is
+  typed where it is built — `WithContext<...>` from `schema-dts`. The list
+  itself stays untyped: `schema-dts` types `Person` as a union that includes a
+  bare string, which an `object[]` would reject.
+*/
+function toJsonLd(node: unknown): string {
+  return JSON.stringify(node).replace(/</g, "\\u003c");
+}
+
+const structuredData: unknown[] = [];
 ---
 
 <!-- Global Metadata -->
@@ -138,6 +170,12 @@ const { title, description, image = "/og-default.jpg" } = Astro.props;
 <meta property="twitter:title" content={title} />
 <meta property="twitter:description" content={description} />
 <meta property="twitter:image" content={new URL(image, canonicalURL)} />
+
+{
+  structuredData.map(node => (
+    <script type="application/ld+json" set:html={toJsonLd(node)} />
+  ))
+}
 
 <!--
   PageFind.
