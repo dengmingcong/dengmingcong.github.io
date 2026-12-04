@@ -8,12 +8,12 @@ description: "提升站点 SEO 友好度 —— 任务清单"
 
 **分支**: `feature/003-improve-seo` · **日期**: 2026-12-04
 
-**进度**: **4 / 27 完成** —— 下一个是 **T005**（Phase 2 Foundational 的第三项）
+**进度**: **5 / 27 完成** —— 下一个是 **T006**（Phase 2 Foundational 的最后一项）
 
 | 阶段 | 状态 | 任务 |
 |---|---|---|
 | Phase 1 Setup | ✅ 完成 | T001 ✓ · T002 ✓ |
-| Phase 2 Foundational | 🔶 进行中 | T003 ✓ · T004 ✓ · T005 · T006 |
+| Phase 2 Foundational | 🔶 进行中 | T003 ✓ · T004 ✓ · T005 ✓ · T006 |
 | Phase 3 US1 结构化数据（P1）🎯 MVP | ⬜ 未开始 | T007 · T008 · T009 · T010 |
 | Phase 4 US2 分享卡片（P1） | ⬜ 未开始 | T011 · T012 · T013 · T014 · T015 · T016 |
 | Phase 5 US3 面包屑（P2） | ⬜ 未开始 | T017 · T018 |
@@ -49,7 +49,7 @@ description: "提升站点 SEO 友好度 —— 任务清单"
 
 - [x] T003 新建 `scripts/post-meta.ts`（仓库根目录的 `scripts/`，与既有的 `copy-pagefind.mjs` 并列；**不要放进 `src/`**，避免被应用的 Vite 模块图收录）：导出 `readPostMeta(): PostMeta[]`，用 `import.meta.glob("../src/content/blog/**/*.{md,mdx}", { eager: true, query: "?raw", import: "default" })` 读原始文本，定向提取 frontmatter 的 `title` / `description` / `date` / `draft` 四个标量字段；跳过文件名以 `_` 开头的文件（如 `_template.md`）；`date` 要能解析 `2026-12-03` 与 `2026-12-03T00:00:00.000Z` 两种写法，解析失败的条目**跳过而非报错**。**结果必须经函数返回值传出** —— 模块级 `const` 在集成钩子里取到的是 `undefined`（research.md D3 实测）。另外算出 `lastModified`：取 `max(发布日期, 该文件最后一次 git 提交时间)`，git 用 `git log -1 --format=%H%n%cI -- <文件>`；并读 `.git/shallow` 的边界提交判断历史是否被截断，若某篇文章的提交落在边界上就退回发布日期并打印告警（research.md D11）。验证：探针打印 `readPostMeta()` 的结果，确认 `id` / `path` / `title` / `description` / `date` / `draft` / `lastModified` 七个字段都对
 - [x] T004 把文章数据送到页面：在 `astro.config.ts` 调用 `readPostMeta()` **一次**，把结果里的 `lastModified` 按 id 建成映射，通过 `vite.define` 注入为全局常量 `__POST_LAST_MODIFIED__`；在 `src/types/globals.d.ts` 里给它加类型声明（`Record<string, string>`）；同时给 `.github/workflows/deploy.yml` 的 `actions/checkout` 加 `fetch-depth: 0`（浅克隆里 git 拿不到真实的最后提交时间 —— research.md D11）。验证：`pnpm build` 通过且 `astro check` 0 errors；探针能读到 `__POST_LAST_MODIFIED__` 且值与 `readPostMeta()` 一致
-- [ ] T005 扩展 `src/layouts/Layout.astro` 与 `src/components/Head.astro` 的 Props 并建立透传通路：`Layout` 新增可选 `documentTitle`（给了就用它作完整 `<title>`，不给则拼 `${title} | ${SITE.TITLE}`）、`article`（形状 `{ headline: string; publishedTime: string; modifiedTime: string; tags?: string[] }`）、`noindex`（boolean），三者都传给 `Head`；`Head` 侧只接收并声明，**本任务不改动任何标签的输出** —— 各用户故事再分别填内容。验证：`pnpm build` exit 0，`dist/**/*.html` 与改动前逐字一致
+- [x] T005 扩展 `src/layouts/Layout.astro` 与 `src/components/Head.astro` 的 Props 并建立透传通路：`Layout` 新增可选 `documentTitle`（给了就用它作完整 `<title>`，不给则拼 `${title} | ${SITE.TITLE}`）、`article`（形状 `{ headline: string; publishedTime: string; modifiedTime: string; tags?: string[] }`）、`noindex`（boolean），三者都传给 `Head`；`Head` 侧只接收并声明，**本任务不改动任何标签的输出** —— 各用户故事再分别填内容。验证：`pnpm build` exit 0，`dist/**/*.html` 与改动前逐字一致
 
 ---
 
