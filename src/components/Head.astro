@@ -301,14 +301,29 @@ if (article) {
     already on, so its address is implied by the page itself. Google's
     documentation says a `name` without an `item` is fine, and the address
     would otherwise be the page's own URL repeated for no gain.
+
+    The two addresses that do appear are absolute and shaped exactly like
+    the canonical links: the site root and `/blog`, no file extension and
+    no trailing slash. They are built the same way the canonical link is
+    built, so the trail cannot drift away from the pages it points at.
   */
   const breadcrumb: WithContext<BreadcrumbList> = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "@id": `${canonicalURL.href}#breadcrumb`,
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: HOME.TITLE },
-      { "@type": "ListItem", position: 2, name: BLOG.TITLE },
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: HOME.TITLE,
+        item: new URL("/", Astro.site).href,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: BLOG.TITLE,
+        item: new URL("/blog", Astro.site).href,
+      },
       { "@type": "ListItem", position: 3, name: article.headline },
     ],
   };
