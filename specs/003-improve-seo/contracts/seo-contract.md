@@ -50,7 +50,7 @@
 | 标签 | 值 |
 |---|---|
 | `article:published_time` | 文章发布日期，ISO 8601 |
-| `article:modified_time` | 同上（本轮不区分，见数据模型 §2.2） |
+| `article:modified_time` | 该文章的最后修改时间：发布日期与最后提交时间中**较晚**的一个（见数据模型 §2.2）；与 `dateModified` 同值 |
 | `article:author` | 指向作者主页的绝对地址 |
 | `article:tag` | 每个标签一条（可重复） |
 

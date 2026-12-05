@@ -209,22 +209,49 @@ const sitemap = fs.readFileSync("dist/sitemap-0.xml", "utf8");
 const sm = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map(m => m[1]);
 const rss = fs.readFileSync("dist/rss.xml", "utf8");
 const rm = [...rss.matchAll(/<link>([^<]*)<\/link>/g)].map(m => m[1]);
-// 面包屑末级刻意不带 item（那是当前页，地址隐含），所以只比前两级
-const all = [canonical, mep, crumbs[0].item, crumbs[1].item, sm.find(u => u.includes("/blog/")), rm.find(u => u.includes("/blog/"))];
-all.forEach(u => console.log(u));
-console.log(new Set(all).size === 1 ? "✓ 六处一致" : "✗ 不一致");
+
+// 文章本身的地址出现在四处，必须逐字相同
+const article = [canonical, mep, sm.find(u => u.includes("/blog/")), rm.find(u => u.includes("/blog/"))];
+article.forEach(u => console.log(u));
+console.log(new Set(article).size === 1 ? "✓ 文章地址四处一致" : "✗ 文章地址不一致");
+
+// 面包屑的前两级是站点根与博客列表 —— 它们与「文章地址」本来就不是一回事，
+// 要各自与那一页自己的 canonical 相同
+const home = fs.readFileSync("dist/index.html", "utf8").match(/<link rel="canonical" href="([^"]*)"/)[1];
+const blog = fs.readFileSync("dist/blog.html", "utf8").match(/<link rel="canonical" href="([^"]*)"/)[1];
+console.log("面包屑 1 级:", crumbs[0].item, "== 首页 canonical:", crumbs[0].item === home ? "✓" : "✗");
+console.log("面包屑 2 级:", crumbs[1].item, "== 博客 canonical:", crumbs[1].item === blog ? "✓" : "✗");
 console.log("末级面包屑:", crumbs[2].name, "| item =", crumbs[2].item, "（期望 undefined）");
 '
 ```
 
-期望：**六行字面完全相同**，倒数第二行是 `✓ 六处一致`，最后一行显示末级面包屑
-没有 `item`（这是刻意的，见契约 §2.2）。
+期望：**文章地址那四行字面完全相同**，第二行是 `✓ 文章地址四处一致`；面包屑两级
+各自 `✓`；最后一行显示末级面包屑没有 `item`（这是刻意的，见契约 §2.2）。
+
+> 这一关的脚本原先把面包屑的前两级与文章地址放在一起比 —— 那是六个不同的地址，
+> 比出来必然「不一致」。站点根与文章地址本来就是两个地址。
 
 另外检查没有尾斜杠变体：
 
 ```bash
-grep -o '<loc>[^<]*</loc>' dist/sitemap-0.xml | grep -c '/</loc>'   # 期望：0
+node -e '
+const fs = require("fs");
+const locs = [...fs.readFileSync("dist/sitemap-0.xml", "utf8").matchAll(/<loc>([^<]*)<\/loc>/g)].map(m => m[1]);
+// 同一个页面不得同时出现带尾斜杠与不带尾斜杠两种写法
+const seen = new Map();
+let variants = 0;
+for (const u of locs) {
+  const key = u.replace(/\/$/, "");
+  if (seen.has(key) && seen.get(key) !== u) { variants++; console.log("✗ 两种写法:", seen.get(key), u); }
+  seen.set(key, u);
+}
+console.log(locs.length + " 条地址，尾斜杠变体 " + variants + " 处（期望 0）");
+'
 ```
+
+> 原先的写法是 `grep -c '/</loc>'`，它把站点根 `https://dengmingcong.github.io/`
+> 也算成一处变体 —— 但站点根带尾斜杠是它本来的样子（首页的 canonical 就是这个
+> 字符串），不是变体。要查的是「同一个页面出现两种写法」。
 
 ---
 
@@ -286,9 +313,13 @@ ls -la public/og-default.jpg
 
 期望：`1200 × 630`，体积 **≤ 300 KB**。
 
-**画面内容**：打开 `public/og-default.jpg` 目视确认 —— 深蓝底、青色圆角方块「d」
-标识、标题「邓明聪 · 个人博客」、副标题「软件测试工程师 · 接口自动化测试 · 用 AI 做
-自己的产品」。**字必须一字不差**。
+**画面内容**：打开 `public/og-default.jpg` 目视确认 —— 品牌青深色档底（`accent-900`，
+`#0B534D`，接近品牌色 `#0F766E`）、居中是 favicon 的圆角方块标识（里面是那两道斜
+笔画，**不是字母**）、标题「邓明聪 · 个人博客」、副标题「业余产品经理，用 AI 把想法
+变成自己的产品」。**字必须一字不差**。
+
+> 这一稿是作者看过初稿后定的：去掉字母 `d`、换成 favicon 本体、背景换成接近主题
+> 色的深青；副标题随后随 2026-12-05 的定位改动一起换掉了。
 
 旧图不得残留：
 
@@ -306,7 +337,7 @@ ls public/ | grep -i 'og-'   # 期望：只有 og-default.jpg
 在 `src/content/blog/` 下放一篇临时文章，故意超长：
 
 ```bash
-cat > src/content/blog/_length-probe.md <<'EOF'
+cat > src/content/blog/length-probe.md <<'EOF'
 ---
 title: "这是一个刻意写得非常非常长的标题用来触发构建期的长度告警它远远超过了约定的上限"
 description: "这是一个刻意写得非常非常长的摘要用来触发构建期的长度告警它远远超过了约定的上限长度区间因此必然会被报告出来"
@@ -329,14 +360,19 @@ pnpm build 2>&1 | grep -iE 'WARN|length|title|description' ; echo "构建退出�
 - **构建退出码是 0** —— 告警不阻断发布（FR-034）
 
 ```bash
-rm src/content/blog/_length-probe.md
+rm src/content/blog/length-probe.md
 pnpm build >/dev/null 2>&1 && echo "清理后构建正常"
 ```
+
+> 探针文件**不能**以 `_` 开头：内容集合的 glob 里有 `!**/_*` 排除项，`readPostMeta()`
+> 也跳过这类文件 —— 名字带下划线的话文章根本不进构建，告警永远不会出现，这一关会
+> 假绿。
 
 清理后重建，确认产物里没有这篇文章：
 
 ```bash
 grep -c 'length-probe' dist/sitemap-0.xml   # 期望：0
+ls dist/blog/                             # 期望：只有 stoma.html
 ```
 
 ---
