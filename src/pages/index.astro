@@ -12,7 +12,21 @@ const posts = (await getCollection("blog"))
   .slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
 ---
 
-<Layout title={HOME.TITLE} description={HOME.DESCRIPTION} active="home">
+{
+  /*
+    `documentTitle` is the complete `<title>`: the homepage's title is
+    「邓明聪 · 个人博客」 rather than the usual 「页面标题 | 站点名」
+    shape, which on this page would only repeat the word 「首页」 — it
+    tells a reader nothing. The string itself lives in
+    `src/consts.ts`, where all the site's copy does.
+  */
+}
+<Layout
+  title={HOME.TITLE}
+  description={HOME.DESCRIPTION}
+  documentTitle={HOME.DOCUMENT_TITLE}
+  active="home"
+>
   <Container>
     <aside data-pagefind-ignore>
       <div class="space-y-16">
