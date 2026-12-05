@@ -133,6 +133,15 @@ const imageURL = new URL(image, canonicalURL).href;
 const authorURL = new URL("/about", Astro.site).href;
 
 /*
+  The feed's address, absolute.
+
+  Feed readers pick it up out of the page's markup and resolve it against
+  whatever they take the page's address to be. The absolute form leaves
+  nothing to resolve.
+*/
+const feedURL = new URL("/rss.xml", Astro.site).href;
+
+/*
   The social card.
 
   `og:type` is what tells a platform whether it is sharing a page or an
@@ -360,6 +369,26 @@ if (article) {
 -->
 {!noindex && <link rel="canonical" href={canonicalURL} />}
 {noindex && <meta name="robots" content="noindex, follow" />}
+
+<!--
+  The two ways in.
+
+  The sitemap tells a crawler where everything is; the feed link tells a
+  browser or a reader where the subscription is. Without the second one,
+  a visitor has to be handed the address, or go looking for it.
+
+  The sitemap is named by a root-relative path, which resolves the same
+  way from every page. The feed is absolute, because feed readers are
+  the ones that copy the address out of the markup and resolve it on
+  their own.
+-->
+<link rel="sitemap" href="/sitemap-index.xml" />
+<link
+  rel="alternate"
+  type="application/rss+xml"
+  title={SITE.TITLE}
+  href={feedURL}
+/>
 
 <!-- Primary Meta Tags -->
 <title>{title}</title>
