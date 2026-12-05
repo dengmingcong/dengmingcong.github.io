@@ -103,6 +103,17 @@ interface Props {
 /*
   The canonical URL.
 
+  A canonical link says "the real version of this page lives at that
+  address" — which is a claim about a page that exists. The 404 page has
+  no such claim to make: its own address is a dead end, and pointing a
+  crawler at it asks it to treat a dead end as the canonical version of
+  itself. So the page that asks not to be indexed also drops the
+  canonical link, and every other page keeps it.
+
+  The robots tag is deliberately absent on the other pages: "noindex" is
+  not the default, and saying so on every page would be a claim the site
+  has not earned.
+
   `build.format: "file"` writes every page as `<path>.html`, so Astro's
   URL carries the extension — `/blog/<slug>.html` — while the URL
   the site is actually served at does not. Canonical and social metadata
@@ -138,6 +149,14 @@ const authorURL = new URL("/about", Astro.site).href;
   Feed readers pick it up out of the page's markup and resolve it against
   whatever they take the page's address to be. The absolute form leaves
   nothing to resolve.
+
+  The two ways in: the sitemap tells a crawler where everything is, the
+  feed link tells a browser or a reader where the subscription is.
+  Without the second one, a visitor has to be handed the address, or go
+  looking for it.
+
+  The sitemap is named by a root-relative path, which resolves the same
+  way from every page.
 */
 const feedURL = new URL("/rss.xml", Astro.site).href;
 
@@ -353,35 +372,11 @@ if (article) {
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <meta name="generator" content={Astro.generator} />
 
-<!--
-  Canonical URL.
-
-  A canonical link says "the real version of this page lives at that
-  address" — which is a claim about a page that exists. The 404 page has
-  no such claim to make: its own address is a dead end, and pointing a
-  crawler at it asks it to treat a dead end as the canonical version of
-  itself. So the page that asks not to be indexed also drops the
-  canonical link, and every other page keeps it.
-
-  The robots tag is deliberately absent on the other pages: "noindex" is
-  not the default, and saying so on every page would be a claim the site
-  has not earned.
--->
+<!-- Canonical URL -->
 {!noindex && <link rel="canonical" href={canonicalURL} />}
 {noindex && <meta name="robots" content="noindex, follow" />}
 
-<!--
-  The two ways in.
-
-  The sitemap tells a crawler where everything is; the feed link tells a
-  browser or a reader where the subscription is. Without the second one,
-  a visitor has to be handed the address, or go looking for it.
-
-  The sitemap is named by a root-relative path, which resolves the same
-  way from every page. The feed is absolute, because feed readers are
-  the ones that copy the address out of the markup and resolve it on
-  their own.
--->
+<!-- Crawl entry points -->
 <link rel="sitemap" href="/sitemap-index.xml" />
 <link
   rel="alternate"
