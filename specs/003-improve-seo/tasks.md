@@ -8,14 +8,14 @@ description: "提升站点 SEO 友好度 —— 任务清单"
 
 **分支**: `feature/003-improve-seo` · **日期**: 2026-12-04
 
-**进度**: **9 / 27 完成** —— 下一个是 **T010**（Phase 4 US2 · 分享卡片：`og:type` 分支）
+**进度**: **14 / 27 完成** —— T015 的图稿待作者过目，确认后即可进 T016（Phase 5 US3 面包屑）
 
 | 阶段 | 状态 | 任务 |
 |---|---|---|
 | Phase 1 Setup | ✅ 完成 | T001 ✓ · T002 ✓ |
 | Phase 2 Foundational | ✅ 完成 | T003 ✓ · T004 ✓ · T005 ✓ |
 | Phase 3 US1 结构化数据（P1）🎯 MVP | ✅ 完成 | T006 ✓ · T007 ✓ · T008 ✓ · T009 ✓ |
-| Phase 4 US2 分享卡片（P1） | 🔶 进行中 | T010 · T011 · T012 · T013 · T014 · T015 |
+| Phase 4 US2 分享卡片（P1） | 🔶 进行中 | T010 ✓ · T011 ✓ · T012 ✓ · T013 ✓ · T014 ✓ · T015 待确认 |
 | Phase 4 US2 分享卡片（P1） | ⬜ 未开始 | T010 · T011 · T012 · T013 · T014 · T015 |
 | Phase 5 US3 面包屑（P2） | ⬜ 未开始 | T016 · T017 |
 | Phase 6 US4 索引清单（P2） | ⬜ 未开始 | T018 · T019 · T020 · T021 |
@@ -75,12 +75,12 @@ description: "提升站点 SEO 友好度 —— 任务清单"
 
 **独立测试**: 把任意一篇文章的链接粘贴到任意社交平台的预览框，确认卡片显示文章标题、摘要、发布日期；确认文章页的分享类型被标记为「文章」而非「网页」；确认全站使用同一张默认配图，且该配图带有非空的替代文字与准确的像素宽高。
 
-- [ ] T010 [US2] 在 `src/components/Head.astro` 把 `og:type` 从硬编码的 `website` 改为分支：**有 `article` prop 时输出 `article`，否则输出 `website`**
-- [ ] T011 [US2] 在 `src/components/Head.astro` 补齐 Open Graph 标签：`og:site_name`（`邓明聪`）、`og:locale`（`zh_CN` —— Open Graph 协议用**下划线**分隔语言与地区，与 `<html lang>` 的 `zh-CN` 不同）、`og:image`（默认配图的**绝对地址**）、`og:image:alt`（非空）、`og:image:type`（`image/jpeg`）、`og:image:secure_url`（与 `og:image` 同址）、`og:image:width`（`1200`）、`og:image:height`（`630`）
-- [ ] T012 [US2] 在 `src/components/Head.astro` 把 Twitter 标签的属性名从 `property="twitter:…"` 改为 `name="twitter:…"`（X 的官方文档用 `name`，Facebook 的 Open Graph 用 `property`，两者不通用），并补上 `twitter:image:alt`（与 `og:image:alt` 相同）。**不输出** `twitter:site` / `twitter:creator` —— 站点没有 X/Twitter 账号（`SOCIALS` 里只有 GitHub、邮件、RSS）。`twitter:url` 保留不动（X 的官方清单里没有它，但它是无害的冗余）
-- [ ] T013 [US2] 在 `src/components/Head.astro` 输出文章页专有的 `article:*` 标签，**仅当 `article` prop 存在时输出**：`article:published_time` 与 `article:modified_time`（ISO 8601，两者同值）、`article:author`（作者主页 `/about` 的**绝对地址**）、`article:tag`（每个标签一条，可重复）。验证：`dist/blog/stoma.html` 里有 `article:published_time` 等标签，而 `dist/blog.html` 里 `article:` 出现次数为 **0**
-- [ ] T014 [P] [US2] 新建 `scripts/og-image.html`：分享图的 HTML 源，画布 1200×630，深蓝底 `#0F172A`、居中的青色圆角方块「d」标识（`#2DD4BF`，方块内的「d」用 `#0F172A` 形成反白）、次级装饰线与点阵用 `#5EEAD4` / `#87BBB7`（取自 `public/favicon.svg` 的深色模式配色），标题「邓明聪 · 个人博客」、副标题「软件测试工程师 · 接口自动化测试 · 用 AI 做自己的产品」。字体用 `file://` **相对路径**引用 `../node_modules/@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-600-normal.woff2` 与 `../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2`（通过 `@font-face` 的 `src`），**不依赖网络** —— 中文字形必须一字不差。构图延续旧图语言：深蓝底 + 居中「d」标识 + 点阵／细线装饰
-- [ ] T015 [US2] 用无头 Chrome 渲染 `scripts/og-image.html` 为 1200×630 PNG（`--headless --disable-gpu --hide-scrollbars --window-size=1200,630 --screenshot=…`），再用 macOS 自带的 `sips` 转成 JPEG（`-s format jpeg -s formatOptions 80`）并**替换 `public/og-default.jpg`**（**路径不变**，全站只此一张）。产出物必须是 1200×630 且 ≤ 300 KB（旧图是 5472×3072 / 1.4 MB）。**把图稿交给作者过目，作者确认后才算完成** —— 章程原则 III，作者对最终图稿有否决权。验证：`sips -g pixelWidth -g pixelHeight public/og-default.jpg` 输出 `1200 × 630`；`ls public/ | grep -i 'og-'` 只有 `og-default.jpg` 一个
+- [x] T010 [US2] 在 `src/components/Head.astro` 把 `og:type` 从硬编码的 `website` 改为分支：**有 `article` prop 时输出 `article`，否则输出 `website`**。验证：`pnpm build` 后 `dist/blog/stoma.html` 的 `og:type` 为 `article`，其余 8 个页面（含 404）为 `website`
+- [x] T011 [US2] 在 `src/components/Head.astro` 补齐 Open Graph 标签：`og:site_name`（`邓明聪`）、`og:locale`（`zh_CN` —— Open Graph 协议用**下划线**分隔语言与地区，与 `<html lang>` 的 `zh-CN` 不同）、`og:image`（默认配图的**绝对地址**）、`og:image:alt`（非空）、`og:image:type`（`image/jpeg`）、`og:image:secure_url`（与 `og:image` 同址）、`og:image:width`（`1200`）、`og:image:height`（`630`）。验证：9 个页面逐条核对 —— `og:url` 与 canonical 相同、`og:title` 与 `<title>` 相同、`og:description` 与 `meta description` 相同、`og:image` 为绝对地址 `https://dengmingcong.github.io/og-default.jpg`、`og:image:alt` 非空、`og:image:type` = `image/jpeg`、`og:image:secure_url` 与 `og:image` 同址、`og:image:width` / `height` = `1200` / `630`、`og:site_name` = `邓明聪`、`og:locale` = `zh_CN`（下划线）
+- [x] T012 [US2] 在 `src/components/Head.astro` 把 Twitter 标签的属性名从 `property="twitter:…"` 改为 `name="twitter:…"`（X 的官方文档用 `name`，Facebook 的 Open Graph 用 `property`，两者不通用），并补上 `twitter:image:alt`（与 `og:image:alt` 相同）。**不输出** `twitter:site` / `twitter:creator` —— 站点没有 X/Twitter 账号（`SOCIALS` 里只有 GitHub、邮件、RSS）。`twitter:url` 保留不动（X 的官方清单里没有它，但它是无害的冗余）。验证：全站 `property="twitter:` 出现 **0** 次；每个页面 `name="twitter:…"` **6** 条；`twitter:image:alt` 与 `og:image:alt` 逐字相同；`twitter:site` / `twitter:creator` 出现 **0** 次
+- [x] T013 [US2] 在 `src/components/Head.astro` 输出文章页专有的 `article:*` 标签，**仅当 `article` prop 存在时输出**：`article:published_time` 与 `article:modified_time`（ISO 8601，取值与结构化数据的 `datePublished` / `dateModified` 同源 —— 两者**不同**：D11 之后 `dateModified` 取「发布日期与最后提交时间中较晚的一个」）、`article:author`（作者主页 `/about` 的**绝对地址**）、`article:tag`（每个标签一条，可重复）。验证：`dist/blog/stoma.html` 里有 `article:published_time` 等标签，而 `dist/blog.html` 里 `article:` 出现次数为 **0**。验证：`dist/blog/stoma.html` 里有 `article:published_time` 等标签，而 `dist/blog.html` 里 `article:` 出现次数为 **0**（文章页 5 条：published / modified / author / 两条 tag；两个日期与结构化数据逐字相同）
+- [x] T014 [P] [US2] 新建 `scripts/og-image.html`：分享图的 HTML 源，画布 1200×630，**背景用主题色的深色档 `accent-900`（`#0B534D`，接近品牌色 `#0F766E`）**、**标识直接用 `public/favicon.svg` 的图形**（同一个圆角方块与那两道斜笔画，不再用字母代替）、标题之下的细线用 `#5EEAD4`、点阵用 `#87BBB7`（站点 `accent-400`）—— **这三点是作者看过初稿后定的**：初稿是深蓝底 + 反白的字母 `d`，作者要求换成 favicon 并把背景换成接近主题色的颜色。favicon 的配色在源文件里由 `prefers-color-scheme` 决定，而那条查询问的是机器而不是文档，所以内联副本**把配色钉死**（浅色一档写死、去掉媒体查询）—— 否则同一份文件在深色模式的机器上会渲出另一张图。标题「邓明聪 · 个人博客」、副标题「软件测试工程师 · 接口自动化测试 · 用 AI 做自己的产品」。字体用 `file://` **相对路径**引用 `../node_modules/@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-600-normal.woff2` 与 `../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2`（通过 `@font-face` 的 `src`），**不依赖网络** —— 中文字形必须一字不差。构图延续旧图语言：深蓝底 + 居中「d」标识 + 点阵／细线装饰。验证：无头 Chrome 渲染成功（1200×630），中文字形与文案一字不差
+- [ ] T015 [US2] 用无头 Chrome 渲染 `scripts/og-image.html` 为 1200×630 PNG（`--headless --disable-gpu --hide-scrollbars --window-size=1200,630 --screenshot=…`），再用 macOS 自带的 `sips` 转成 JPEG（`-s format jpeg -s formatOptions 80`）并**替换 `public/og-default.jpg`**（**路径不变**，全站只此一张）。产出物必须是 1200×630 且 ≤ 300 KB（旧图是 5472×3072 / 1.4 MB）。**把图稿交给作者过目，作者确认后才算完成** —— 章程原则 III，作者对最终图稿有否决权。验证：`sips -g pixelWidth -g pixelHeight public/og-default.jpg` 输出 `1200 × 630`；`ls public/ | grep -i 'og-'` 只有 `og-default.jpg` 一个。验证：`sips -g pixelWidth -g pixelHeight public/og-default.jpg` 输出 `1200 × 630`；`ls public/ | grep -i 'og-'` 只有 `og-default.jpg` 一个。**当前状态：第二稿已产出并替换（1200×630 / 45 KB，约为旧图的 3%），待作者确认** —— 作者若否决则按意见重做
 
 ---
 
