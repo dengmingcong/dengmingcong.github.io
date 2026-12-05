@@ -92,10 +92,9 @@ interface Props {
     The article metadata, on article pages. Its presence is what tells
     the rest of this component that the page is an article.
 
-    Both this and `noindex` are accepted here and consumed further down
-    as each user story lands — the plumbing goes in first, the content
-    after, so that every story starts from a `<head>` that renders
-    exactly as it did before.
+    `noindex` asks crawlers to keep the page out of their index. The 404
+    page is the one that uses it: that page is not in the index, and the
+    address it would otherwise claim as its own does not exist.
   */
   article?: ArticleMeta;
   noindex?: boolean;
@@ -115,7 +114,13 @@ const canonicalURL = new URL(
   Astro.site
 );
 
-const { title, description, image = OG_IMAGE.PATH, article } = Astro.props;
+const {
+  title,
+  description,
+  image = OG_IMAGE.PATH,
+  article,
+  noindex,
+} = Astro.props;
 
 /*
   The card image, absolute. Social platforms fetch it on their own, from
@@ -339,8 +344,22 @@ if (article) {
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <meta name="generator" content={Astro.generator} />
 
-<!-- Canonical URL -->
-<link rel="canonical" href={canonicalURL} />
+<!--
+  Canonical URL.
+
+  A canonical link says "the real version of this page lives at that
+  address" — which is a claim about a page that exists. The 404 page has
+  no such claim to make: its own address is a dead end, and pointing a
+  crawler at it asks it to treat a dead end as the canonical version of
+  itself. So the page that asks not to be indexed also drops the
+  canonical link, and every other page keeps it.
+
+  The robots tag is deliberately absent on the other pages: "noindex" is
+  not the default, and saying so on every page would be a claim the site
+  has not earned.
+-->
+{!noindex && <link rel="canonical" href={canonicalURL} />}
+{noindex && <meta name="robots" content="noindex, follow" />}
 
 <!-- Primary Meta Tags -->
 <title>{title}</title>
