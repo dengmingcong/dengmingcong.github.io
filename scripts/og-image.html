@@ -14,9 +14,9 @@
         paths are relative to this file, which sits in `scripts/` one level
         below the repository root.
 
-        The colours are the site's own: the deep blue of the favicon's dark
-        mode, its teal strokes, and one step of the accent scale for the
-        quieter marks. Nothing here is a new colour.
+        The background is the brand teal a few steps down — `accent-900`,
+        close to the theme colour `#0f766e` but dark enough to carry white
+        text. The lighter accents come from the same scale.
       */
       @font-face {
         font-family: "Noto Sans SC";
@@ -44,7 +44,7 @@
         width: 1200px;
         height: 630px;
         overflow: hidden;
-        background: #0f172a;
+        background: #0b534d;
         font-family: "Inter", "Noto Sans SC", sans-serif;
         -webkit-font-smoothing: antialiased;
         text-rendering: geometricPrecision;
@@ -61,35 +61,25 @@
       }
 
       /*
-        The mark: the favicon's rounded square, with the letter knocked out
-        of it in the background colour. The favicon draws the "d" as two
-        slanted strokes; here the word is set in the site's own Latin face,
-        so it reads the same way the site's headings do.
+        The favicon itself, copied over from `public/favicon.svg` — the same
+        rounded square and the same two strokes, so the card carries the
+        site's real mark rather than a letter drawn in its place.
       */
       .mark {
-        width: 132px;
-        height: 132px;
-        border-radius: 33px;
-        background: #2dd4bf;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        width: 150px;
+        height: 150px;
       }
 
-      .mark span {
-        font-family: "Inter", sans-serif;
-        font-weight: 700;
-        font-size: 92px;
-        line-height: 1;
-        color: #0f172a;
-        /* A "d" has no descender, so it sits high in the box. */
-        transform: translateY(7px);
+      .mark svg {
+        display: block;
+        width: 150px;
+        height: 150px;
       }
 
       .rule {
         width: 76px;
         height: 2px;
-        margin: 42px 0 30px;
+        margin: 40px 0 30px;
         background: #5eead4;
       }
 
@@ -109,17 +99,13 @@
         font-size: 25px;
         line-height: 1.4;
         letter-spacing: 0.06em;
-        color: #87bbb7;
+        color: #cfe4e2;
       }
 
       /*
-        The decoration: a dot grid in one corner and the favicon's slanted
-        strokes in the other. Both sit well away from the text, so they read
-        as texture rather than as content — a card is often cropped.
-
-        The strokes are the favicon's own mark: two near-vertical lines
-        leaning the same way, which is what the little "d" in the favicon
-        is made of.
+        The decoration: a dot grid in one corner. It sits well away from the
+        text, so it reads as texture rather than as content — a card is often
+        cropped.
       */
       .dots {
         position: absolute;
@@ -133,45 +119,67 @@
           transparent 1.8px
         );
         background-size: 23px 23px;
-        opacity: 0.5;
-      }
-
-      .strokes {
-        position: absolute;
-        right: 66px;
-        top: 62px;
-        width: 168px;
-        height: 168px;
-      }
-
-      .strokes i {
-        position: absolute;
-        display: block;
-        width: 4px;
-        height: 72px;
-        border-radius: 2px;
-        background: #5eead4;
-        transform: rotate(-14deg);
-      }
-
-      .strokes i:first-child {
-        top: 34px;
-        left: 58px;
-      }
-
-      .strokes i:last-child {
-        top: 56px;
-        left: 82px;
-        opacity: 0.55;
+        opacity: 0.45;
       }
     </style>
   </head>
   <body>
     <div class="card">
       <div class="dots"></div>
-      <div class="strokes"><i></i><i></i></div>
 
-      <div class="mark"><span>d</span></div>
+      <div class="mark">
+        <!--
+          The favicon, copied over from `public/favicon.svg` — the same
+          rounded square and the same two strokes, so the card carries the
+          site's real mark rather than a letter drawn in its place.
+
+          The copy drops the `prefers-color-scheme` query the original
+          carries. That query asks the machine, not this document, so a
+          render on a dark-mode desktop would produce a different picture
+          from the same file. The palette is pinned here instead: the
+          favicon's light colours, written out. The artwork is unchanged —
+          only the choice of palette stops depending on where the render
+          happened to run.
+        -->
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 64 64"
+          width="150"
+          height="150"
+        >
+          <style>
+            .bg {
+              fill: #f0fdfa;
+            }
+            .bar-a {
+              stroke: #0f766e;
+            }
+            .bar-b {
+              stroke: #14b8a6;
+            }
+          </style>
+          <rect class="bg" width="64" height="64" rx="16" />
+          <line
+            class="bar-a"
+            x1="27"
+            y1="18"
+            x2="21"
+            y2="46"
+            stroke-width="5"
+            stroke-linecap="round"
+          />
+          <line
+            class="bar-b"
+            x1="43"
+            y1="18"
+            x2="37"
+            y2="46"
+            stroke-width="5"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
       <div class="rule"></div>
 
       <h1>邓明聪 · 个人博客</h1>
