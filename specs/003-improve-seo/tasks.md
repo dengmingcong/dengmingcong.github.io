@@ -8,7 +8,7 @@ description: "提升站点 SEO 友好度 —— 任务清单"
 
 **分支**: `feature/003-improve-seo` · **日期**: 2026-12-04
 
-**进度**: **22 / 28 完成** —— 下一个是 **T022**（Phase 7 US5 标题摘要约束）
+**进度**: **25 / 28 完成** —— 下一个是 **T025**（Phase 8 Polish）
 
 | 阶段 | 状态 | 任务 |
 |---|---|---|
@@ -18,7 +18,7 @@ description: "提升站点 SEO 友好度 —— 任务清单"
 | Phase 4 US2 分享卡片（P1） | ✅ 完成 | T010 ✓ · T011 ✓ · T012 ✓ · T013 ✓ · T014 ✓ · T015 ✓ |
 | Phase 5 US3 面包屑（P2） | ✅ 完成 | T016 ✓ · T017 ✓ |
 | Phase 6 US4 索引清单（P2） | ✅ 完成 | T018 ✓ · T019 ✓ · T020 ✓ · T021 ✓ |
-| Phase 7 US5 标题摘要约束（P2） | ⬜ 未开始 | T022 · T023 · T024 |
+| Phase 7 US5 标题摘要约束（P2） | ✅ 完成 | T022 ✓ · T023 ✓ · T024 ✓ |
 | Phase 8 Polish | ⬜ 未开始 | T025 · T026 · T027 |
 | Phase 9 定位文案（2026-12-05 追加） | ✅ 完成 | T028 ✓ |
 
@@ -114,9 +114,9 @@ description: "提升站点 SEO 友好度 —— 任务清单"
 
 **独立测试**: 对全站现有文章跑一次检查，确认所有文章的标题与摘要都落在约定区间内，且检查结果为「全部通过」；随后故意写一篇超长标题的文章，确认检查能把它指出来。
 
-- [ ] T022 [P] [US5] 新建 `scripts/seo-checks.ts`：一个 Astro 集成，在 `astro:build:done` 钩子里用注入的 `logger.warn` 报出越界的文章 —— `title` 超过 30 个字符、`description` 不在 30–80 个字符之间、`description` 以「本文介绍」「这篇文章讲」这类无信息量的引导语开头。告警信息必须含**文章 id、字段名、当前长度、允许区间**（作者要能直接定位，不必逐篇人工排查）。**只告警不抛错** —— 构建在存在告警时仍须成功产出完整站点（FR-034）。长度按实际显示长度计算，中英文混排按同一口径
-- [ ] T023 [US5] 在 `astro.config.ts` 引入并注册 `scripts/seo-checks.ts` 的集成，把 `readPostMeta()` 的结果作为参数传进去 —— 全文只 glob 一次、只解析一次 frontmatter（集成只消费参数，不自己再去 glob）
-- [ ] T024 [P] [US5] 在 `src/pages/index.astro` 传 `documentTitle="邓明聪 · 个人博客"`，让首页的 `<title>` 与 `<meta name="title">` 输出「邓明聪 · 个人博客」而不是「首页 | 邓明聪」；其余页面保持「页面标题 | 邓明聪」的既有形式。同时核对各列表页（`/blog`、`/archives`、`/tags`、`/tags/<tag>`、`/about`）的 `meta description` **两两不同** —— 现状已满足（`BLOG.DESCRIPTION`、「所有文章，按年份分组。」、「全站使用过的所有标签。」、`标签为「x」的文章。`、关于页自己的描述），本任务只需确认没有重复
+- [x] T022 [P] [US5] 新建 `scripts/seo-checks.ts`：一个 Astro 集成，在 `astro:build:done` 钩子里用注入的 `logger.warn` 报出越界的文章 —— `title` 超过 30 个字符、`description` 不在 30–80 个字符之间、`description` 以「本文介绍」「这篇文章讲」这类无信息量的引导语开头。告警信息必须含**文章 id、字段名、当前长度、允许区间**（作者要能直接定位，不必逐篇人工排查）。**只告警不抛错** —— 构建在存在告警时仍须成功产出完整站点（FR-034）。长度按实际显示长度计算，中英文混排按同一口径。**与任务原文的一处澄清**：引导语检查针对的是 frontmatter 里的 `description`（也就是真正写进 `meta description`、进搜索结果的那句），**不是正文首段** —— 正文怎么开头由文章自己决定，`description` 才是被搜索引擎拿来当摘要的那句。草稿不检查（草稿没有页面，摘要也不会出现在任何地方）。长度按**码点**计数，一个 emoji 算一个字符而不是两个。规则写成纯函数 `checkPost(post)`，与日志无关，可单独调用。验证：`pnpm build` exit 0、`astro check` 0 errors / 0 warnings / 0 hints、`pnpm lint` 与 `pnpm format:check` 通过；现存唯一一篇文章 stoma 全部通过（标题 5 字、摘要 38 字、无引导语），构建输出「标题与摘要的检查：全部通过」
+- [x] T023 [US5] 在 `astro.config.ts` 引入并注册 `scripts/seo-checks.ts` 的集成，把 `readPostMeta()` 的结果作为参数传进去 —— 全文只 glob 一次、只解析一次 frontmatter（集成只消费参数，不自己再去 glob）。验证：`pnpm build` exit 0、`astro check` 0 errors / 0 warnings / 0 hints、`pnpm lint` 与 `pnpm format:check` 通过；集成拿到的是 `astro.config.ts` 顶部已读好的那一份元数据，**没有第二次 glob**。**反向验证**（临时放两篇探针文章，跑完已删除，产物里已确认没有它们）：标题 35 字 → 「[seo] zz-probe-check 的 title：标题长度为 35 个字符，超出上限 30 个字符」；摘要以「本文介绍」开头 → 「…的 description：摘要以「本文介绍」开头，没有直接说明文章主题」；摘要 86 字 → 「…摘要长度为 86 个字符，超出上限 80 个字符」；摘要 2 字 → 同样被指出来。四条告警都带上了文章 id、字段名、当前长度与允许区间；**带着告警的构建退出码仍是 0**（FR-034）。探针删除后重建，输出回到「全部通过」
+- [x] T024 [P] [US5] 在 `src/pages/index.astro` 传 `documentTitle="邓明聪 · 个人博客"`，让首页的 `<title>` 与 `<meta name="title">` 输出「邓明聪 · 个人博客」而不是「首页 | 邓明聪」；其余页面保持「页面标题 | 邓明聪」的既有形式。同时核对各列表页（`/blog`、`/archives`、`/tags`、`/tags/<tag>`、`/about`）的 `meta description` **两两不同** —— 现状已满足（`BLOG.DESCRIPTION`、「所有文章，按年份分组。」、「全站使用过的所有标签。」、`标签为「x」的文章。`、关于页自己的描述），本任务只需确认没有重复。**实现细节**：标题用的是 `consts.ts` 里已有的常量 `HOME.DOCUMENT_TITLE`（T002 建的），不是硬编码字符串 —— 章程要求界面文案只有一个出处。验证：`pnpm build` exit 0、`astro check` 0 errors / 0 warnings / 0 hints、`pnpm lint` 与 `pnpm format:check` 通过；首页 `<title>` 与 `meta name="title"` 都是「邓明聪 · 个人博客」，产物里「首页 | 邓明聪」出现 **0** 次；其余 8 个页面的标题仍是「页面标题 | 邓明聪」，且 `<title>` / `og:title` / `twitter:title` 三者逐字一致；各列表页（`/blog`、`/archives`、`/tags`、`/tags/<tag>`、`/about`）的 `meta description` 两两不同，首页摘要与它们也都不同
 
 ---
 
