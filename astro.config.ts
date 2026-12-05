@@ -95,6 +95,23 @@ export default defineConfig({
     mdx(),
     sitemap({
       /*
+        The four namespace declarations the sitemap format offers, all of
+        them switched off.
+
+        They exist for sites that carry news items, for multilingual
+        sites that need to point at the same page in several languages,
+        for sites with image or video pages. This site has none of those,
+        so the declarations are empty shells — every one of them adds a
+        line of attributes to the root element and describes nothing.
+      */
+      namespaces: {
+        news: false,
+        xhtml: false,
+        image: false,
+        video: false,
+      },
+
+      /*
         The last-modified date, on the article pages only.
 
         A search engine reads `lastmod` as "this page changed recently,
