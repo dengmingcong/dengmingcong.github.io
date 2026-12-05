@@ -75,8 +75,14 @@ import "@fontsource/noto-sans-sc/500.css";
 import "@fontsource/noto-sans-sc/600.css";
 
 import type { ArticleMeta } from "@types";
-import { OG_IMAGE, SITE, SOCIALS } from "@consts";
-import type { BlogPosting, Person, WebSite, WithContext } from "schema-dts";
+import { BLOG, HOME, OG_IMAGE, SITE, SOCIALS } from "@consts";
+import type {
+  BlogPosting,
+  BreadcrumbList,
+  Person,
+  WebSite,
+  WithContext,
+} from "schema-dts";
 
 interface Props {
   title: string;
@@ -279,6 +285,35 @@ if (article) {
   };
 
   structuredData.push(blogPosting);
+
+  /*
+    The breadcrumb trail, on article pages only.
+
+    Three levels — the site root, the blog index, this article — with
+    `position` counting up from 1 without a gap. Google only renders a
+    breadcrumb when it has at least two levels, and it expects the
+    positions to run 1, 2, 3 in order.
+
+    The names come from the same constants the pages themselves use, so the
+    trail cannot drift away from the site's own labels.
+
+    The last level carries no `item`: that is the page the reader is
+    already on, so its address is implied by the page itself. Google's
+    documentation says a `name` without an `item` is fine, and the address
+    would otherwise be the page's own URL repeated for no gain.
+  */
+  const breadcrumb: WithContext<BreadcrumbList> = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": `${canonicalURL.href}#breadcrumb`,
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: HOME.TITLE },
+      { "@type": "ListItem", position: 2, name: BLOG.TITLE },
+      { "@type": "ListItem", position: 3, name: article.headline },
+    ],
+  };
+
+  structuredData.push(breadcrumb);
 }
 ---
 
