@@ -39,7 +39,6 @@ assert resp.json()["user"]["firstName"] == "John"
 
 基于此，我开发了一个用于定义类型化 HTTP 接口的 Python 框架，把接口文档封装成类型化的客户端，效果就像飞书 SDK 那样。
 
-
 > [!NOTE]
 > GitHub 地址：[Stoma](https://github.com/dengmingcong/stoma)，技术实现受 [FastAPI](https://fastapi.tiangolo.com/) 启发。
 

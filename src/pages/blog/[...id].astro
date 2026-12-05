@@ -10,6 +10,7 @@ import PostNavigation from "@components/PostNavigation.astro";
 import TableOfContents from "@components/TableOfContents.astro";
 import TableOfContentsMobile from "@components/TableOfContentsMobile.astro";
 import Giscus from "@components/Giscus.astro";
+import type { ArticleMeta } from "@types";
 
 export async function getStaticPaths() {
   const posts = (await getCollection("blog"))
@@ -42,12 +43,36 @@ const prevPost = getPrevPost();
 
 const post = Astro.props;
 const { Content, headings } = await render(post);
+
+/*
+  The article's own metadata, handed to the layout for the structured data
+  and the `article:*` tags.
+
+  `headline` is the post's title as written — the " | 邓明聪" suffix belongs
+  to the `<title>` tag, not to the headline.
+
+  The modification time comes from the same map the sitemap's `lastmod` is
+  built from, so the page and the sitemap cannot disagree about when the
+  article changed. The lookup can miss — a post added since the map was
+  built, or one whose commit a shallow clone never fetched — and the publish
+  date is the honest fallback.
+*/
+const lastModified: string | undefined = __POST_LAST_MODIFIED__[post.id];
+const tags = post.data.tags;
+
+const article: ArticleMeta = {
+  headline: post.data.title,
+  publishedTime: post.data.date.toISOString(),
+  modifiedTime: lastModified ?? post.data.date.toISOString(),
+  tags: tags && tags.length > 0 ? tags : undefined,
+};
 ---
 
 <Layout
   title={post.data.title}
   description={post.data.description}
   active="blog"
+  article={article}
 >
   <PostLayout>
     <Fragment slot="header">

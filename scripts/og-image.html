@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>分享卡片配图</title>
+    <style>
+      /*
+        The site's one default card image, rendered once by headless Chrome
+        into `public/og-default.jpg`.
+
+        The fonts are the site's own, loaded straight out of `node_modules`
+        over `file://` — no network, and the Chinese glyphs are exactly the
+        ones the site itself uses, so a character cannot come out wrong. The
+        paths are relative to this file, which sits in `scripts/` one level
+        below the repository root.
+
+        The background is the brand teal a few steps down — `accent-900`,
+        close to the theme colour `#0f766e` but dark enough to carry white
+        text. The lighter accents come from the same scale.
+      */
+      @font-face {
+        font-family: "Noto Sans SC";
+        src: url("../node_modules/@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-600-normal.woff2")
+          format("woff2");
+        font-weight: 600;
+        font-display: block;
+      }
+
+      @font-face {
+        font-family: "Inter";
+        src: url("../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
+          format("woff2");
+        font-weight: 100 900;
+        font-display: block;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: #0b534d;
+        font-family: "Inter", "Noto Sans SC", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: geometricPrecision;
+      }
+
+      .card {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /*
+        The favicon itself, copied over from `public/favicon.svg` — the same
+        rounded square and the same two strokes, so the card carries the
+        site's real mark rather than a letter drawn in its place.
+      */
+      .mark {
+        width: 150px;
+        height: 150px;
+      }
+
+      .mark svg {
+        display: block;
+        width: 150px;
+        height: 150px;
+      }
+
+      .rule {
+        width: 76px;
+        height: 2px;
+        margin: 40px 0 30px;
+        background: #5eead4;
+      }
+
+      h1 {
+        font-family: "Noto Sans SC", "Inter", sans-serif;
+        font-weight: 600;
+        font-size: 58px;
+        line-height: 1.2;
+        letter-spacing: 0.01em;
+        color: #f8fafc;
+      }
+
+      p {
+        margin-top: 22px;
+        font-family: "Noto Sans SC", "Inter", sans-serif;
+        font-weight: 600;
+        font-size: 25px;
+        line-height: 1.4;
+        letter-spacing: 0.06em;
+        color: #cfe4e2;
+      }
+
+      /*
+        The decoration: a dot grid in one corner. It sits well away from the
+        text, so it reads as texture rather than as content — a card is often
+        cropped.
+      */
+      .dots {
+        position: absolute;
+        left: 58px;
+        bottom: 56px;
+        width: 186px;
+        height: 124px;
+        background-image: radial-gradient(
+          circle,
+          #87bbb7 1.7px,
+          transparent 1.8px
+        );
+        background-size: 23px 23px;
+        opacity: 0.45;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="dots"></div>
+
+      <div class="mark">
+        <!--
+          The favicon, copied over from `public/favicon.svg` — the same
+          rounded square and the same two strokes, so the card carries the
+          site's real mark rather than a letter drawn in its place.
+
+          The copy drops the `prefers-color-scheme` query the original
+          carries. That query asks the machine, not this document, so a
+          render on a dark-mode desktop would produce a different picture
+          from the same file. The palette is pinned here instead: the
+          favicon's light colours, written out. The artwork is unchanged —
+          only the choice of palette stops depending on where the render
+          happened to run.
+        -->
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 64 64"
+          width="150"
+          height="150"
+        >
+          <style>
+            .bg {
+              fill: #f0fdfa;
+            }
+            .bar-a {
+              stroke: #0f766e;
+            }
+            .bar-b {
+              stroke: #14b8a6;
+            }
+          </style>
+          <rect class="bg" width="64" height="64" rx="16" />
+          <line
+            class="bar-a"
+            x1="27"
+            y1="18"
+            x2="21"
+            y2="46"
+            stroke-width="5"
+            stroke-linecap="round"
+          />
+          <line
+            class="bar-b"
+            x1="43"
+            y1="18"
+            x2="37"
+            y2="46"
+            stroke-width="5"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <div class="rule"></div>
+
+      <h1>邓明聪 · 个人博客</h1>
+      <p>业余产品经理，用 AI 把想法变成自己的产品</p>
+    </div>
+  </body>
+</html>

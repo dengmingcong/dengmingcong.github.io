@@ -45,6 +45,7 @@
     "prettier": "3.10.1",
     "prettier-plugin-astro": "0.14.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "schema-dts": "2.1.0",
     "typescript": "^6.0.3"
   }
 }

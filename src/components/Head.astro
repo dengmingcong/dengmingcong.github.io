@@ -74,14 +74,45 @@ import "@fontsource/noto-sans-sc/400.css";
 import "@fontsource/noto-sans-sc/500.css";
 import "@fontsource/noto-sans-sc/600.css";
 
+import type { ArticleMeta } from "@types";
+import { BLOG, HOME, OG_IMAGE, SITE, SOCIALS } from "@consts";
+import type {
+  BlogPosting,
+  BreadcrumbList,
+  Person,
+  WebSite,
+  WithContext,
+} from "schema-dts";
+
 interface Props {
   title: string;
   description: string;
   image?: string;
+  /*
+    The article metadata, on article pages. Its presence is what tells
+    the rest of this component that the page is an article.
+
+    `noindex` asks crawlers to keep the page out of their index. The 404
+    page is the one that uses it: that page is not in the index, and the
+    address it would otherwise claim as its own does not exist.
+  */
+  article?: ArticleMeta;
+  noindex?: boolean;
 }
 
 /*
   The canonical URL.
+
+  A canonical link says "the real version of this page lives at that
+  address" — which is a claim about a page that exists. The 404 page has
+  no such claim to make: its own address is a dead end, and pointing a
+  crawler at it asks it to treat a dead end as the canonical version of
+  itself. So the page that asks not to be indexed also drops the
+  canonical link, and every other page keeps it.
+
+  The robots tag is deliberately absent on the other pages: "noindex" is
+  not the default, and saying so on every page would be a claim the site
+  has not earned.
 
   `build.format: "file"` writes every page as `<path>.html`, so Astro's
   URL carries the extension — `/blog/<slug>.html` — while the URL
@@ -94,7 +125,244 @@ const canonicalURL = new URL(
   Astro.site
 );
 
-const { title, description, image = "/og-default.jpg" } = Astro.props;
+const {
+  title,
+  description,
+  image = OG_IMAGE.PATH,
+  article,
+  noindex,
+} = Astro.props;
+
+/*
+  The card image, absolute. Social platforms fetch it on their own, from
+  wherever the page is shared — a relative path would mean nothing to them.
+
+  The author's own page, absolute too: `article:author` points at it, and so
+  does the `Person` node.
+*/
+const imageURL = new URL(image, canonicalURL).href;
+const authorURL = new URL("/about", Astro.site).href;
+
+/*
+  The feed's address, absolute.
+
+  Feed readers pick it up out of the page's markup and resolve it against
+  whatever they take the page's address to be. The absolute form leaves
+  nothing to resolve.
+
+  The two ways in: the sitemap tells a crawler where everything is, the
+  feed link tells a browser or a reader where the subscription is.
+  Without the second one, a visitor has to be handed the address, or go
+  looking for it.
+
+  The sitemap is named by a root-relative path, which resolves the same
+  way from every page.
+*/
+const feedURL = new URL("/rss.xml", Astro.site).href;
+
+/*
+  The social card.
+
+  `og:type` is what tells a platform whether it is sharing a page or an
+  article; a hardcoded "website" makes every article look like a landing page
+  in the card.
+
+  The image tags describe the site's one default card, so they are the same
+  on every page. The width and height let a platform lay the card out before
+  it has fetched the image, and the alt text is what a reader who cannot see
+  the image gets instead.
+
+  The Twitter tags use `name`, not `property`. X's own documentation asks for
+  `name`; Facebook's Open Graph asks for `property`. The two spellings are
+  not interchangeable, and X's parser ignores `property` — which is how the
+  image's alt text used to go missing. `twitter:site` and `twitter:creator`
+  are left out on purpose: they name accounts, and this site has no X
+  account.
+
+  The article tags say what kind of thing this page is, so they belong on
+  article pages only. Their two dates are the same ones the structured data
+  quotes.
+
+  A note on where these comments live: an HTML comment in a template reaches
+  the built page. A comment that spells out tag names — the article tags, the
+  two Twitter account tags — would then appear in the page's own text, where
+  a checker looking for "is this an article page" would find it on pages that
+  are not articles. The reasoning therefore lives up here, in the frontmatter,
+  where it is not rendered.
+*/
+
+/*
+  Structured data.
+
+  One `<script type="application/ld+json">` per top-level type, not a single
+  `@graph`: Google's own examples are separate scripts, and the rich results
+  test reports per type — so what the author gets back reads "BlogPosting is
+  missing datePublished" rather than "node 3 in @graph is wrong" (research.md
+  D1). Cross-script `@id` references are standard practice, so the nodes stay
+  independent without duplicating the author object on every page.
+
+  Serialisation does exactly one thing: `<` becomes the six characters
+  `\u003c`, which is what stops a `</script>` inside a value from closing the
+  tag early. It is *not* HTML-entity escaping — `<script>` is a raw text
+  element, so entities in its content are never decoded, and an ASCII quote in
+  a title would reach a crawler as the literal `&quot;` (research.md D9).
+
+  `is:inline` is not written out: Astro implies it whenever a `<script>` carries
+  any attribute other than `src`, and `type="application/ld+json"` already
+  qualifies.
+
+  The list holds one entry per top-level type. Every node is typed where it is
+  built — `WithContext<...>` from `schema-dts`, which makes a misspelled field
+  name or a missing `@context` a type error rather than something a crawler
+  discovers. The list itself stays untyped: `schema-dts` types `Person` as a
+  union that includes a bare string, which an `object[]` would reject.
+*/
+function toJsonLd(node: unknown): string {
+  return JSON.stringify(node).replace(/</g, "\\u003c");
+}
+
+/*
+  The two nodes every page carries: the site itself and its author.
+
+  Both are addressed by `@id`, so the article nodes can point at them
+  (`author: { "@id": … }`, `isPartOf: { "@id": … }`) instead of repeating the
+  author object in every article — the arrangement Google's profile-page
+  documentation uses. A reference only resolves when the node it names is on
+  the same page, which is why these two are emitted everywhere and not just on
+  `/about`.
+
+  The field sets are Google's current recommendations, not everything
+  schema.org allows. `publisher` is left out (it is not in Google's site-name
+  table) and so is `potentialAction` (the sitelinks search box was retired
+  globally on 2024-11-21, and this site has no search results page for a
+  `SearchAction` to target). `schema-dts` accepts both — leaving them out is a
+  decision, not a type constraint (research.md D1b).
+*/
+const siteID = new URL("#website", Astro.site).href;
+const personID = new URL("#person", Astro.site).href;
+
+const website: WithContext<WebSite> = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": siteID,
+  url: new URL("/", Astro.site).href,
+  name: SITE.TITLE,
+  description: SITE.DESCRIPTION,
+  inLanguage: SITE.LANGUAGE,
+};
+
+/*
+  `sameAs` carries the author's own GitHub profile and nothing else: no
+  `?tab=repositories` variants (redundant) and no repository URLs (a repository
+  is not a profile page for the same person).
+*/
+const github = SOCIALS.find(social => social.NAME === "GitHub");
+
+const person: WithContext<Person> = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "@id": personID,
+  name: SITE.TITLE,
+  url: authorURL,
+  email: SITE.EMAIL,
+  sameAs: github?.HREF,
+};
+
+const structuredData: unknown[] = [website, person];
+
+/*
+  The article node, on article pages only.
+
+  Everything in it has to match what the reader can see on the page: the
+  headline is the post's own title, the description is the very string the
+  `<meta name="description">` tag carries, and the dates are the ones the page
+  and the sitemap quote. A search engine that finds a structured description
+  differing from the visible one learns to distrust the whole block.
+
+  `author` and `isPartOf` are references rather than copies of the author and
+  site objects — the two nodes they name are on this page already.
+
+  `mainEntityOfPage` carries the page's own address, which is the same string
+  the canonical link and the sitemap entry use, so the four places cannot
+  drift apart.
+
+  `publisher` is deliberately absent: Google's article documentation has no
+  such property, and adding one would put a fictional Organization into the
+  knowledge graph.
+
+  The image's `width` and `height` are strings. schema.org types them as
+  `QuantitativeValue | Text`, so `schema-dts` rejects a number; Google's parser
+  accepts either, and the string keeps the type check honest.
+*/
+if (article) {
+  const blogPosting: WithContext<BlogPosting> = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": `${canonicalURL.href}#article`,
+    headline: article.headline,
+    description,
+    image: {
+      "@type": "ImageObject",
+      url: new URL(OG_IMAGE.PATH, Astro.site).href,
+      width: String(OG_IMAGE.WIDTH),
+      height: String(OG_IMAGE.HEIGHT),
+      caption: OG_IMAGE.ALT,
+    },
+    datePublished: article.publishedTime,
+    dateModified: article.modifiedTime,
+    author: { "@id": personID },
+    mainEntityOfPage: { "@id": canonicalURL.href },
+    inLanguage: SITE.LANGUAGE,
+    keywords: article.tags,
+    isPartOf: { "@id": siteID },
+  };
+
+  structuredData.push(blogPosting);
+
+  /*
+    The breadcrumb trail, on article pages only.
+
+    Three levels — the site root, the blog index, this article — with
+    `position` counting up from 1 without a gap. Google only renders a
+    breadcrumb when it has at least two levels, and it expects the
+    positions to run 1, 2, 3 in order.
+
+    The names come from the same constants the pages themselves use, so the
+    trail cannot drift away from the site's own labels.
+
+    The last level carries no `item`: that is the page the reader is
+    already on, so its address is implied by the page itself. Google's
+    documentation says a `name` without an `item` is fine, and the address
+    would otherwise be the page's own URL repeated for no gain.
+
+    The two addresses that do appear are absolute and shaped exactly like
+    the canonical links: the site root and `/blog`, no file extension and
+    no trailing slash. They are built the same way the canonical link is
+    built, so the trail cannot drift away from the pages it points at.
+  */
+  const breadcrumb: WithContext<BreadcrumbList> = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": `${canonicalURL.href}#breadcrumb`,
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: HOME.TITLE,
+        item: new URL("/", Astro.site).href,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: BLOG.TITLE,
+        item: new URL("/blog", Astro.site).href,
+      },
+      { "@type": "ListItem", position: 3, name: article.headline },
+    ],
+  };
+
+  structuredData.push(breadcrumb);
+}
 ---
 
 <!-- Global Metadata -->
@@ -105,26 +373,65 @@ const { title, description, image = "/og-default.jpg" } = Astro.props;
 <meta name="generator" content={Astro.generator} />
 
 <!-- Canonical URL -->
-<link rel="canonical" href={canonicalURL} />
+{!noindex && <link rel="canonical" href={canonicalURL} />}
+{noindex && <meta name="robots" content="noindex, follow" />}
+
+<!-- Crawl entry points -->
+<link rel="sitemap" href="/sitemap-index.xml" />
+<link
+  rel="alternate"
+  type="application/rss+xml"
+  title={SITE.TITLE}
+  href={feedURL}
+/>
 
 <!-- Primary Meta Tags -->
 <title>{title}</title>
 <meta name="title" content={title} />
 <meta name="description" content={description} />
+<meta name="author" content={SITE.TITLE} />
 
 <!-- Open Graph / Facebook -->
-<meta property="og:type" content="website" />
+<meta property="og:type" content={article ? "article" : "website"} />
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={new URL(image, canonicalURL)} />
+<meta property="og:image" content={imageURL} />
+<meta property="og:image:alt" content={OG_IMAGE.ALT} />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:secure_url" content={imageURL} />
+<meta property="og:image:width" content={String(OG_IMAGE.WIDTH)} />
+<meta property="og:image:height" content={String(OG_IMAGE.HEIGHT)} />
+<meta property="og:site_name" content={SITE.TITLE} />
+<meta property="og:locale" content={SITE.LANGUAGE.replace("-", "_")} />
 
 <!-- Twitter -->
-<meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={canonicalURL} />
-<meta property="twitter:title" content={title} />
-<meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={new URL(image, canonicalURL)} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={canonicalURL} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageURL} />
+<meta name="twitter:image:alt" content={OG_IMAGE.ALT} />
+
+<!-- Article -->
+{
+  article && (
+    <>
+      <meta property="article:published_time" content={article.publishedTime} />
+      <meta property="article:modified_time" content={article.modifiedTime} />
+      <meta property="article:author" content={authorURL} />
+      {article.tags?.map(tag => (
+        <meta property="article:tag" content={tag} />
+      ))}
+    </>
+  )
+}
+
+{
+  structuredData.map(node => (
+    <script type="application/ld+json" set:html={toJsonLd(node)} />
+  ))
+}
 
 <!--
   PageFind.
