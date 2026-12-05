@@ -11,6 +11,7 @@ import {
 } from "@shikijs/transformers";
 import { rehypeTableWrapper } from "./src/utils/rehypeTableWrapper";
 import { readPostMeta } from "./scripts/post-meta";
+import { seoChecks } from "./scripts/seo-checks";
 
 /*
   The callout titles are Chinese — the plugin's built-in ones are English
@@ -133,6 +134,15 @@ export default defineConfig({
         return lastModified ? { ...item, lastmod: lastModified } : item;
       },
     }),
+
+    /*
+      The title and description check.
+
+      It is handed the posts that were read at the top of this file, so
+      the frontmatter is parsed exactly once — the integration consumes
+      what it is given and never goes looking for the files itself.
+    */
+    seoChecks(posts),
   ],
   vite: {
     plugins: [tailwindcss()],
