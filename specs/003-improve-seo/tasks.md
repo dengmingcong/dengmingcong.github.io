@@ -8,7 +8,7 @@ description: "提升站点 SEO 友好度 —— 任务清单"
 
 **分支**: `feature/003-improve-seo` · **日期**: 2026-12-04
 
-**进度**: **14 / 27 完成** —— T015 的图稿待作者过目，确认后即可进 T016（Phase 5 US3 面包屑）
+**进度**: **15 / 28 完成** —— T015 的图稿已按 2026-12-05 的新口号重出，待作者过目；确认后即可进 T016（Phase 5 US3 面包屑）
 
 | 阶段 | 状态 | 任务 |
 |---|---|---|
@@ -16,11 +16,11 @@ description: "提升站点 SEO 友好度 —— 任务清单"
 | Phase 2 Foundational | ✅ 完成 | T003 ✓ · T004 ✓ · T005 ✓ |
 | Phase 3 US1 结构化数据（P1）🎯 MVP | ✅ 完成 | T006 ✓ · T007 ✓ · T008 ✓ · T009 ✓ |
 | Phase 4 US2 分享卡片（P1） | 🔶 进行中 | T010 ✓ · T011 ✓ · T012 ✓ · T013 ✓ · T014 ✓ · T015 待确认 |
-| Phase 4 US2 分享卡片（P1） | ⬜ 未开始 | T010 · T011 · T012 · T013 · T014 · T015 |
 | Phase 5 US3 面包屑（P2） | ⬜ 未开始 | T016 · T017 |
 | Phase 6 US4 索引清单（P2） | ⬜ 未开始 | T018 · T019 · T020 · T021 |
 | Phase 7 US5 标题摘要约束（P2） | ⬜ 未开始 | T022 · T023 · T024 |
 | Phase 8 Polish | ⬜ 未开始 | T025 · T026 · T027 |
+| Phase 9 定位文案（2026-12-05 追加） | ✅ 完成 | T028 ✓ |
 
 **格式**: `- [ ] [ID] [P?] [Story?] 描述（含文件路径）`（完成的任务勾成 `- [x]`）
 
@@ -79,8 +79,8 @@ description: "提升站点 SEO 友好度 —— 任务清单"
 - [x] T011 [US2] 在 `src/components/Head.astro` 补齐 Open Graph 标签：`og:site_name`（`邓明聪`）、`og:locale`（`zh_CN` —— Open Graph 协议用**下划线**分隔语言与地区，与 `<html lang>` 的 `zh-CN` 不同）、`og:image`（默认配图的**绝对地址**）、`og:image:alt`（非空）、`og:image:type`（`image/jpeg`）、`og:image:secure_url`（与 `og:image` 同址）、`og:image:width`（`1200`）、`og:image:height`（`630`）。验证：9 个页面逐条核对 —— `og:url` 与 canonical 相同、`og:title` 与 `<title>` 相同、`og:description` 与 `meta description` 相同、`og:image` 为绝对地址 `https://dengmingcong.github.io/og-default.jpg`、`og:image:alt` 非空、`og:image:type` = `image/jpeg`、`og:image:secure_url` 与 `og:image` 同址、`og:image:width` / `height` = `1200` / `630`、`og:site_name` = `邓明聪`、`og:locale` = `zh_CN`（下划线）
 - [x] T012 [US2] 在 `src/components/Head.astro` 把 Twitter 标签的属性名从 `property="twitter:…"` 改为 `name="twitter:…"`（X 的官方文档用 `name`，Facebook 的 Open Graph 用 `property`，两者不通用），并补上 `twitter:image:alt`（与 `og:image:alt` 相同）。**不输出** `twitter:site` / `twitter:creator` —— 站点没有 X/Twitter 账号（`SOCIALS` 里只有 GitHub、邮件、RSS）。`twitter:url` 保留不动（X 的官方清单里没有它，但它是无害的冗余）。验证：全站 `property="twitter:` 出现 **0** 次；每个页面 `name="twitter:…"` **6** 条；`twitter:image:alt` 与 `og:image:alt` 逐字相同；`twitter:site` / `twitter:creator` 出现 **0** 次
 - [x] T013 [US2] 在 `src/components/Head.astro` 输出文章页专有的 `article:*` 标签，**仅当 `article` prop 存在时输出**：`article:published_time` 与 `article:modified_time`（ISO 8601，取值与结构化数据的 `datePublished` / `dateModified` 同源 —— 两者**不同**：D11 之后 `dateModified` 取「发布日期与最后提交时间中较晚的一个」）、`article:author`（作者主页 `/about` 的**绝对地址**）、`article:tag`（每个标签一条，可重复）。验证：`dist/blog/stoma.html` 里有 `article:published_time` 等标签，而 `dist/blog.html` 里 `article:` 出现次数为 **0**。验证：`dist/blog/stoma.html` 里有 `article:published_time` 等标签，而 `dist/blog.html` 里 `article:` 出现次数为 **0**（文章页 5 条：published / modified / author / 两条 tag；两个日期与结构化数据逐字相同）
-- [x] T014 [P] [US2] 新建 `scripts/og-image.html`：分享图的 HTML 源，画布 1200×630，**背景用主题色的深色档 `accent-900`（`#0B534D`，接近品牌色 `#0F766E`）**、**标识直接用 `public/favicon.svg` 的图形**（同一个圆角方块与那两道斜笔画，不再用字母代替）、标题之下的细线用 `#5EEAD4`、点阵用 `#87BBB7`（站点 `accent-400`）—— **这三点是作者看过初稿后定的**：初稿是深蓝底 + 反白的字母 `d`，作者要求换成 favicon 并把背景换成接近主题色的颜色。favicon 的配色在源文件里由 `prefers-color-scheme` 决定，而那条查询问的是机器而不是文档，所以内联副本**把配色钉死**（浅色一档写死、去掉媒体查询）—— 否则同一份文件在深色模式的机器上会渲出另一张图。标题「邓明聪 · 个人博客」、副标题「软件测试工程师 · 接口自动化测试 · 用 AI 做自己的产品」。字体用 `file://` **相对路径**引用 `../node_modules/@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-600-normal.woff2` 与 `../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2`（通过 `@font-face` 的 `src`），**不依赖网络** —— 中文字形必须一字不差。构图延续旧图语言：深蓝底 + 居中「d」标识 + 点阵／细线装饰。验证：无头 Chrome 渲染成功（1200×630），中文字形与文案一字不差
-- [ ] T015 [US2] 用无头 Chrome 渲染 `scripts/og-image.html` 为 1200×630 PNG（`--headless --disable-gpu --hide-scrollbars --window-size=1200,630 --screenshot=…`），再用 macOS 自带的 `sips` 转成 JPEG（`-s format jpeg -s formatOptions 80`）并**替换 `public/og-default.jpg`**（**路径不变**，全站只此一张）。产出物必须是 1200×630 且 ≤ 300 KB（旧图是 5472×3072 / 1.4 MB）。**把图稿交给作者过目，作者确认后才算完成** —— 章程原则 III，作者对最终图稿有否决权。验证：`sips -g pixelWidth -g pixelHeight public/og-default.jpg` 输出 `1200 × 630`；`ls public/ | grep -i 'og-'` 只有 `og-default.jpg` 一个。验证：`sips -g pixelWidth -g pixelHeight public/og-default.jpg` 输出 `1200 × 630`；`ls public/ | grep -i 'og-'` 只有 `og-default.jpg` 一个。**当前状态：第二稿已产出并替换（1200×630 / 45 KB，约为旧图的 3%），待作者确认** —— 作者若否决则按意见重做
+- [x] T014 [P] [US2] 新建 `scripts/og-image.html`：分享图的 HTML 源，画布 1200×630，**背景用主题色的深色档 `accent-900`（`#0B534D`，接近品牌色 `#0F766E`）**、**标识直接用 `public/favicon.svg` 的图形**（同一个圆角方块与那两道斜笔画，不再用字母代替）、标题之下的细线用 `#5EEAD4`、点阵用 `#87BBB7`（站点 `accent-400`）—— **这三点是作者看过初稿后定的**：初稿是深蓝底 + 反白的字母 `d`，作者要求换成 favicon 并把背景换成接近主题色的颜色。favicon 的配色在源文件里由 `prefers-color-scheme` 决定，而那条查询问的是机器而不是文档，所以内联副本**把配色钉死**（浅色一档写死、去掉媒体查询）—— 否则同一份文件在深色模式的机器上会渲出另一张图。标题「邓明聪 · 个人博客」、副标题「业余产品经理，用 AI 把想法变成自己的产品」（副标题于 2026-12-05 随站点新定位一并换掉）。字体用 `file://` **相对路径**引用 `../node_modules/@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-600-normal.woff2` 与 `../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2`（通过 `@font-face` 的 `src`），**不依赖网络** —— 中文字形必须一字不差。构图延续旧图语言：居中标识 + 点阵／细线装饰 —— 标识已由字母改为 favicon 图形、背景已由深蓝改为品牌青深色档（见本条前文）。验证：无头 Chrome 渲染成功（1200×630），中文字形与文案一字不差
+- [ ] T015 [US2] 用无头 Chrome 渲染 `scripts/og-image.html` 为 1200×630 PNG（`--headless --disable-gpu --hide-scrollbars --window-size=1200,630 --screenshot=…`），再用 macOS 自带的 `sips` 转成 JPEG（`-s format jpeg -s formatOptions 80`）并**替换 `public/og-default.jpg`**（**路径不变**，全站只此一张）。产出物必须是 1200×630 且 ≤ 300 KB（旧图是 5472×3072 / 1.4 MB）。**把图稿交给作者过目，作者确认后才算完成** —— 章程原则 III，作者对最终图稿有否决权。验证：`sips -g pixelWidth -g pixelHeight public/og-default.jpg` 输出 `1200 × 630`；`ls public/ | grep -i 'og-'` 只有 `og-default.jpg` 一个。**当前状态：第三稿已按 2026-12-05 的新口号重出并替换（1200×630 / 42 KB，约为旧图的 3%），待作者确认** —— 作者若否决则按意见重做
 
 ---
 
@@ -127,6 +127,33 @@ description: "提升站点 SEO 友好度 —— 任务清单"
 - [ ] T025 [P] 新建 `docs/seo.md`：面向作者的**约定清单**（不是教程）—— 标题与摘要的长度区间、摘要的开头禁忌、结构化数据包含哪些类型与字段、分享图的规格与文案、修改这些内容时该动哪个文件
 - [ ] T026 [P] 在 `README.md` 的文档索引里加一行：`- [SEO](docs/seo.md) - 标题摘要约定、结构化数据、分享图与抓取入口。`
 - [ ] T027 按 `specs/003-improve-seo/quickstart.md` 的 **12 关**逐条跑一遍并记录结果（第 12 关会临时放一篇探针文章，**跑完必须删除**并确认产物里没有它），再走一遍文末的人工核对清单（分享卡片预览、浅色／深色渲染、导航与页脚与改动前一致、`Person.sameAs` 指向真实 GitHub 主页、面包屑三级逐级点开都能打开）。最后跑 `pnpm check`（0 errors）、`pnpm lint`、`pnpm format:check`、`pnpm build`（exit 0）
+
+---
+
+## Phase 9: 站点定位文案（2026-12-05 追加）
+
+**目的**: 作者在澄清阶段决定换掉站点口号 —— 去掉原职业与原方向，重点放在
+「产品经理」与「用 AI 实现自己的产品构思」上（spec.md `### Session 2026-12-05`）。
+改动**只发生在机器可读层**，页面可见正文与文章正文按 FR-045 保持原样。
+
+- [x] T028 [US2] 按新定位改机器可读层，**共 5 处字符串**（FR-044）：① `src/consts.ts`
+  的 `SITE.DESCRIPTION` → 「邓明聪的个人博客 —— 业余产品经理，用 AI 把想法变成自己的产品。」；
+  ② `src/consts.ts` 的 `HOME.DESCRIPTION` → 与 ① 逐字相同；③ `src/consts.ts` 的
+  `BLOG.DESCRIPTION` → 「一个业余产品经理用 AI 做产品的笔记 —— 构思、验证与落地。」
+  （与其它列表页描述两两不同，FR-006）；④ `src/content/info/about.mdx` 的 frontmatter
+  `description` → 「邓明聪 —— 业余产品经理，用 AI 把想法变成自己的产品。」；
+  ⑤ `scripts/og-image.html` 的副标题 → 「业余产品经理，用 AI 把想法变成自己的产品」
+  （FR-017），据此重出 `public/og-default.jpg`（版式不动，只换这一行字）。另外把
+  `docs/configuration.md` 里引用 `SITE.DESCRIPTION` 的示例代码同步 —— 它抄的就是那个
+  常量，不改就与实际值对不上。**不动**：`src/content/info/intro.mdx` 正文与任何文章正文
+  （FR-045 —— 首页可见简介仍写着「职业是软件测试工程师，目前的方向是接口自动化测试」，
+  这是作者确认的已知例外）。验证：`pnpm build` exit 0、`astro check` 0 errors、
+  `eslint` 与 `format:check` 通过；9 个页面逐页核对 —— 机器可读层（`meta description`、
+  `og:description`、`twitter:description`、`og:image:alt`、两个 ld+json 块、RSS 频道描述）
+  中「软件测试工程师」与「接口自动化测试」出现 **0** 次，首页 / 关于页 / 博客列表页的描述
+  分别含新口号且三者互不相同；可见正文与文章正文**逐字未变**（`职业是软件测试工程师`、
+  `方向是接口自动化测试` 两句仍在产物里，文章 stoma 正文未动）；新图 `sips` 实测
+  1200×630、43181 字节，`public/` 下仍只有 `og-default.jpg` 一个
 
 ---
 
@@ -258,7 +285,7 @@ Task: "在 src/pages/index.astro 传 documentTitle"
 | FR-013 图片替代文字 | T002、T011、T012 |
 | FR-014 图片像素宽高 | T011、T015 |
 | FR-015 全站统一默认配图 | T015 |
-| FR-016 ~ FR-020 替换默认分享图 | T014、T015 |
+| FR-016 ~ FR-020 替换默认分享图 | T014、T015、T028（副标题随新定位换掉） |
 | FR-021 文章机器可读信息 | T009（`dateModified` 的来源见 T004、T008） |
 | FR-022 站点机器可读信息 | T007 |
 | FR-023 作者机器可读信息 | T007 |
@@ -273,6 +300,8 @@ Task: "在 src/pages/index.astro 传 documentTitle"
 | FR-032 订阅源地址一致 | T017 |
 | FR-033 ~ FR-036 长度约束与告警 | T022、T023 |
 | FR-037 ~ FR-043 非目标 | 无任务（**刻意不做**） |
+| FR-044 站点定位文案 | T028 |
+| FR-045 不改写可见正文与文章正文 | T028（核对未改动；例外已写进 spec） |
 
 ---
 
@@ -285,4 +314,8 @@ Task: "在 src/pages/index.astro 传 documentTitle"
 - **提交约定**：沿用仓库既有的 conventional commits + 中文正文。每个逻辑阶段完成后提交一次（规格、计划、任务已分别提交在 `main` 上，尚未推送）
 - **已知偏差**（见 plan.md「已知偏差」）：① ~~`dateModified` 与 `datePublished` 同值~~ —— 已由 research.md D11 解决，两者现在都取「发布日期与最后提交时间中较晚的一个」；② SC-002「搜索结果里显示作者、日期、摘要」本地无法验证，取决于搜索引擎是否采纳结构化数据 —— 交付说明里需记上 Google 富媒体搜索结果测试与 Schema.org 校验器的结论
 - **`lastmod` 依赖 git 历史**：CI 必须是完整克隆（`fetch-depth: 0`）。浅克隆里 git 会把文章归到构建提交，那是一个每次部署都变的时间戳。`readPostMeta()` 有兜底检测（落在浅克隆边界上就退回发布日期并告警），但 CI 配置才是根治
+- **2026-12-05 澄清**：站点定位由「软件测试工程师 / 接口自动化测试」改为
+  「业余产品经理，用 AI 把想法变成自己的产品」（spec.md `### Session 2026-12-05`，
+  FR-044 / FR-045）。分享图的副标题随之换掉并重出 —— T015 的图稿因此重新回到
+  「待作者过目」状态。
 - **不引入**自动化测试套件 —— 验证手段见 quickstart.md
