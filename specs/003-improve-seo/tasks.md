@@ -8,7 +8,7 @@ description: "提升站点 SEO 友好度 —— 任务清单"
 
 **分支**: `feature/003-improve-seo` · **日期**: 2026-12-04
 
-**进度**: **25 / 28 完成** —— 下一个是 **T025**（Phase 8 Polish）
+**进度**: **29 / 29 完成** —— 全部任务做完，下一步是把分支合进 `main` 并部署
 
 | 阶段 | 状态 | 任务 |
 |---|---|---|
@@ -19,7 +19,7 @@ description: "提升站点 SEO 友好度 —— 任务清单"
 | Phase 5 US3 面包屑（P2） | ✅ 完成 | T016 ✓ · T017 ✓ |
 | Phase 6 US4 索引清单（P2） | ✅ 完成 | T018 ✓ · T019 ✓ · T020 ✓ · T021 ✓ |
 | Phase 7 US5 标题摘要约束（P2） | ✅ 完成 | T022 ✓ · T023 ✓ · T024 ✓ |
-| Phase 8 Polish | ⬜ 未开始 | T025 · T026 · T027 |
+| Phase 8 Polish | ✅ 完成 | T025 ✓ · T026 ✓ · T027 ✓ · T029 ✓ |
 | Phase 9 定位文案（2026-12-05 追加） | ✅ 完成 | T028 ✓ |
 
 **格式**: `- [ ] [ID] [P?] [Story?] 描述（含文件路径）`（完成的任务勾成 `- [x]`）
@@ -124,9 +124,10 @@ description: "提升站点 SEO 友好度 —— 任务清单"
 
 **目的**: 把本轮的约定固化成作者能查的文档，并跑完整体验证。
 
-- [ ] T025 [P] 新建 `docs/seo.md`：面向作者的**约定清单**（不是教程）—— 标题与摘要的长度区间、摘要的开头禁忌、结构化数据包含哪些类型与字段、分享图的规格与文案、修改这些内容时该动哪个文件
-- [ ] T026 [P] 在 `README.md` 的文档索引里加一行：`- [SEO](docs/seo.md) - 标题摘要约定、结构化数据、分享图与抓取入口。`
-- [ ] T027 按 `specs/003-improve-seo/quickstart.md` 的 **12 关**逐条跑一遍并记录结果（第 12 关会临时放一篇探针文章，**跑完必须删除**并确认产物里没有它），再走一遍文末的人工核对清单（分享卡片预览、浅色／深色渲染、导航与页脚与改动前一致、`Person.sameAs` 指向真实 GitHub 主页、面包屑三级逐级点开都能打开）。最后跑 `pnpm check`（0 errors）、`pnpm lint`、`pnpm format:check`、`pnpm build`（exit 0）
+- [x] T025 [P] 新建 `docs/seo.md`：面向作者的**约定清单**（不是教程）—— 标题与摘要的长度区间、摘要的开头禁忌、结构化数据包含哪些类型与字段、分享图的规格与文案、修改这些内容时该动哪个文件。验证：新建 `docs/seo.md`（165 行）；内容涵盖标题与摘要的长度区间与开头禁忌、页面标题的形状、各页描述清单、结构化数据的四类与各自字段、分享图的规格文案与重出命令、地址的六种形状、抓取入口、站点地图规则，以及「想改什么该动哪个文件」的对照表；`npx prettier --check docs/seo.md` 通过，`npx eslint .` 无告警
+- [x] T026 [P] 在 `README.md` 的文档索引里加一行：`- [SEO](docs/seo.md) - 标题摘要约定、结构化数据、分享图与抓取入口。`。验证：`README.md` 的文档索引在「搜索与评论」与「部署」之间插入一行 `- [SEO](docs/seo.md) - 标题摘要约定、结构化数据、分享图与抓取入口。`；`npx prettier --check README.md` 通过；链接指向的 `docs/seo.md` 真实存在
+- [x] T027 按 `specs/003-improve-seo/quickstart.md` 的 **12 关**逐条跑一遍并记录结果（第 12 关会临时放一篇探针文章，**跑完必须删除**并确认产物里没有它），再走一遍文末的人工核对清单（分享卡片预览、浅色／深色渲染、导航与页脚与改动前一致、`Person.sameAs` 指向真实 GitHub 主页、面包屑三级逐级点开都能打开）。最后跑 `pnpm check`（0 errors）、`pnpm lint`、`pnpm format:check`、`pnpm build`（exit 0）。验证：12 关逐条跑完，**全部通过** —— 关 1 静态检查 0 errors / eslint 无告警 / prettier 无差异；关 2 文章页分享语义 13 项全对（`og:type=article`、`og:site_name=邓明聪`、`og:locale=zh_CN`、两个 article: 日期、article:author 指向 /about、两条 article:tag、`og:image:alt` 非空、宽高 1200/630、`name="author"`=邓明聪），普通页 `article:` 出现 **0** 次；关 3 首页标题「邓明聪 · 个人博客」，其余 4 页仍是「页面标题 | 邓明聪」；关 4 五个列表页摘要两两不同；关 5 文章页 4 个 ld+json 块（WebSite、Person、BlogPosting、BreadcrumbList），4 个非文章页各 2 块；关 6 四块 JSON 均可独立解析、不含 `<` 与 HTML 实体；关 7 headline 是原标题、description 与 meta 一致、datePublished 与页面 time 标签一致、无 publisher、两个交叉引用都指向本页存在的节点；关 8 文章地址四处（canonical、mainEntityOfPage、站点地图、订阅源）逐字相同，面包屑两级各自与对应页面的 canonical 相同，末级 `item` 为 undefined，8 条地址无尾斜杠变体；关 9 只有 `/blog/stoma` 带 lastmod、无 404 条目、命名空间只剩 sitemap/0.9 一条；关 10 robots.txt 指向真实存在的 sitemap-index.xml、404 有 robots 无 canonical、站点地图无 404、首页有 alternate 与 sitemap 两条声明、404 无 article 型结构化数据；关 11 图 1200×630 / 43181 字节，public 下只有 og-default.jpg，无旧图残留；关 12 探针文章触发告警「标题长度为 39 个字符，超出上限 30 个字符」、**构建退出码 0**、清理后重建正常且产物里没有探针。**修了 quickstart 里三处自身有问题的地方**：① 关 8 的脚本把面包屑前两级与文章地址放在一起比（那是六个不同的地址，必然「不一致」），改成「文章地址四处一致 + 面包屑两级各自与对应页面的 canonical 相同」；尾斜杠检查原用 `grep -c '/</loc>'`，把站点根合法的尾斜杠算成变体，改成查「同一个页面是否出现两种写法」；② 关 11 的画面内容期望还写着初稿的深蓝底与字母 d，更新为现在的 favicon 标识 + 品牌青深色档 + 新副标题；③ 关 12 的探针文件名叫 `_length-probe.md`，带下划线会被内容集合的 `!**/_*` 与 `readPostMeta()` 双重排除 —— 告警永远不出现，这一关会**假绿**，已改名并在关卡里注明。人工核对清单：命令能判定的都已核对 —— 导航栏／页脚／目录／搜索模态框与改动前一致（`Header.astro`、`Footer.astro`、`PageFind.astro`、`ArrowCard.astro`、`Intro.astro` 相对分支起点未改动，`Layout.astro` 只动了 head 相关的 props）；`Person.sameAs` 指向真实 GitHub 主页；面包屑三级的地址在产物里都真实存在。**需要作者本人或线上环境确认的**：微信／微博／LinkedIn 的分享卡片预览（要线上地址）、浅色与深色两种主题的目视渲染
+- [x] T029 [US1] 在 `src/components/Head.astro` 的 Primary Meta Tags 里补上 `<meta name="author" content={SITE.TITLE} />`。**发现方式**：T027 跑关 2 时发现 —— 契约 §1.1 要求每个可索引页面输出 `<meta name="author">`，而实现里从来没有这个标签（关卡与契约都写着它，实现漏了）。验证：9 个页面各有一条 `<meta name="author" content="邓明聪">`；关 2 的 `name="author"` 项通过；`pnpm build` exit 0、`astro check` 0 errors / 0 warnings / 0 hints、`pnpm lint` 与 `pnpm format:check` 通过
 
 ---
 
@@ -273,7 +274,7 @@ Task: "在 src/pages/index.astro 传 documentTitle"
 | FR-001 canonical 与四处地址一致 | T017、T019、T021 |
 | FR-002 非空标题与摘要 | T024（现状已满足，核对） |
 | FR-003 首页标题 | T024 |
-| FR-004 作者信息 | T007（`Person`）、T013（`article:author`） |
+| FR-004 作者信息 | T007（`Person`）、T013（`article:author`）、T029（`meta name="author"`） |
 | FR-005 语言声明 | T002、T007、T011（`og:locale`） |
 | FR-006 列表页摘要互不相同 | T024 |
 | FR-007 订阅源自动发现 | T021 |
