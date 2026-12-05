@@ -8,14 +8,14 @@ description: "提升站点 SEO 友好度 —— 任务清单"
 
 **分支**: `feature/003-improve-seo` · **日期**: 2026-12-04
 
-**进度**: **15 / 28 完成** —— T015 的图稿已按 2026-12-05 的新口号重出，待作者过目；确认后即可进 T016（Phase 5 US3 面包屑）
+**进度**: **16 / 28 完成** —— 下一个是 **T016**（Phase 5 US3 面包屑）
 
 | 阶段 | 状态 | 任务 |
 |---|---|---|
 | Phase 1 Setup | ✅ 完成 | T001 ✓ · T002 ✓ |
 | Phase 2 Foundational | ✅ 完成 | T003 ✓ · T004 ✓ · T005 ✓ |
 | Phase 3 US1 结构化数据（P1）🎯 MVP | ✅ 完成 | T006 ✓ · T007 ✓ · T008 ✓ · T009 ✓ |
-| Phase 4 US2 分享卡片（P1） | 🔶 进行中 | T010 ✓ · T011 ✓ · T012 ✓ · T013 ✓ · T014 ✓ · T015 待确认 |
+| Phase 4 US2 分享卡片（P1） | ✅ 完成 | T010 ✓ · T011 ✓ · T012 ✓ · T013 ✓ · T014 ✓ · T015 ✓ |
 | Phase 5 US3 面包屑（P2） | ⬜ 未开始 | T016 · T017 |
 | Phase 6 US4 索引清单（P2） | ⬜ 未开始 | T018 · T019 · T020 · T021 |
 | Phase 7 US5 标题摘要约束（P2） | ⬜ 未开始 | T022 · T023 · T024 |
@@ -80,7 +80,7 @@ description: "提升站点 SEO 友好度 —— 任务清单"
 - [x] T012 [US2] 在 `src/components/Head.astro` 把 Twitter 标签的属性名从 `property="twitter:…"` 改为 `name="twitter:…"`（X 的官方文档用 `name`，Facebook 的 Open Graph 用 `property`，两者不通用），并补上 `twitter:image:alt`（与 `og:image:alt` 相同）。**不输出** `twitter:site` / `twitter:creator` —— 站点没有 X/Twitter 账号（`SOCIALS` 里只有 GitHub、邮件、RSS）。`twitter:url` 保留不动（X 的官方清单里没有它，但它是无害的冗余）。验证：全站 `property="twitter:` 出现 **0** 次；每个页面 `name="twitter:…"` **6** 条；`twitter:image:alt` 与 `og:image:alt` 逐字相同；`twitter:site` / `twitter:creator` 出现 **0** 次
 - [x] T013 [US2] 在 `src/components/Head.astro` 输出文章页专有的 `article:*` 标签，**仅当 `article` prop 存在时输出**：`article:published_time` 与 `article:modified_time`（ISO 8601，取值与结构化数据的 `datePublished` / `dateModified` 同源 —— 两者**不同**：D11 之后 `dateModified` 取「发布日期与最后提交时间中较晚的一个」）、`article:author`（作者主页 `/about` 的**绝对地址**）、`article:tag`（每个标签一条，可重复）。验证：`dist/blog/stoma.html` 里有 `article:published_time` 等标签，而 `dist/blog.html` 里 `article:` 出现次数为 **0**。验证：`dist/blog/stoma.html` 里有 `article:published_time` 等标签，而 `dist/blog.html` 里 `article:` 出现次数为 **0**（文章页 5 条：published / modified / author / 两条 tag；两个日期与结构化数据逐字相同）
 - [x] T014 [P] [US2] 新建 `scripts/og-image.html`：分享图的 HTML 源，画布 1200×630，**背景用主题色的深色档 `accent-900`（`#0B534D`，接近品牌色 `#0F766E`）**、**标识直接用 `public/favicon.svg` 的图形**（同一个圆角方块与那两道斜笔画，不再用字母代替）、标题之下的细线用 `#5EEAD4`、点阵用 `#87BBB7`（站点 `accent-400`）—— **这三点是作者看过初稿后定的**：初稿是深蓝底 + 反白的字母 `d`，作者要求换成 favicon 并把背景换成接近主题色的颜色。favicon 的配色在源文件里由 `prefers-color-scheme` 决定，而那条查询问的是机器而不是文档，所以内联副本**把配色钉死**（浅色一档写死、去掉媒体查询）—— 否则同一份文件在深色模式的机器上会渲出另一张图。标题「邓明聪 · 个人博客」、副标题「业余产品经理，用 AI 把想法变成自己的产品」（副标题于 2026-12-05 随站点新定位一并换掉）。字体用 `file://` **相对路径**引用 `../node_modules/@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-600-normal.woff2` 与 `../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2`（通过 `@font-face` 的 `src`），**不依赖网络** —— 中文字形必须一字不差。构图延续旧图语言：居中标识 + 点阵／细线装饰 —— 标识已由字母改为 favicon 图形、背景已由深蓝改为品牌青深色档（见本条前文）。验证：无头 Chrome 渲染成功（1200×630），中文字形与文案一字不差
-- [ ] T015 [US2] 用无头 Chrome 渲染 `scripts/og-image.html` 为 1200×630 PNG（`--headless --disable-gpu --hide-scrollbars --window-size=1200,630 --screenshot=…`），再用 macOS 自带的 `sips` 转成 JPEG（`-s format jpeg -s formatOptions 80`）并**替换 `public/og-default.jpg`**（**路径不变**，全站只此一张）。产出物必须是 1200×630 且 ≤ 300 KB（旧图是 5472×3072 / 1.4 MB）。**把图稿交给作者过目，作者确认后才算完成** —— 章程原则 III，作者对最终图稿有否决权。验证：`sips -g pixelWidth -g pixelHeight public/og-default.jpg` 输出 `1200 × 630`；`ls public/ | grep -i 'og-'` 只有 `og-default.jpg` 一个。**当前状态：第三稿已按 2026-12-05 的新口号重出并替换（1200×630 / 42 KB，约为旧图的 3%），待作者确认** —— 作者若否决则按意见重做
+- [x] T015 [US2] 用无头 Chrome 渲染 `scripts/og-image.html` 为 1200×630 PNG（`--headless --disable-gpu --hide-scrollbars --window-size=1200,630 --screenshot=…`），再用 macOS 自带的 `sips` 转成 JPEG（`-s format jpeg -s formatOptions 80`）并**替换 `public/og-default.jpg`**（**路径不变**，全站只此一张）。产出物必须是 1200×630 且 ≤ 300 KB（旧图是 5472×3072 / 1.4 MB）。**把图稿交给作者过目，作者确认后才算完成** —— 章程原则 III，作者对最终图稿有否决权。验证：`sips -g pixelWidth -g pixelHeight public/og-default.jpg` 输出 `1200 × 630`；`ls public/ | grep -i 'og-'` 只有 `og-default.jpg` 一个。**已获作者确认**（2026-12-05）：第三稿按新口号「业余产品经理，用 AI 把想法变成自己的产品」重出并替换（1200×630 / 43 KB，约为旧图的 3%），作者看过后认可。Phase 4 至此收尾
 
 ---
 
@@ -316,6 +316,5 @@ Task: "在 src/pages/index.astro 传 documentTitle"
 - **`lastmod` 依赖 git 历史**：CI 必须是完整克隆（`fetch-depth: 0`）。浅克隆里 git 会把文章归到构建提交，那是一个每次部署都变的时间戳。`readPostMeta()` 有兜底检测（落在浅克隆边界上就退回发布日期并告警），但 CI 配置才是根治
 - **2026-12-05 澄清**：站点定位由「软件测试工程师 / 接口自动化测试」改为
   「业余产品经理，用 AI 把想法变成自己的产品」（spec.md `### Session 2026-12-05`，
-  FR-044 / FR-045）。分享图的副标题随之换掉并重出 —— T015 的图稿因此重新回到
-  「待作者过目」状态。
+  FR-044 / FR-045）。分享图的副标题随之换掉并重出，作者看过后认可 —— T015 已勾选。
 - **不引入**自动化测试套件 —— 验证手段见 quickstart.md
