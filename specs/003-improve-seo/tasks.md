@@ -8,7 +8,7 @@ description: "提升站点 SEO 友好度 —— 任务清单"
 
 **分支**: `feature/003-improve-seo` · **日期**: 2026-12-04
 
-**进度**: **18 / 28 完成** —— 下一个是 **T018**（Phase 6 US4 索引清单）
+**进度**: **22 / 28 完成** —— 下一个是 **T022**（Phase 7 US5 标题摘要约束）
 
 | 阶段 | 状态 | 任务 |
 |---|---|---|
@@ -17,7 +17,7 @@ description: "提升站点 SEO 友好度 —— 任务清单"
 | Phase 3 US1 结构化数据（P1）🎯 MVP | ✅ 完成 | T006 ✓ · T007 ✓ · T008 ✓ · T009 ✓ |
 | Phase 4 US2 分享卡片（P1） | ✅ 完成 | T010 ✓ · T011 ✓ · T012 ✓ · T013 ✓ · T014 ✓ · T015 ✓ |
 | Phase 5 US3 面包屑（P2） | ✅ 完成 | T016 ✓ · T017 ✓ |
-| Phase 6 US4 索引清单（P2） | ⬜ 未开始 | T018 · T019 · T020 · T021 |
+| Phase 6 US4 索引清单（P2） | ✅ 完成 | T018 ✓ · T019 ✓ · T020 ✓ · T021 ✓ |
 | Phase 7 US5 标题摘要约束（P2） | ⬜ 未开始 | T022 · T023 · T024 |
 | Phase 8 Polish | ⬜ 未开始 | T025 · T026 · T027 |
 | Phase 9 定位文案（2026-12-05 追加） | ✅ 完成 | T028 ✓ |
@@ -101,10 +101,10 @@ description: "提升站点 SEO 友好度 —— 任务清单"
 
 **独立测试**: 检查生成的站点地图，确认每一条文章记录都带有该文章的发布日期作为最后更新时间，而静态页面的记录不带该字段，且其中的地址全部可以正常访问；确认 404 页面带有不被收录的声明；确认在任意页面的源代码中都能找到指向订阅源的声明。
 
-- [ ] T018 [P] [US4] 实现 404 页的不收录声明：在 `src/components/Head.astro` 中 `noindex` 为真时输出 `<meta name="robots" content="noindex, follow" />` 并**抑制 canonical**（canonical 的语义是「这个页面的正身是那个地址」，而 404 页没有正身；现在输出的 `https://dengmingcong.github.io/404` 是一个**并不存在**的地址，纯噪声）；在 `src/pages/404.astro` 传 `noindex`。其余页面照常输出 canonical，且**不输出** robots 标签（默认允许收录）
-- [ ] T019 [P] [US4] 在 `astro.config.ts` 给 `sitemap()` 加 `serialize` 回调：用 T004 已经算好的 `lastModifiedById` 映射，只给文章 URL（`/blog/<id>`）挂 `lastmod`（取 `lastModified` —— 发布日期与最后提交时间中较晚的一个），静态页（`/`、`/about`、`/archives`、`/blog`、`/tags`、`/tags/*`）**不带**该字段（每次部署都变的时间戳会被搜索引擎忽略；Google 明确说聚合页可以不写）。注意 `serialize` 必须**返回** item 而不是原地改。验证：`dist/sitemap-0.xml` 里只有 `/blog/stoma` 那一条带 `<lastmod>`，且它与结构化数据的 `dateModified` 逐字相同
-- [ ] T020 [US4] 在 `astro.config.ts` 给 `sitemap()` 加 `namespaces`，把 `news` / `xhtml` / `image` / `video` 四个命名空间逐个关掉 —— 本站没有新闻、没有多语言、没有图片页、没有视频，它们全是空壳，官方文档称之为 XML 膨胀。验证：`grep -o 'xmlns="[^"]*"' dist/sitemap-0.xml` 只剩 `http://www.sitemaps.org/schemas/sitemap/0.9` 一条
-- [ ] T021 [US4] 在 `src/components/Head.astro` 输出两条抓取入口声明：`<link rel="sitemap" href="/sitemap-index.xml" />` 与 `<link rel="alternate" type="application/rss+xml" title="邓明聪" href="{订阅源绝对地址}" />`（订阅源现址是 `/rss.xml`）。浏览器与阅读器据此自动发现订阅源，访客无需手动输入地址。验证：`dist/index.html` 里有这两条链接；`dist/404.html` 有 robots 标签且 `grep -c 'rel="canonical"'` 为 **0**
+- [x] T018 [P] [US4] 实现 404 页的不收录声明：在 `src/components/Head.astro` 中 `noindex` 为真时输出 `<meta name="robots" content="noindex, follow" />` 并**抑制 canonical**（canonical 的语义是「这个页面的正身是那个地址」，而 404 页没有正身；现在输出的 `https://dengmingcong.github.io/404` 是一个**并不存在**的地址，纯噪声）；在 `src/pages/404.astro` 传 `noindex`。其余页面照常输出 canonical，且**不输出** robots 标签（默认允许收录）。验证：`pnpm build` exit 0、`astro check` 0 errors / 0 warnings / 0 hints、`pnpm lint` 与 `pnpm format:check` 通过；`dist/404.html` 有 `<meta name="robots" content="noindex, follow">` 且 `rel="canonical"` 出现 **0** 次；其余 8 个页面各 1 条 canonical、0 条 robots；全站 `name="robots"` 只出现 1 次；404 页的 `<title>`、`og:type`、`og:url` 未受影响
+- [x] T019 [P] [US4] 在 `astro.config.ts` 给 `sitemap()` 加 `serialize` 回调：用 T004 已经算好的 `lastModifiedById` 映射，只给文章 URL（`/blog/<id>`）挂 `lastmod`（取 `lastModified` —— 发布日期与最后提交时间中较晚的一个），静态页（`/`、`/about`、`/archives`、`/blog`、`/tags`、`/tags/*`）**不带**该字段（每次部署都变的时间戳会被搜索引擎忽略；Google 明确说聚合页可以不写）。注意 `serialize` 必须**返回** item 而不是原地改。验证：`dist/sitemap-0.xml` 里只有 `/blog/stoma` 那一条带 `<lastmod>`，且它与结构化数据的 `dateModified` 逐字相同。**与任务原文的一处偏差**：实现没有直接用 `lastModifiedById`，而是另建了一张**按路由（path）作键**的表 —— `serialize` 回调拿到的是 URL，不是文章 id，按路径查更直接，也不会把路径拆成 id 再拼回去（那一步最容易出错）。两表的值同源，都出自 `readPostMeta()` 的同一个 `lastModified`。验证：`pnpm build` exit 0、`astro check` 0 errors / 0 warnings / 0 hints、`pnpm lint` 与 `pnpm format:check` 通过；`dist/sitemap-0.xml` 共 8 条，只有 `/blog/stoma` 那条带 `<lastmod>2026-12-04T14:46:01.000Z</lastmod>`，其余 7 条静态页均无该字段；该值与文章页结构化数据的 `dateModified` **逐字相同**；404 页不在站点地图里；`robots.txt` 指向的 `sitemap-index.xml` 在产物里真实存在。⚠️ 类型坑：`serialize` 回调里 `lastmod` 要的是**字符串**（取自 `sitemap` 包的 `SitemapItemBase`），写 `Date` 会被 `tsc` 挡住
+- [x] T020 [US4] 在 `astro.config.ts` 给 `sitemap()` 加 `namespaces`，把 `news` / `xhtml` / `image` / `video` 四个命名空间逐个关掉 —— 本站没有新闻、没有多语言、没有图片页、没有视频，它们全是空壳，官方文档称之为 XML 膨胀。验证：`pnpm build` exit 0、`astro check` 0 errors / 0 warnings / 0 hints、`pnpm lint` 与 `pnpm format:check` 通过；`dist/sitemap-0.xml` 与 `dist/sitemap-index.xml` 的根元素上 `xmlns` 只剩 `http://www.sitemaps.org/schemas/sitemap/0.9` 一条；8 条地址与 T019 状态一致，`/blog/stoma` 的 `lastmod` 仍在。注：索引文件里的 `<sitemap><lastmod>` 是 `@astrojs/sitemap` 自身的行为 —— 它取子站点地图里最新的条目日期，好让搜索引擎不必把所有子文件重抓一遍
+- [x] T021 [US4] 在 `src/components/Head.astro` 输出两条抓取入口声明：`<link rel="sitemap" href="/sitemap-index.xml" />` 与 `<link rel="alternate" type="application/rss+xml" title="邓明聪" href="{订阅源绝对地址}" />`（订阅源现址是 `/rss.xml`）。浏览器与阅读器据此自动发现订阅源，访客无需手动输入地址。验证：`pnpm build` exit 0、`astro check` 0 errors / 0 warnings / 0 hints、`pnpm lint` 与 `pnpm format:check` 通过；9 个页面各 1 条 `rel="sitemap"` 与 1 条 `rel="alternate"`；两条都指向产物里真实存在的文件（`/sitemap-index.xml` 与 `https://dengmingcong.github.io/rss.xml`）；404 页仍是 robots 有、canonical 无，其余 8 个页面的 canonical 都在
 
 ---
 
