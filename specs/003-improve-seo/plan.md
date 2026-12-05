@@ -13,8 +13,10 @@
 不阻断发布）。同时把默认分享图换成体现当前站点身份的新图。
 
 **技术路线**：以 `src/components/Head.astro` 为唯一出口 —— 它已经在产出 canonical、
-og、twitter 标签，本轮在同一处补上其余标签与一份 `@graph` 结构化数据；`Layout.astro`
-只做透传。站点地图的 `lastmod` 需要文章日期，而内容集合在集成钩子里取不到
+og、twitter 标签，本轮在同一处补上其余标签与**每个顶层类型一份**的结构化数据 ——
+`WebSite`、`Person` 两份常驻，文章页再加 `BlogPosting` 与 `BreadcrumbList`，各自
+一个 `<script type="application/ld+json">`，**不是一个 `@graph`**（理由同 D1）；
+`Layout.astro` 只做透传。站点地图的 `lastmod` 需要文章日期，而内容集合在集成钩子里取不到
 （实测三种方式全部不通，见 research.md D3），因此在 `astro.config.ts` 里用
 `import.meta.glob` 直接读 frontmatter —— 这个读法已被实测验证可用，且**同一份解析
 结果**同时供站点地图与长度检查使用，全文只读一次。
@@ -80,7 +82,9 @@ FR-032）；不引入运行时依赖
 `lastmod` 需要文章日期、而集成钩子里取不到内容集合 —— 这不是过度设计，是框架的既成
 限制（官方文档原话：「this integration can't analyze a given page's source code」），
 research.md D3 记录了三种走不通的尝试与实测通过的第四条。第二个需要论证的是
-**结构化数据用 `@graph` 单脚本而非四个脚本**，理由同 D1。
+**结构化数据用每个顶层类型一个独立脚本，而非一个 `@graph` 单脚本**，理由同 D1 ——
+Google 自己的文档示例是分开的脚本，富媒体搜索结果测试也按类型分别报错，作者拿它
+验收时拿到的报告更清楚。
 
 ### 显式非目标（本次不做）
 
