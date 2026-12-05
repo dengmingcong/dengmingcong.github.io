@@ -55,6 +55,21 @@ const lastModifiedById = Object.fromEntries(
   posts.map(post => [post.id, post.lastModified])
 );
 
+/*
+  The same dates, keyed by the route instead of the id.
+
+  The sitemap deals in URLs and the article pages deal in ids, so the
+  lookup happens in two different keys — but the value behind them is one
+  and the same, which is the point: the sitemap's `lastmod` and the
+  article's `dateModified` have to describe the same moment.
+
+  Drafts are left out. A draft has no page, and a date attached to
+  nothing is a claim nobody can check.
+*/
+const lastModifiedByPath = new Map(
+  posts.filter(post => !post.draft).map(post => [post.path, post.lastModified])
+);
+
 export default defineConfig({
   site: "https://dengmingcong.github.io/",
 
@@ -76,7 +91,32 @@ export default defineConfig({
   trailingSlash: "never",
   build: { format: "file" },
 
-  integrations: [mdx(), sitemap()],
+  integrations: [
+    mdx(),
+    sitemap({
+      /*
+        The last-modified date, on the article pages only.
+
+        A search engine reads `lastmod` as "this page changed recently,
+        come back and look again" — so it is worth writing only when it
+        is true. The static pages are rebuilt on every deploy, and a
+        timestamp that moves every time is not a modification date; it is
+        noise that teaches the engine to stop reading the field.
+
+        The date itself comes from the same source as the article's
+        `dateModified`, so the two can never disagree — they are the
+        same ISO 8601 string, character for character.
+
+        `serialize` has to *return* the item — it is given a copy, and
+        changing it in place would do nothing at all.
+      */
+      serialize(item) {
+        const lastModified = lastModifiedByPath.get(new URL(item.url).pathname);
+
+        return lastModified ? { ...item, lastmod: lastModified } : item;
+      },
+    }),
+  ],
   vite: {
     plugins: [tailwindcss()],
     define: {
