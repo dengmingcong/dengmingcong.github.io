@@ -2,8 +2,7 @@ import type { Metadata, OgImage, Site, Socials } from "@types";
 
 export const SITE: Site = {
   TITLE: "邓明聪",
-  DESCRIPTION:
-    "邓明聪的个人博客 —— 软件测试工程师，做接口自动化测试；工作之外用 AI 做自己的产品。",
+  DESCRIPTION: "邓明聪的个人博客 —— 业余产品经理，用 AI 把想法变成自己的产品。",
   EMAIL: "mc.deng@outlook.com",
   LANGUAGE: "zh-CN",
   NUM_POSTS_ON_HOMEPAGE: 5,
@@ -12,8 +11,7 @@ export const SITE: Site = {
 
 export const HOME: Metadata = {
   TITLE: "首页",
-  DESCRIPTION:
-    "邓明聪的个人博客 —— 软件测试工程师，做接口自动化测试；工作之外用 AI 做自己的产品。",
+  DESCRIPTION: "邓明聪的个人博客 —— 业余产品经理，用 AI 把想法变成自己的产品。",
   DOCUMENT_TITLE: "邓明聪 · 个人博客",
 };
 
@@ -38,7 +36,7 @@ export const OG_IMAGE: OgImage = {
 
 export const BLOG: Metadata = {
   TITLE: "博客",
-  DESCRIPTION: "接口自动化测试的实践与思考，以及用 AI 做自己的产品。",
+  DESCRIPTION: "一个业余产品经理用 AI 做产品的笔记 —— 构思、验证与落地。",
 };
 
 export const NOT_FOUND: Metadata = {
