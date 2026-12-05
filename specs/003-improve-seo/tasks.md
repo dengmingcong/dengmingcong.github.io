@@ -8,7 +8,7 @@ description: "提升站点 SEO 友好度 —— 任务清单"
 
 **分支**: `feature/003-improve-seo` · **日期**: 2026-12-04
 
-**进度**: **16 / 28 完成** —— 下一个是 **T016**（Phase 5 US3 面包屑）
+**进度**: **18 / 28 完成** —— 下一个是 **T018**（Phase 6 US4 索引清单）
 
 | 阶段 | 状态 | 任务 |
 |---|---|---|
@@ -16,7 +16,7 @@ description: "提升站点 SEO 友好度 —— 任务清单"
 | Phase 2 Foundational | ✅ 完成 | T003 ✓ · T004 ✓ · T005 ✓ |
 | Phase 3 US1 结构化数据（P1）🎯 MVP | ✅ 完成 | T006 ✓ · T007 ✓ · T008 ✓ · T009 ✓ |
 | Phase 4 US2 分享卡片（P1） | ✅ 完成 | T010 ✓ · T011 ✓ · T012 ✓ · T013 ✓ · T014 ✓ · T015 ✓ |
-| Phase 5 US3 面包屑（P2） | ⬜ 未开始 | T016 · T017 |
+| Phase 5 US3 面包屑（P2） | ✅ 完成 | T016 ✓ · T017 ✓ |
 | Phase 6 US4 索引清单（P2） | ⬜ 未开始 | T018 · T019 · T020 · T021 |
 | Phase 7 US5 标题摘要约束（P2） | ⬜ 未开始 | T022 · T023 · T024 |
 | Phase 8 Polish | ⬜ 未开始 | T025 · T026 · T027 |
@@ -90,8 +90,8 @@ description: "提升站点 SEO 友好度 —— 任务清单"
 
 **独立测试**: 打开一篇文章，确认页面中声明了一条从站点到该文章的面包屑路径，且路径上的每一级都对应一个真实可访问的地址。
 
-- [ ] T016 [US3] 在 `src/components/Head.astro` 输出 `BreadcrumbList` 节点，**仅当 `article` prop 存在时输出**：`itemListElement` 为三级（首页 → 博客 → 文章标题），每级含 `name` 与 `position`（**从 1 开始连续**，Google 要求面包屑至少两级才会被渲染）；**末级不给 `item`** —— 那是当前页，地址是隐含的（`name` 不带 `item` 时 `name` 也不是必填）。用 `schema-dts` 的 `WithContext<BreadcrumbList>` 做类型保障
-- [ ] T017 [US3] 在 `src/components/Head.astro` 给面包屑前两级填入绝对地址（站点根 `/` 与文章列表 `/blog`，与 canonical 同形：站点绝对地址、无尾斜杠、无文件扩展名），并核对同一篇文章的地址在**四处逐字相同**：`<link rel="canonical">`、结构化数据的 `mainEntityOfPage`、站点地图 `<loc>`、订阅源条目的 `<link>`。验证：文章页有 **4** 个 ld+json 块（依次 `WebSite`、`Person`、`BlogPosting`、`BreadcrumbList`）；面包屑末级 `item` 为 `undefined`；六处地址（canonical、mainEntityOfPage、面包屑前两级、sitemap、rss）字面完全相同
+- [x] T016 [US3] 在 `src/components/Head.astro` 输出 `BreadcrumbList` 节点，**仅当 `article` prop 存在时输出**：`itemListElement` 为三级（首页 → 博客 → 文章标题），每级含 `name` 与 `position`（**从 1 开始连续**，Google 要求面包屑至少两级才会被渲染）；**末级不给 `item`** —— 那是当前页，地址是隐含的（`name` 不带 `item` 时 `name` 也不是必填）。用 `schema-dts` 的 `WithContext<BreadcrumbList>` 做类型保障。验证：`pnpm build` exit 0、`astro check` 0 errors / 0 warnings / 0 hints、`pnpm lint` 与 `pnpm format:check` 通过；文章页 **4** 个 ld+json 块，依次 `WebSite`、`Person`、`BlogPosting`、`BreadcrumbList`；`position` 为 1 / 2 / 3 连续；末级无 `item`；两级名称取自 `HOME.TITLE`（首页）与 `BLOG.TITLE`（博客）；其余 8 个页面仍只有 2 个块、全站 `BreadcrumbList` 字样仅在文章页出现 1 次
+- [x] T017 [US3] 在 `src/components/Head.astro` 给面包屑前两级填入绝对地址（站点根 `/` 与文章列表 `/blog`，与 canonical 同形：站点绝对地址、无尾斜杠、无文件扩展名），并核对同一篇文章的地址在**四处逐字相同**：`<link rel="canonical">`、结构化数据的 `mainEntityOfPage`、站点地图 `<loc>`、订阅源条目的 `<link>`。验证：文章页有 **4** 个 ld+json 块（依次 `WebSite`、`Person`、`BlogPosting`、`BreadcrumbList`）；面包屑末级 `item` 为 `undefined`；文章地址在**四处逐字相同** —— `<link rel="canonical">`、结构化数据的 `mainEntityOfPage.@id`、站点地图 `<loc>`、订阅源条目 `<link>`，均为 `https://dengmingcong.github.io/blog/stoma`；面包屑前两级地址与对应页面的 canonical 逐字相同（首页 `https://dengmingcong.github.io/`、博客 `https://dengmingcong.github.io/blog`），形状为绝对地址、无文件扩展名、无多余尾斜杠；前两级指向的页面在产物里真实存在且都在站点地图里；8 个非文章页仍不含 `BreadcrumbList`；US1 结构化数据与 US2 标签两套回归复验仍全部通过
 
 ---
 
