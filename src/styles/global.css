@@ -453,6 +453,34 @@
     @apply prose-headings:text-black/88 dark:prose-headings:text-white/85;
 
     /*
+      The frame around the pictures.
+
+      An image in an article is usually a screenshot, and a screenshot
+      pasted into a page reads as a slab of pixels with nothing around
+      it. A rounded corner, a hairline border and a little shadow turn
+      it into a framed picture, which is what it is.
+
+      The border does the real work. Most screenshots have a light
+      background, and the article's background is light too
+      (`neutral-100`), so without an edge the picture dissolves into the
+      page — there is no line telling the reader where the image stops
+      and the text resumes. The shadow lifts it off the page a little,
+      doing the same job more softly.
+
+      The dark theme leans on the border rather than the shadow: a
+      shadow is nearly invisible against a dark background, so the
+      border is a little stronger there, and the shadow only takes
+      the edge off.
+
+      `prose-img:` is the typography plugin's own variant — it styles
+      the images inside the prose and leaves the ones marked
+      `not-prose` alone. No custom selector is needed.
+    */
+    @apply prose-img:rounded-lg prose-img:border prose-img:border-black/10;
+    @apply prose-img:shadow-sm dark:prose-img:shadow-black/40;
+    @apply dark:prose-img:border-white/15;
+
+    /*
       Line height.
 
       Ant Design's rule is line height = font size + 8px, which gives
