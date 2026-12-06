@@ -1,8 +1,9 @@
 # 写文章
 
-在 `src/content/blog/` 下新建 `<slug>.md` 或 `<slug>.mdx`，文件名即 URL slug。
+在 `src/content/blog/` 下新建 `<slug>/`，目录里的 `index.md` 就是文章，
+目录名即 URL slug。
 
-> 文件名与 URL 一一对应：`src/content/blog/<slug>.md` → `/blog/<slug>`
+> 目录名与 URL 一一对应：`src/content/blog/<slug>/index.md` → `/blog/<slug>`
 
 ```markdown
 ---
@@ -17,12 +18,24 @@ draft: false # true 则不进入生产构建
 正文内容…
 ```
 
+## 图片
+
+图片放在文章自己的目录里，正文里用相对路径引用：
+
+```markdown
+![示意图](./cover.png)
+```
+
+Astro 会自动处理它 —— 转成 WebP、加上宽高、文件名带上哈希，产物在
+`/_astro/` 下。写在 `src/` 里的图片都会走这条管线；`public/` 里的图片原样
+拷贝，不做任何处理。
+
 ## 文章模板
 
-`src/content/blog/_template.md` 是文章模板 —— 复制它就能开始写：
+`src/content/blog/_template/` 是文章模板 —— 复制它就能开始写：
 
 ```bash
-cp src/content/blog/_template.md src/content/blog/<slug>.md
+cp -r src/content/blog/_template src/content/blog/<slug>
 ```
 
 模板只有四个 frontmatter 字段和一段空正文，**复制之后不需要删任何东西** ——
@@ -43,10 +56,10 @@ tags: [] # 标签数组
 - 提示框、表格、目录这些正文组件的写法不在模板里 —— 见本文后面的「正文组件」
   与「文章目录（TOC）」两节
 
-### 下划线开头的文件不进集合
+### 下划线开头的路径不进集合
 
-文件名以 `_` 开头的文件**不会进入内容集合** —— 既不生成页面，也不进订阅源、
-标签页和搜索索引。`src/content.config.ts` 的 glob 模式里有一条否定规则
+路径里**任何一段**以 `_` 开头的文件**不会进入内容集合** —— 既不生成页面，也不进
+订阅源、标签页和搜索索引。`src/content.config.ts` 的 glob 模式里有一条否定规则
 `**/_*` 负责这件事：
 
 ```ts
@@ -56,14 +69,14 @@ loader: glob({
 }),
 ```
 
-`_template.md` 靠这条规则隐身，同一个目录也可以放自己的私有笔记
+`_template/` 靠这条规则隐身，同一个目录也可以放自己的私有笔记
 （`_笔记.md`）。要发布就把下划线去掉。
 
 ## frontmatter 字段
 
 schema 定义在 `src/content.config.ts`，用 Zod 校验。
 
-**`blog` 集合**（`src/content/blog/<slug>.md`）
+**`blog` 集合**（`src/content/blog/<slug>/index.md`）
 
 | 字段          | 类型                      | 必填 | 用途                                      |
 | ------------- | ------------------------- | ---- | ----------------------------------------- |
@@ -129,7 +142,7 @@ Invalid input: expected string, received undefined
 走的是同一套代码** —— 所以 `pnpm dev` 下草稿同样看不到。
 
 `draft` 是可选字段：不写就等于 `draft: false`，文章直接发布。文章模板
-（`_template.md`）里没有这一行，复制出来的文章都是发布状态；要临时藏起
+（`_template/`）里没有这一行，复制出来的文章都是发布状态；要临时藏起
 一篇，在它的 frontmatter 里补 `draft: true` 即可。
 
 仓库里目前没有草稿文件。要验证这条过滤逻辑，临时在 `src/content/blog/` 下

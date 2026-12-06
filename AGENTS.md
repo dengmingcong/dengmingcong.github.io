@@ -17,15 +17,22 @@ social links or page descriptions.
 The interface is in Chinese, as is the article content under `src/content/blog/`.
 Both should stay that way. Proper nouns — GitHub, RSS, Astro, Python, Markdown
 and the like — keep their English spelling. Article URLs are `/blog/<slug>`,
-matching the article's file name. They carry no trailing slash — Astro Micro
-upstream writes its links that way, and `astro.config.ts` sets
+matching the article's directory name. They carry no trailing slash — Astro
+Micro upstream writes its links that way, and `astro.config.ts` sets
 `trailingSlash: "never"` with `build.format: "file"` so GitHub Pages serves
 them without a redirect.
 
-`src/content/blog/_template.md` is the article template — copy it to start a
-new post. Files whose name starts with `_` never enter the collection
-(`src/content.config.ts` excludes them with a `!**/_*` negation), so the
-template itself never shows up on the site.
+Each article is a directory: `src/content/blog/<slug>/index.md` holds the
+article, and the images that belong to it sit beside it in the same
+directory. Reference them with a relative path — `![](./cover.png)` — and
+Astro optimizes them (PNG → WebP) and serves them from `/_astro/`. The
+directory name is the post's id, so `src/content/blog/stoma/index.md` is the
+post `stoma` and is served at `/blog/stoma`.
+
+`src/content/blog/_template/` is the article template — copy the directory
+to start a new post. Any path segment starting with `_` never enters the
+collection (`src/content.config.ts` excludes them with a `!**/_*` negation),
+so the template itself never shows up on the site.
 
 ## Project layout
 
@@ -34,8 +41,9 @@ src/
 ├── components/     # UI components (Astro Micro based)
 ├── consts.ts       # SITE / HOME / BLOG / SOCIALS
 ├── content/
-│   ├── blog/       # articles — one file per article, `<slug>.md`
-│   │               #   `_template.md` is the template (never published)
+│   ├── blog/       # articles — one directory per article
+│   │               #   `<slug>/index.md` is the article, images beside it
+│   │               #   `_template/` is the template (never published)
 │   └── info/       # about page
 ├── content.config.ts  # the `blog` collection schema
 ├── layouts/        # Layout.astro, PostLayout.astro

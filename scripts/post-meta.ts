@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { slug } from "github-slugger";
 
 /*
   The build-time projection of the blog's frontmatter.
@@ -19,7 +20,12 @@ import { join, resolve } from "node:path";
 */
 
 export type PostMeta = {
-  /** The post's id — the path under `src/content/blog/` without the extension. */
+  /**
+   * The post's id — the same id Astro gives the content entry.
+   *
+   * A post lives in its own directory, so this is the directory's name:
+   * `src/content/blog/stoma/index.md` is the post `stoma`.
+   */
   id: string;
   /** The route the post is served at. */
   path: string;
@@ -80,17 +86,83 @@ function scalar(frontmatter: string, field: string): string | undefined {
 }
 
 /*
+  The id Astro gives a content entry, derived the way Astro derives it.
+
+  This has to be the same id, or the two halves of the build disagree:
+  the sitemap's `lastmod` is looked up by path, and the article's
+  `dateModified` is looked up by id. An id that differs from Astro's by
+  one character is an id that finds nothing, and the article silently
+  loses its modification date.
+
+  Astro's rule, in the order it applies:
+
+    1. A `slug` in the frontmatter wins outright — it is used verbatim,
+       not slugified, and it may contain slashes.
+    2. Otherwise the path under the collection directory becomes the id:
+       each segment is slugified on its own, the segments are rejoined
+       with slashes, and a trailing `/index` is dropped.
+
+  The second step is why a directory-style post — `stoma/index.md` —
+  is called `stoma` and not `stoma/index`. The directory *is* the post;
+  `index.md` only says which file inside it holds the article.
+
+  The slugifier is `github-slugger`, the same package Astro uses, so
+  that the two cannot drift apart: it is a direct dependency here
+  precisely so that this function and Astro's agree on every input.
+*/
+function contentId(key: string, frontmatter: string): string | undefined {
+  const explicit = scalar(frontmatter, "slug");
+  if (explicit) return explicit;
+
+  const relative = key.slice("../".length).slice(BLOG_DIR.length + 1);
+  const withoutExtension = relative.replace(/\.mdx?$/, "");
+
+  const segments = withoutExtension.split("/").map((segment) => slug(segment));
+
+  // A trailing `index` names the file inside the directory, not the
+  // directory itself — `stoma/index.md` is the post `stoma`.
+  const id = segments.join("/").replace(/\/index$/, "");
+
+  return id || undefined;
+}
+
+/*
   The commit that last touched a file, with its date.
 
   `%cI` is the committer date in strict ISO 8601 — the format the sitemap
   protocol accepts. The committer date is the right one: rebasing or
   amending rewrites it, which is exactly when a file's history changed.
+
+  `--follow --diff-filter=AM` is what keeps a move from counting as an
+  edit. A post that was moved from `stoma.md` to `stoma/index.md` is the
+  same article, and the date a reader is shown for it — and the date a
+  search engine is told — should still be when its *content* last
+  changed, not when it was filed away.
+
+  Without `--follow`, git stops at the rename: the new path has no
+  history of its own, and the move itself is the newest commit that
+  touched it. With `--follow`, git follows the rename back through
+  history; with `--diff-filter=AM`, the commits that only moved the file
+  are skipped, and the one that last changed what it says is found
+  instead.
+
+  `AM` rather than `M`: a brand-new post's first commit *adds* the file,
+  and there is no `M` commit to find, so `M` alone would report nothing
+  at all and the publish date would be used instead.
 */
 function gitCommit(file: string): { hash: string; date: Date } | undefined {
   try {
     const out = execFileSync(
       "git",
-      ["log", "-1", "--format=%H%n%cI", "--", file],
+      [
+        "log",
+        "--diff-filter=AM",
+        "--follow",
+        "-1",
+        "--format=%H%n%cI",
+        "--",
+        file,
+      ],
       { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }
     ).trim();
 
@@ -156,11 +228,21 @@ export function readPostMeta(): PostMeta[] {
   const posts: PostMeta[] = [];
 
   for (const [key, raw] of Object.entries(FILES)) {
-    const name = key.split("/").pop() ?? "";
+    /*
+      Any path segment starting with `_` keeps a file out of the
+      collection — the template lives in `_template/`, and a private
+      note can live in `_notes/` just as well.
 
-    // Files starting with `_` never enter the collection — `_template.md`
-    // is the one the author copies from.
-    if (name.startsWith("_")) continue;
+      Astro's own rule is the same, and it applies to the whole path
+      rather than to the file name alone: `_template/index.md` is
+      excluded because of its *directory*, even though the file
+      itself is called `index.md`. Checking only the file name would
+      let the template through, and the template's empty title and
+      description would then fail the checks below for the wrong
+      reason — or, once it is filled in, publish it by accident.
+    */
+    const relative = key.slice("../".length).slice(BLOG_DIR.length + 1);
+    if (relative.split("/").some((segment) => segment.startsWith("_"))) continue;
 
     const match = FRONTMATTER.exec(raw);
     if (!match) continue;
@@ -175,7 +257,7 @@ export function readPostMeta(): PostMeta[] {
     const date = new Date(dateText);
     if (Number.isNaN(date.getTime())) continue;
 
-    const id = key.slice("../".length).slice(BLOG_DIR.length + 1).replace(/\.mdx?$/, "");
+    const id = contentId(key, frontmatter);
     if (!id) continue;
 
     /*
