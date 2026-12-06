@@ -58,9 +58,7 @@ Gemini 推荐 [Astro](https://astro.build/) + [GitHub Pages](https://pages.githu
 
 网站设计需要主色引导视觉焦点，找到自己喜欢的颜色作为品牌色很重要。
 
-我的个人博客选择了 `#0F766E`（青松绿）作为主色：
-
-<span class="inline-block h-9 w-24 rounded-lg border border-black/10 bg-accent-700 align-middle shadow-sm dark:border-white/15 dark:shadow-black/40" aria-hidden="true"></span>
+我的个人博客选择了 <span class="rounded-[6px] bg-accent-700 px-[0.4em] py-[0.2em] font-mono text-[85%] font-normal text-white">#0F766E</span>（青松绿）作为主色。
 
 ## 排版
 
