@@ -108,7 +108,7 @@ with sync_playwright() as p:
 
 IDE 能自动联想请求参数以及指定状态码对应的响应参数，参数名写错了 IDE 也能立即通知用户。
 
-<img style="border-radius: 8px;" src="https://raw.githubusercontent.com/dengmingcong/stoma/master/docs/assets/readme/autocomplete.gif" alt="IDE 自动联想接口参数" loading="lazy" decoding="async" />
+<img src="https://raw.githubusercontent.com/dengmingcong/stoma/master/docs/assets/readme/autocomplete.gif" alt="IDE 自动联想接口参数" loading="lazy" decoding="async" />
 
 ### 底层是 Playwright
 
@@ -124,7 +124,7 @@ Stoma 底层基于 Playwright [APIRequestContext](https://playwright.dev/python/
 stoma openapi.yaml -o petstore --prefix /api/v3
 ```
 
-<img style="border-radius: 8px;" alt="stoma CLI 生成接口代码" src="https://raw.githubusercontent.com/dengmingcong/stoma/master/docs/assets/readme/cli.gif" loading="lazy" decoding="async" />
+<img alt="stoma CLI 生成接口代码" src="https://raw.githubusercontent.com/dengmingcong/stoma/master/docs/assets/readme/cli.gif" loading="lazy" decoding="async" />
 
 ## 文档
 

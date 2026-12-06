@@ -29,6 +29,10 @@ Astro optimizes them (PNG → WebP) and serves them from `/_astro/`. The
 directory name is the post's id, so `src/content/blog/stoma/index.md` is the
 post `stoma` and is served at `/blog/stoma`.
 
+Images in an article get a rounded corner, a hairline border and a soft
+shadow by default — see the `prose-img:` rules in `src/styles/global.css`.
+Nothing has to be written per image.
+
 `src/content/blog/_template/` is the article template — copy the directory
 to start a new post. Any path segment starting with `_` never enters the
 collection (`src/content.config.ts` excludes them with a `!**/_*` negation),
